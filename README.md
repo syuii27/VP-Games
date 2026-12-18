@@ -7,3 +7,8 @@
 ## 安装与运行
 
 待定（技术路线与运行环境确定后补充安装、启动与验证步骤）。
+
+## 文档
+
+- 需求范围与验收标准见 [REQUIREMENTS.md](REQUIREMENTS.md)
+- 放弃的做法与重议条件见 [DECISIONS.md](DECISIONS.md)

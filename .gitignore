@@ -6,8 +6,15 @@ tmp/
 .env.*
 !.env.example
 
-# Logs and OS metadata
+# Logs and caches
 *.log
+.cache/
+
+# OS and editor artifacts
 .DS_Store
 Thumbs.db
 desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo

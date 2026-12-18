@@ -1,6 +1,6 @@
 # 需求
 
-项目简介见 `README.md`，核心边界取舍与理由见 `DECISIONS.md`。
+项目简介见 `README.md`，放弃的做法与重议条件见 `DECISIONS.md`。
 
 ## 当前最小需求
 
