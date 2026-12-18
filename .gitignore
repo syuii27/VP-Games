@@ -1,0 +1,13 @@
+# Regenerable outputs
+tmp/
+
+# Credentials and local environment
+.env
+.env.*
+!.env.example
+
+# Logs and OS metadata
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
