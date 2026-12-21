@@ -9,15 +9,15 @@
 
 ## 当前状态
 
-`VP`（Virtual Playroom，`VP-Games`）项目初始化、方向边界、文档规范、正式命名与 MIT 协议均已就绪，具备进入设计选型与工程搭建的条件。
+`VP`（Virtual Playroom，`VP-Games`）项目范围、文档规范、MIT 协议及整站视觉与主页场景规范（`docs/style-guide.md`）均已就绪，待敲定第 1 款游戏选型与技术栈后进入阶段一实现。
 
 ## 最近完成
 
-确定项目名称 `VP`（Virtual Playroom，仓库名 `VP-Games`）与 MIT 开源协议，新增 `LICENSE` 并在 `AGENTS.md` 登记，同步更新 `README.md`、`REQUIREMENTS.md` 与 `DECISIONS.md`。
+确定无贴图哑光风格化轻 3D 工艺、暖阳木桌/暖灯胡桃夜昼夜成对语义色板、书桌窗景一角主页构图与安静阻尼纯视觉动效规范；新建 `docs/style-guide.md` 并在 `AGENTS.md` 登记，同步更新 `REQUIREMENTS.md` 与 `DECISIONS.md`。
 
 ## 下一步
 
-在新会话中依次敲定 `REQUIREMENTS.md` 的剩余待定项：主页交互场景主题与统一美术风格规范、第 1 款单人轻思考游戏具体选型与规则、前端技术栈与工程目录结构，随后进入阶段一实现。
+依次敲定 `REQUIREMENTS.md` 剩余两项待定项：第 1 款单人轻思考游戏具体玩法选型与规则、前端技术栈（含轻量 Web 3D 渲染选型）与工程目录结构，随后进入阶段一实现。
 
 ## 阻塞项
 
