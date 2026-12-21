@@ -6,12 +6,22 @@
 
 ## 安装与运行
 
-待定（技术路线与运行环境确定后补充安装、启动与验证步骤）。
+工程骨架将在阶段一第一步搭建，搭建完成后以下命令可用。
+
+前置依赖：Node.js 20.19+ 或 22.12+（自带 npm）。
+
+- `npm install`：按 `package-lock.json` 安装依赖。
+- `npm run dev`：启动本地开发服务器。
+- `npm run preview`：本地预览构建产物，加 `--host` 后可在同一局域网的手机上访问。
+- `npm run check`：依次执行 `typecheck`（TypeScript 类型检查）、`validate:data`（名录数据校验）、`test`（单元测试）与 `build`（生产构建），全部通过即为验证通过。
 
 ## 文档
 
 - 需求范围与验收标准见 [REQUIREMENTS.md](REQUIREMENTS.md)
 - 放弃的做法与重议条件见 [DECISIONS.md](DECISIONS.md)
+- 视觉与交互规范见 [docs/style-guide.md](docs/style-guide.md)
+- 第 1 款游戏「弗一把」规则与名录规格见 [docs/game-cs-guess.md](docs/game-cs-guess.md)
+- 前端技术栈与模块边界见 [docs/architecture.md](docs/architecture.md)
 
 ## 许可证
 
