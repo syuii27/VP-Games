@@ -9,15 +9,15 @@
 
 ## 当前状态
 
-`VP`（Virtual Playroom，`VP-Games`）项目范围、文档规范、MIT 协议及整站视觉与主页场景规范（`docs/style-guide.md`）均已就绪，待敲定第 1 款游戏选型与技术栈后进入阶段一实现。
+`VP`（Virtual Playroom，`VP-Games`）项目范围、文档规范、MIT 协议、整站视觉与主页场景规范（`docs/style-guide.md`）及第 1 款游戏「弗一把」规则与名录规格（`docs/game-cs-guess.md`）均已就绪，仅剩技术栈与工程目录结构待敲定。
 
 ## 最近完成
 
-确定无贴图哑光风格化轻 3D 工艺、暖阳木桌/暖灯胡桃夜昼夜成对语义色板、书桌窗景一角主页构图与安静阻尼纯视觉动效规范；新建 `docs/style-guide.md` 并在 `AGENTS.md` 登记，同步更新 `REQUIREMENTS.md` 与 `DECISIONS.md`。
+敲定第 1 款纯 2D 文字游戏「弗一把」的原味 8 列判定规则、手机竖屏 8 列单表排布、仅自由随机局范围与 2021 起事实名录/可调双池门槛解耦架构；新建 `docs/game-cs-guess.md` 并在 `AGENTS.md` 登记，同步更新 `docs/style-guide.md`、`REQUIREMENTS.md` 与 `DECISIONS.md`。
 
 ## 下一步
 
-依次敲定 `REQUIREMENTS.md` 剩余两项待定项：第 1 款单人轻思考游戏具体玩法选型与规则、前端技术栈（含轻量 Web 3D 渲染选型）与工程目录结构，随后进入阶段一实现。
+敲定 `REQUIREMENTS.md` 最后一项待定项——前端技术栈（含轻量 Web 3D 主页渲染与 2D 纸面载体方案）、工程目录结构及构建验证方式，随后进入阶段一实现。
 
 ## 阻塞项
 
