@@ -174,83 +174,87 @@ function computeShadowTint(theme: ThemeMode, token: (name: TokenName) => string)
 }
 
 export function createPlayroomMaterials(initialTheme: ThemeMode = 'day'): PlayroomMaterials {
-  const palette = THEME_PALETTES[initialTheme];
-  const token = (name: TokenName): string => palette[name];
+  // 3D physical objects keep constant real-world matte albedos (DAY_TOKENS) across day and
+  // night; night atmosphere comes purely from sky/moon, lamp emission, and cool/warm lighting.
+  const physical = THEME_PALETTES.day;
+  const themePalette = THEME_PALETTES[initialTheme];
+  const phys = (name: TokenName): string => physical[name];
+  const curr = (name: TokenName): string => themePalette[name];
 
   const radialShadowTex = createRadialShadowTexture();
   const rectShadowTex = createRoundedRectShadowTexture();
   const aoStripTex = createLinearAoTexture();
-  const skyGrad = createSkyGradientTexture(token('env-sky'), token('env-backdrop'));
-  const shadowTint = computeShadowTint(initialTheme, token);
+  const skyGrad = createSkyGradientTexture(curr('env-sky'), curr('env-backdrop'));
+  const shadowTint = computeShadowTint(initialTheme, curr);
 
   const materials: PlayroomMaterials = {
-    wall: createMatteMaterial(token('env-backdrop'), 0.96),
+    wall: createMatteMaterial(phys('env-backdrop'), 0.96),
     sky: new THREE.MeshBasicMaterial({
-      color: skyGrad ? new THREE.Color(1, 1, 1) : new THREE.Color(token('env-sky')),
+      color: skyGrad ? new THREE.Color(1, 1, 1) : new THREE.Color(curr('env-sky')),
       map: skyGrad?.texture ?? null,
       toneMapped: false,
     }),
     skyCloud: new THREE.MeshBasicMaterial({
-      color: new THREE.Color(token('board-surface')),
+      color: new THREE.Color(phys('board-surface')),
       transparent: true,
       opacity: initialTheme === 'day' ? 0.62 : 0,
       depthWrite: false,
       toneMapped: false,
     }),
     skyMoon: new THREE.MeshBasicMaterial({
-      color: new THREE.Color(token('env-light-key')),
+      color: new THREE.Color(THEME_PALETTES.night['env-light-key']),
       transparent: true,
       opacity: initialTheme === 'night' ? 0.92 : 0,
       depthWrite: false,
       toneMapped: false,
     }),
     skyStar: new THREE.MeshBasicMaterial({
-      color: new THREE.Color(token('text-primary')),
+      color: new THREE.Color(THEME_PALETTES.night['text-primary']),
       transparent: true,
       opacity: initialTheme === 'night' ? 0.65 : 0,
       depthWrite: false,
       toneMapped: false,
     }),
-    desk: createMatteMaterial(token('env-desk'), 0.91),
-    deskBorder: createMatteMaterial(token('env-desk-border'), 0.93),
-    windowFrame: createMatteMaterial(token('board-surface'), 0.94),
-    boardFrame: createMatteMaterial(token('board-frame'), 0.89),
-    boardSurface: createMatteMaterial(token('board-surface'), 0.95),
-    slotRecessed: createMatteMaterial(token('slot-recessed'), 0.94),
-    slotBorder: createMatteMaterial(token('slot-border'), 0.93),
-    borderSubtle: createMatteMaterial(token('border-subtle'), 0.95),
-    placeholderA: createMatteMaterial(token('placeholder-a'), 0.93),
-    placeholderB: createMatteMaterial(token('placeholder-b'), 0.93),
+    desk: createMatteMaterial(phys('env-desk'), 0.91),
+    deskBorder: createMatteMaterial(phys('env-desk-border'), 0.93),
+    windowFrame: createMatteMaterial(phys('board-surface'), 0.94),
+    boardFrame: createMatteMaterial(phys('board-frame'), 0.89),
+    boardSurface: createMatteMaterial(phys('board-surface'), 0.95),
+    slotRecessed: createMatteMaterial(phys('slot-recessed'), 0.94),
+    slotBorder: createMatteMaterial(phys('slot-border'), 0.93),
+    borderSubtle: createMatteMaterial(phys('border-subtle'), 0.95),
+    placeholderA: createMatteMaterial(phys('placeholder-a'), 0.93),
+    placeholderB: createMatteMaterial(phys('placeholder-b'), 0.93),
     lampDiffuser: new THREE.MeshStandardMaterial({
       color: new THREE.Color(
-        initialTheme === 'night' ? token('env-light-key') : token('slot-recessed'),
+        initialTheme === 'night' ? THEME_PALETTES.night['env-light-key'] : phys('slot-recessed'),
       ),
-      emissive: new THREE.Color(token('env-light-key')),
+      emissive: new THREE.Color(THEME_PALETTES.night['env-light-key']),
       emissiveIntensity: initialTheme === 'night' ? 1.8 : 0,
       roughness: 0.85,
       metalness: 0,
     }),
     lampInnerShade: new THREE.MeshStandardMaterial({
       color: new THREE.Color(
-        initialTheme === 'night' ? token('env-light-key') : token('slot-recessed'),
+        initialTheme === 'night' ? THEME_PALETTES.night['env-light-key'] : phys('slot-recessed'),
       ),
-      emissive: new THREE.Color(token('env-light-key')),
+      emissive: new THREE.Color(THEME_PALETTES.night['env-light-key']),
       emissiveIntensity: initialTheme === 'night' ? 0.85 : 0,
       roughness: 0.9,
       metalness: 0,
       side: THREE.BackSide,
     }),
-    pieceRed: createMatteMaterial(token('piece-red'), 0.87),
-    pieceRedBorder: createMatteMaterial(token('piece-red-border'), 0.9),
-    pieceAmber: createMatteMaterial(token('piece-amber'), 0.88),
-    pieceGreen: createMatteMaterial(token('piece-green'), 0.88),
-    pieceBlue: createMatteMaterial(token('piece-blue'), 0.88),
-    textPrimary: createMatteMaterial(token('text-primary'), 0.94),
+    pieceRed: createMatteMaterial(phys('piece-red'), 0.87),
+    pieceRedBorder: createMatteMaterial(phys('piece-red-border'), 0.9),
+    pieceAmber: createMatteMaterial(phys('piece-amber'), 0.88),
+    pieceGreen: createMatteMaterial(phys('piece-green'), 0.88),
+    pieceBlue: createMatteMaterial(phys('piece-blue'), 0.88),
+    textPrimary: createMatteMaterial(phys('text-primary'), 0.94),
     contactShadowRadial: new THREE.MeshBasicMaterial({
       color: shadowTint.clone(),
       map: radialShadowTex,
       transparent: true,
-      opacity: initialTheme === 'day' ? 0.18 : 0.38,
+      opacity: initialTheme === 'day' ? 0.18 : 0.34,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -1,
@@ -259,7 +263,7 @@ export function createPlayroomMaterials(initialTheme: ThemeMode = 'day'): Playro
       color: shadowTint.clone(),
       map: rectShadowTex,
       transparent: true,
-      opacity: initialTheme === 'day' ? 0.22 : 0.42,
+      opacity: initialTheme === 'day' ? 0.22 : 0.38,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -1,
@@ -268,68 +272,46 @@ export function createPlayroomMaterials(initialTheme: ThemeMode = 'day'): Playro
       color: shadowTint.clone(),
       map: aoStripTex,
       transparent: true,
-      opacity: initialTheme === 'day' ? 0.11 : 0.3,
+      opacity: initialTheme === 'day' ? 0.11 : 0.24,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -1,
     }),
-    skyColor: new THREE.Color(token('env-sky')),
-    backdropColor: new THREE.Color(token('env-backdrop')),
+    skyColor: new THREE.Color(curr('env-sky')),
+    backdropColor: new THREE.Color(curr('env-backdrop')),
     applyTheme(nextTheme: ThemeMode) {
       const nextPalette = THEME_PALETTES[nextTheme];
       const nextToken = (name: TokenName): string => nextPalette[name];
 
-      materials.wall.color.set(nextToken('env-backdrop'));
+      // Only sky, celestial visibility, lamp emission, and shadow depth change; physical
+      // surfaces (wall, oak desk, paper notebook, clock, props) retain constant real albedos.
       if (skyGrad) {
         paintSkyGradient(skyGrad.canvas, nextToken('env-sky'), nextToken('env-backdrop'));
         skyGrad.texture.needsUpdate = true;
       } else {
         materials.sky.color.set(nextToken('env-sky'));
       }
-      materials.skyCloud.color.set(nextToken('board-surface'));
       materials.skyCloud.opacity = nextTheme === 'day' ? 0.62 : 0;
-      materials.skyMoon.color.set(nextToken('env-light-key'));
       materials.skyMoon.opacity = nextTheme === 'night' ? 0.92 : 0;
-      materials.skyStar.color.set(nextToken('text-primary'));
       materials.skyStar.opacity = nextTheme === 'night' ? 0.65 : 0;
 
-      materials.desk.color.set(nextToken('env-desk'));
-      materials.deskBorder.color.set(nextToken('env-desk-border'));
-      materials.windowFrame.color.set(nextToken('board-surface'));
-      materials.boardFrame.color.set(nextToken('board-frame'));
-      materials.boardSurface.color.set(nextToken('board-surface'));
-      materials.slotRecessed.color.set(nextToken('slot-recessed'));
-      materials.slotBorder.color.set(nextToken('slot-border'));
-      materials.borderSubtle.color.set(nextToken('border-subtle'));
-      materials.placeholderA.color.set(nextToken('placeholder-a'));
-      materials.placeholderB.color.set(nextToken('placeholder-b'));
-
       materials.lampDiffuser.color.set(
-        nextTheme === 'night' ? nextToken('env-light-key') : nextToken('slot-recessed'),
+        nextTheme === 'night' ? THEME_PALETTES.night['env-light-key'] : phys('slot-recessed'),
       );
-      materials.lampDiffuser.emissive.set(nextToken('env-light-key'));
       materials.lampDiffuser.emissiveIntensity = nextTheme === 'night' ? 1.8 : 0;
 
       materials.lampInnerShade.color.set(
-        nextTheme === 'night' ? nextToken('env-light-key') : nextToken('slot-recessed'),
+        nextTheme === 'night' ? THEME_PALETTES.night['env-light-key'] : phys('slot-recessed'),
       );
-      materials.lampInnerShade.emissive.set(nextToken('env-light-key'));
       materials.lampInnerShade.emissiveIntensity = nextTheme === 'night' ? 0.85 : 0;
-
-      materials.pieceRed.color.set(nextToken('piece-red'));
-      materials.pieceRedBorder.color.set(nextToken('piece-red-border'));
-      materials.pieceAmber.color.set(nextToken('piece-amber'));
-      materials.pieceGreen.color.set(nextToken('piece-green'));
-      materials.pieceBlue.color.set(nextToken('piece-blue'));
-      materials.textPrimary.color.set(nextToken('text-primary'));
 
       const nextShadowTint = computeShadowTint(nextTheme, nextToken);
       materials.contactShadowRadial.color.copy(nextShadowTint);
-      materials.contactShadowRadial.opacity = nextTheme === 'day' ? 0.18 : 0.38;
+      materials.contactShadowRadial.opacity = nextTheme === 'day' ? 0.18 : 0.34;
       materials.contactShadowRect.color.copy(nextShadowTint);
-      materials.contactShadowRect.opacity = nextTheme === 'day' ? 0.22 : 0.42;
+      materials.contactShadowRect.opacity = nextTheme === 'day' ? 0.22 : 0.38;
       materials.aoStrip.color.copy(nextShadowTint);
-      materials.aoStrip.opacity = nextTheme === 'day' ? 0.11 : 0.3;
+      materials.aoStrip.opacity = nextTheme === 'day' ? 0.11 : 0.24;
 
       materials.skyColor.set(nextToken('env-sky'));
       materials.backdropColor.set(nextToken('env-backdrop'));

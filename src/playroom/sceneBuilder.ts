@@ -1103,18 +1103,12 @@ function createThemeLights(theme: ThemeMode): LightRigBundle {
   const preset = LIGHT_PRESETS[theme];
   const dayKeyPos = LIGHT_PRESETS.day.key.position;
 
-  // Keep night ambient modest while pairing it with a gentle directional room fill
-  // from the exact same upper-left-front angle as daytime so the whole room stays
-  // softly legible and optically consistent without casting competing shadows.
-  const ambientScale = theme === 'day' ? 2.5 : 6.4;
-
-  const hemiLight = new THREE.HemisphereLight(
-    new THREE.Color(preset.ambient.skyColor),
-    new THREE.Color(preset.ambient.groundColor),
-    preset.ambient.intensity * ambientScale,
-  );
-
   if (preset.key.kind === 'directional') {
+    const hemiLight = new THREE.HemisphereLight(
+      new THREE.Color(preset.ambient.skyColor),
+      new THREE.Color(preset.ambient.groundColor),
+      preset.ambient.intensity * 2.5,
+    );
     const dirLight = new THREE.DirectionalLight(
       new THREE.Color(preset.key.color),
       preset.key.intensity * 1.08,
@@ -1141,13 +1135,28 @@ function createThemeLights(theme: ThemeMode): LightRigBundle {
   }
 
   if (preset.key.kind === 'spot') {
+    // Physical 3D surfaces retain their real daytime matte albedos, so cool twilight
+    // ambient & directional room fill naturally tint the cream wall and oak desk into
+    // deep cool indigo-slate while the warm desk lamp lights the cream paper naturally.
+    const hemiLight = new THREE.HemisphereLight(
+      new THREE.Color(preset.ambient.skyColor),
+      new THREE.Color(preset.ambient.groundColor),
+      preset.ambient.intensity * 2.1,
+    );
+
+    // Consistent soft cool room light from the exact same upper-left-front angle as daytime
+    // (castShadow = false so only the desk lamp casts crisp shadows on the desk).
+    const roomFill = new THREE.DirectionalLight(new THREE.Color(preset.ambient.skyColor), 1.65);
+    roomFill.position.set(...dayKeyPos);
+    roomFill.castShadow = false;
+
     const spotLight = new THREE.SpotLight(
       new THREE.Color(preset.key.color),
-      preset.key.intensity * 11.5,
-      9.5,
-      0.86,
+      preset.key.intensity * 4.6,
+      9.2,
+      0.84,
       0.82,
-      1.45,
+      1.55,
     );
     spotLight.position.set(...preset.key.position);
     const targetCoords = preset.key.target ?? [-0.06, 0.08, 0.58];
@@ -1155,22 +1164,16 @@ function createThemeLights(theme: ThemeMode): LightRigBundle {
     spotLight.castShadow = true;
     spotLight.shadow.mapSize.set(1024, 1024);
     spotLight.shadow.camera.near = 0.25;
-    spotLight.shadow.camera.far = 9.5;
+    spotLight.shadow.camera.far = 9.2;
     spotLight.shadow.bias = -0.0006;
     spotLight.shadow.normalBias = 0.02;
     spotLight.shadow.radius = 3.5;
 
-    // Consistent soft cool room fill from the exact same upper-left-front direction as daytime
-    // (castShadow = false to preserve single crisp shadow hierarchy under the desk lamp).
-    const roomFill = new THREE.DirectionalLight(new THREE.Color(preset.ambient.skyColor), 3.8);
-    roomFill.position.set(...dayKeyPos);
-    roomFill.castShadow = false;
-
     // Gentle short-range bulb bounce right beneath the shade rim to kiss the lamp base & arm.
     const bulbFill = new THREE.PointLight(
       new THREE.Color(preset.key.color),
-      1.6,
-      2.4,
+      0.75,
+      2.2,
       2.0,
     );
     bulbFill.position.set(
@@ -1190,6 +1193,11 @@ function createThemeLights(theme: ThemeMode): LightRigBundle {
     };
   }
 
+  const hemiLight = new THREE.HemisphereLight(
+    new THREE.Color(preset.ambient.skyColor),
+    new THREE.Color(preset.ambient.groundColor),
+    preset.ambient.intensity * 4.0,
+  );
   const pointLight = new THREE.PointLight(
     new THREE.Color(preset.key.color),
     preset.key.intensity * 8.0,
