@@ -17,7 +17,7 @@
 
 - 规则与判定：更新 `docs/game-cs-guess.md` 与 `src/games/cs-guess/engine/compare.ts`，双方均为「无队伍」时队伍列判一致（绿），并与其余属性列保持一致。
 - 引擎、搜索与存储修复：加固 `parseGameStats` 边界约束（`maxStreak <= gamesWon`、`sum(guessDistribution) === gamesWon`）与 `restoreSavedRound` 日期合法性校验；搜索新增去空格匹配（`gobb` 命中 `gob b`）；修复 `storage.ts` 写入降级后误读旧 `localStorage` 数据的问题。
-- 同步工具与正式名录修复：在 `tools/cs-guess-sync/` 合并 14 组拆分俱乐部并过滤占位队名，修正副狙误判与 `oskar`/`fnx`/`valens`/`nin9` 角色及现役状态，清理 `autoShortName`，基于本地缓存重建 `singapore-2026` 正式名录（320 名选手/教练、1,130 支俱乐部）。
+- 同步工具与正式名录修复：在 `tools/cs-guess-sync/` 合并多组拆分俱乐部（含 `1w Team` -> `1win Team`、`Phantom`、`MIBR`、`Chaos` 等）并过滤占位队名；修复 `parseTeamHistoryField` 兼容无连字符/冒号分节并截断 `Broadcasting`/`Organization`/`Management` 等非 CS 段落（清除了 `pita`/`adr`/`rikz`/`zakk` 混入的 CS 1.6 队伍与 `vuggo`/`XTQZZZ` 混入的解说机构）；修复退役前恢复选手身份时的位置误判及覆盖项（`GuardiaN` -> `AWPer`，`Skadoodle`/`SmithZz` -> 退役，`k0nfig`/`coldzera`/`fnx`/`oskar`/`valens`/`nin9` 等），基于本地缓存重建 `singapore-2026` 正式名录（320 名选手/教练、1,109 支俱乐部）。
 - 界面工艺与交互修复：在 `src/styles/global.css` 统一三档圆角变量与 8 档语义字号阶梯变量（`--text-hero` 至 `--text-micro`，全站 CSS 零散写字号归零）；新建共用四项图例组件 `ClueLegend`，将全部盘面磁贴、图例色块、输入框与信息面板统一为纯平哑光 `1px` 材质语言（移除全部内嵌伪高光/内顶阴影与外投影，仅交互按钮保留柔和接触阴影）；0 猜初始盘面展示精简引导与四项图例，猜测后仅呈现已提交行（由底栏 8 段进度条承载剩余次数）；建立清晰字号层级（页标题 `18px` > 弹层标题 `16px` > 搜索框/按钮/小节标题 `14px` > 返回入口/规则正文/昵称 `13px` > 辅助标签/数字 `12px` > 移动端紧凑格 `11px`），配左对齐圆角书签脊、精准居中数值格（去除无箭头格的隐藏占位）与均衡居中多行文本；精简规则弹窗文案与间距使其在 `390x720` 与 `375x812` 下均可单屏零滚动完整展示，结算弹窗改用纯哑光遮罩、新增本局轨迹缩略格与暖墨主按钮，修复弹窗鼠标开闭残留焦点环、Windows 原生灰滚动条、下拉键盘导航越界、IME 组合态回车、中局重开状态残留与 `看答案` 宽度跳动；通过 `npm run check`（6 文件 33 项测试）并在 `360x812`、`375x812`、`390x720` 与 `1280x800` 实机截图核验。
 
 ## 下一步

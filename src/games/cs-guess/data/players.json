@@ -51,9 +51,6 @@
       "fake-natty",
       "imperial-esports",
       "intz",
-      "mibr",
-      "playart",
-      "revoltz-e-sports-club",
       "team-one"
     ],
     "majorChampionships": 0,
@@ -404,7 +401,7 @@
     "birthDate": "2002-04-29",
     "role": "Rifler",
     "rosterRole": "starter",
-    "teamId": "1w-team",
+    "teamId": "1win-team",
     "teamHistory": [
       "5balls",
       "betboom-team",
@@ -1087,7 +1084,7 @@
       "nouns-esports",
       "party-astronauts",
       "positive-vibes-only",
-      "rebirth-esports-american-team",
+      "rebirth-esports",
       "saskatoon-warriors",
       "secret-club",
       "squirtle-squad",
@@ -1301,7 +1298,7 @@
       "1337",
       "algo-esports",
       "bad-news-eagles",
-      "chaos",
+      "chaos-esports-club",
       "epsilon-esports",
       "fnatic",
       "fpx",
@@ -1729,7 +1726,7 @@
     "birthDate": "2003-03-03",
     "role": "Rifler",
     "rosterRole": "starter",
-    "teamId": "1w-team",
+    "teamId": "1win-team",
     "teamHistory": [
       "k23",
       "k27",
@@ -2245,7 +2242,7 @@
     "birthDate": "1983-03-02",
     "role": "Coach",
     "rosterRole": "coach",
-    "teamId": "1w-team",
+    "teamId": "1win-team",
     "teamHistory": [
       "cloud9",
       "gambit-esports",
@@ -2279,7 +2276,7 @@
     "nickname": "GuardiaN",
     "nationality": "SK",
     "birthDate": "1991-07-09",
-    "role": "Coach",
+    "role": "AWPer",
     "rosterRole": null,
     "teamId": null,
     "teamHistory": [
@@ -4782,23 +4779,17 @@
     "teamHistory": [
       "00-nation",
       "absolute-legends",
-      "begrip",
       "concode",
       "copenhagen-flames",
       "counter-logic-gaming",
-      "fnatic",
       "gux-friends",
       "lemondogs",
-      "meet-your-makers",
       "ninjas-in-pyjamas",
-      "playzone",
       "qwerty",
-      "rage",
       "sk-gaming",
       "team-dignitas",
       "team-property",
-      "team-x-swedish-team",
-      "volt-gaming"
+      "team-x-swedish-team"
     ],
     "majorChampionships": 1,
     "majorAppearances": 8,
@@ -4887,7 +4878,7 @@
     "rosterRole": "coach",
     "teamId": "team-spirit-academy",
     "teamHistory": [
-      "1w-team",
+      "1win-team",
       "avangar",
       "color",
       "into-the-breach",
@@ -5028,21 +5019,10 @@
     "teamId": "pain-gaming",
     "teamHistory": [
       "detona-gaming",
-      "exotic-island",
-      "firegamers",
-      "gamecrashers-br",
       "gamerhouse",
-      "hmm",
       "merciless-gaming",
       "mibr-academy",
-      "playart",
-      "playart-sp",
-      "progaming-esports",
-      "semxorah",
-      "sixty9",
-      "team83",
-      "teamfury",
-      "vsone"
+      "progaming-esports"
     ],
     "majorChampionships": 0,
     "majorAppearances": 6,
@@ -5429,7 +5409,7 @@
       "ence",
       "gorillaz",
       "havus",
-      "skitlite",
+      "skitlite-gaming",
       "titans"
     ],
     "majorChampionships": 0,
@@ -5639,7 +5619,7 @@
     ],
     "majorChampionships": 1,
     "majorAppearances": 10,
-    "isActive": true,
+    "isActive": false,
     "hasHltvTop20": true
   },
   {
@@ -5684,7 +5664,7 @@
     ],
     "majorChampionships": 1,
     "majorAppearances": 13,
-    "isActive": true,
+    "isActive": false,
     "hasHltvTop20": true
   },
   {
@@ -6519,7 +6499,7 @@
       "hop-esport",
       "hyperion-e-sports",
       "mouz-nxt",
-      "salamander"
+      "salamander-gaming"
     ],
     "majorChampionships": 0,
     "majorAppearances": 8,
@@ -6705,7 +6685,6 @@
     "teamHistory": [
       "absolute-legends",
       "fnatic",
-      "global-loot",
       "team-property"
     ],
     "majorChampionships": 1,
@@ -6987,7 +6966,6 @@
     "rosterRole": "coach",
     "teamId": "team-vitality",
     "teamHistory": [
-      "esl-france",
       "g2-esports",
       "katrina-fr",
       "melty-esport-club",
@@ -7091,7 +7069,6 @@
     "teamId": null,
     "teamHistory": [
       "9z-team",
-      "cnb-e-sports-club",
       "ex-luminosity-gaming",
       "firegamers",
       "immortals",

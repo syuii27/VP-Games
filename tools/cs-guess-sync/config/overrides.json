@@ -4,6 +4,9 @@
     "s1mple": { "role": "AWPer" },
     "cadian": { "role": "AWPer" },
     "valens": { "role": "Coach" },
-    "nin9": { "role": "Rifler" }
+    "nin9": { "role": "Rifler" },
+    "guardian": { "role": "AWPer" },
+    "skadoodle": { "isActive": false },
+    "smithzz": { "isActive": false }
   }
 }

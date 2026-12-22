@@ -257,9 +257,17 @@ export function parseTeamHistoryField(rawHistory) {
   let text = stripHtmlComments(rawHistory);
 
   // If the history explicitly splits CS 1.6 / Source from CS:GO / CS2, keep from CS:GO onward.
-  const csgoHeader = /'''Counter-Strike:\s*Global Offensive'''|'''Counter-Strike 2'''/i.exec(text);
+  const csgoHeader =
+    /'''Counter[- ]Strike:\s*Global Offensive:?'''|'''Counter[- ]Strike 2:?'''/i.exec(text);
   if (csgoHeader) {
     text = text.slice(csgoHeader.index);
+  }
+
+  // Stop before trailing non-CS sections (e.g. Broadcasting, Organization, Management, VALORANT).
+  const nonCsSection =
+    /'''(?:Organization|Broadcasting|Management|Talent|Other|VALORANT):?'''/i.exec(text);
+  if (nonCsSection) {
+    text = text.slice(0, nonCsSection.index);
   }
 
   const thTemplates = extractTemplates(text, ['TH', 'TeamHistory']);
@@ -413,12 +421,19 @@ export function parsePlayerPage(wikitext, fallbackTitle) {
     (t) => t === 'awp' || t === 'awper' || t === 'sniper',
   );
 
+  const retiredAsPlayerAfterCoaching =
+    !isActive &&
+    Boolean(yearsActive) &&
+    Boolean(yearsCoach) &&
+    lastYearOf(yearsActive) > lastYearOf(yearsCoach);
+
   let role = 'Rifler';
   if (
-    roleTokens[0] === 'coach' ||
-    isActiveCoachByYears ||
-    isRetiredCoachByYears ||
-    (roleTokens.includes('coach') && !hasRifleRole && !hasAwpRole && !roleTokens.includes('igl'))
+    !retiredAsPlayerAfterCoaching &&
+    (roleTokens[0] === 'coach' ||
+      isActiveCoachByYears ||
+      isRetiredCoachByYears ||
+      (roleTokens.includes('coach') && !hasRifleRole && !hasAwpRole && !roleTokens.includes('igl')))
   ) {
     role = 'Coach';
   } else if (

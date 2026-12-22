@@ -41,7 +41,7 @@
   { "id": "cloud9", "name": "Cloud9", "shortName": "C9", "page": "Cloud9", "aliases": [] },
   { "id": "gambit-esports", "name": "Gambit Esports", "shortName": "Gambit", "page": "Gambit Esports", "aliases": ["Gambit Gaming"] },
   { "id": "bc-game-esports", "name": "BC.Game Esports", "shortName": "BC.Game", "page": "BC.Game Esports", "aliases": ["GOSH", "BC.Game"] },
-  { "id": "1win-team", "name": "1win Team", "shortName": "1win", "page": "1win Team", "aliases": ["The One", "THE ONE", "1win", "1WIN"] },
+  { "id": "1win-team", "name": "1win Team", "shortName": "1win", "page": "1win Team", "aliases": ["1w Team", "The One", "THE ONE", "1win", "1WIN"] },
   { "id": "100-thieves", "name": "100 Thieves", "shortName": "100T", "page": "100 Thieves", "aliases": [] },
   { "id": "fut-esports", "name": "FUT Esports", "shortName": "FUT", "page": "FUT Esports", "aliases": [] },
   { "id": "passion-ua", "name": "Passion UA", "shortName": "PUA", "page": "Passion UA", "aliases": [] },
@@ -145,5 +145,9 @@
   { "id": "big-academy", "name": "BIG Academy", "shortName": "BIG.A", "page": "BIG Academy", "aliases": [] },
   { "id": "fnatic-rising", "name": "Fnatic Rising", "shortName": "FNC.R", "page": "Fnatic Rising", "aliases": [] },
   { "id": "vp-prodigy", "name": "VP.Prodigy", "shortName": "VP.P", "page": "VP.Prodigy", "aliases": [] },
-  { "id": "gambit-youngsters", "name": "Gambit Youngsters", "shortName": "GMB.Y", "page": "Gambit Youngsters", "aliases": [] }
+  { "id": "gambit-youngsters", "name": "Gambit Youngsters", "shortName": "GMB.Y", "page": "Gambit Youngsters", "aliases": [] },
+  { "id": "chaos-esports-club", "name": "Chaos Esports Club", "shortName": "Chaos", "page": "Chaos Esports Club", "aliases": ["Chaos"] },
+  { "id": "rebirth-esports", "name": "Rebirth Esports", "shortName": "Rebirth", "page": "Rebirth Esports", "aliases": ["Rebirth Esports (American team)"] },
+  { "id": "salamander-gaming", "name": "Salamander Gaming", "shortName": "Salamander", "page": "Salamander Gaming", "aliases": ["Salamander"] },
+  { "id": "skitlite-gaming", "name": "SkitLite Gaming", "shortName": "SkitLite", "page": "SkitLite Gaming", "aliases": ["SkitLite"] }
 ]
