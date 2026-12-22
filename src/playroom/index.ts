@@ -360,6 +360,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   let rafId: number | null = null;
   let lastFrameTime = 0;
   let renderedFrames = 0;
+  let clockTimerId: number | null = null;
 
   const setOverlayVisible = (visible: boolean): void => {
     const hiddenCls = styles.overlayLayerHidden;
@@ -794,15 +795,18 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   };
 
   onContextLostHandler = () => {
+    clearClockTimer();
     stopLoop();
     resolvePendingFocus();
   };
 
   onContextRestoredHandler = () => {
     if (!disposed && !paused) {
+      built.updateClock(new Date());
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(viewportWidth, viewportHeight, false);
       renderImmediate(true);
+      scheduleNextClockTick();
     }
   };
 
@@ -1122,12 +1126,51 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     }
   });
 
+  const clearClockTimer = (): void => {
+    if (clockTimerId !== null) {
+      window.clearTimeout(clockTimerId);
+      clockTimerId = null;
+    }
+  };
+
+  const scheduleNextClockTick = (): void => {
+    clearClockTimer();
+    if (disposed || paused || contextLost) {
+      return;
+    }
+    const now = new Date();
+    const msUntilNextMinute =
+      (60 - now.getSeconds()) * 1000 - now.getMilliseconds() + 60;
+    clockTimerId = window.setTimeout(() => {
+      clockTimerId = null;
+      if (disposed || paused || contextLost) {
+        return;
+      }
+      built.updateClock(new Date());
+      renderImmediate(false);
+      scheduleNextClockTick();
+    }, Math.max(250, msUntilNextMinute));
+  };
+
+  const onVisibilityChange = (): void => {
+    if (document.visibilityState === 'visible' && !disposed && !paused && !contextLost) {
+      built.updateClock(new Date());
+      renderImmediate(false);
+      scheduleNextClockTick();
+    } else if (document.visibilityState !== 'visible') {
+      clearClockTimer();
+    }
+  };
+  document.addEventListener('visibilitychange', onVisibilityChange);
+
   if (acquired.isContextLost()) {
     contextLost = true;
     showFallback('context-lost');
   } else {
+    built.updateClock(new Date());
     renderImmediate(true);
     scheduleFrame();
+    scheduleNextClockTick();
   }
 
   const disposeSession = (releaseRenderer: boolean): void => {
@@ -1136,6 +1179,8 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     }
     disposed = true;
     paused = true;
+    clearClockTimer();
+    document.removeEventListener('visibilitychange', onVisibilityChange);
     stopLoop();
     resolvePendingFocus();
     unsubscribeMotion();
@@ -1165,6 +1210,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   return {
     pause() {
       paused = true;
+      clearClockTimer();
       activeTransition = null;
       stopLoop();
       resolvePendingFocus();
@@ -1174,6 +1220,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
         return;
       }
       paused = false;
+      built.updateClock(new Date());
       const wasFocused = focusedEntryId !== null;
       focusedEntryId = null;
       targetTiltX = 0;
@@ -1189,6 +1236,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
         setOverlayVisible(true);
         return;
       }
+      scheduleNextClockTick();
       if (wasFocused && !reducedMotion) {
         // Hold overlay tag briefly while pulling back, then reveal softly as book settles.
         setOverlayVisible(false);

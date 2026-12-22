@@ -232,15 +232,6 @@
   flex: 0 0 auto;
 }
 
-.fallbackArch::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(to right, transparent calc(50% - 2px), var(--board-surface) calc(50% - 2px), var(--board-surface) calc(50% + 2px), transparent calc(50% + 2px)),
-    linear-gradient(to bottom, transparent 48%, var(--board-surface) 48%, var(--board-surface) calc(48% + 4px), transparent calc(48% + 4px));
-}
-
 .fallbackShelfWrap {
   display: flex;
   flex-direction: column;

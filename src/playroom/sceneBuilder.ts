@@ -74,6 +74,8 @@ export interface ShelfPropRig {
   readonly tallBookPivot: THREE.Group;
   readonly leanBookPivot: THREE.Group;
   readonly clockPivot: THREE.Group;
+  readonly clockHourPivot: THREE.Group;
+  readonly clockMinutePivot: THREE.Group;
   readonly restLeanRotZ: number;
   readonly pickTargets: readonly THREE.Object3D[];
   hovered: boolean;
@@ -90,7 +92,24 @@ export interface BuiltPlayroomScene {
   readonly entries: ReadonlyMap<string, PlayroomEntryRig>;
   readonly placeholders: readonly PlayroomPlaceholderRig[];
   applyTheme(theme: ThemeMode): void;
+  updateClock(now: Date): void;
   dispose(): void;
+}
+
+/**
+ * Computes clockwise Z-rotation angles (in radians) for analog hour and minute hands
+ * pointing along local +Y in Three.js right-handed space for the given local Date.
+ */
+export function computeClockHandAngles(now: Date): {
+  readonly hourRad: number;
+  readonly minuteRad: number;
+} {
+  const minutes = now.getMinutes() + now.getSeconds() / 60;
+  const hours = (now.getHours() % 12) + minutes / 60;
+  return {
+    hourRad: -(hours / 12) * Math.PI * 2,
+    minuteRad: -(minutes / 60) * Math.PI * 2,
+  };
 }
 
 class GeometryTracker {
@@ -116,6 +135,21 @@ function enableShadows(object: THREE.Object3D, cast = true, receive = true): voi
       node.receiveShadow = receive;
     }
   });
+}
+
+function createCloudSilhouetteShape(width: number, height: number): THREE.Shape {
+  const hw = width / 2;
+  const r = height * 0.45;
+  const shape = new THREE.Shape();
+  // Flat rounded base with two soft overlapping domes merged into a single clean contour.
+  shape.moveTo(-hw + r, 0);
+  shape.lineTo(hw - r, 0);
+  shape.absarc(hw - r, r, r, -Math.PI / 2, Math.PI / 2, false);
+  shape.quadraticCurveTo(hw * 0.25, height * 1.15, -hw * 0.04, height * 1.28);
+  shape.quadraticCurveTo(-hw * 0.48, height * 1.32, -hw + r * 1.1, height * 0.88);
+  shape.absarc(-hw + r, r, r, Math.PI / 2, (Math.PI * 3) / 2, false);
+  shape.closePath();
+  return shape;
 }
 
 function createCrescentMoonShape(
@@ -207,35 +241,9 @@ function buildWallAndArchedWindow(
   wallMesh.receiveShadow = true;
   wallGroup.add(wallMesh);
 
-  const mullionZ = wallFrontZ - wallDepth + 0.14;
-  const verticalBarGeo = geos.track(
-    new RoundedBoxGeometry(0.065, winSpringY - winSillY + archRadius - 0.04, 0.075, 2, 0.015),
-  );
-  const verticalBar = new THREE.Mesh(verticalBarGeo, materials.windowFrame);
-  verticalBar.position.set(
-    winCenterX,
-    winSillY + (winSpringY - winSillY + archRadius) / 2 - 0.02,
-    mullionZ,
-  );
-  verticalBar.castShadow = true;
-  verticalBar.receiveShadow = true;
-  wallGroup.add(verticalBar);
-
-  const horizontalBarGeo = geos.track(
-    new RoundedBoxGeometry(winWidth - 0.04, 0.065, 0.075, 2, 0.015),
-  );
-  const horizontalBar = new THREE.Mesh(horizontalBarGeo, materials.windowFrame);
-  horizontalBar.position.set(winCenterX, winSpringY - 0.08, mullionZ);
-  horizontalBar.castShadow = true;
-  horizontalBar.receiveShadow = true;
-  wallGroup.add(horizontalBar);
-
-  const lowerBar = new THREE.Mesh(horizontalBarGeo, materials.windowFrame);
-  lowerBar.position.set(winCenterX, winSillY + 0.68, mullionZ);
-  lowerBar.castShadow = true;
-  lowerBar.receiveShadow = true;
-  wallGroup.add(lowerBar);
-
+  // Clean recessed arched window perimeter frame with no interior crossbars,
+  // leaving the sky, day clouds, and night moon completely unobstructed.
+  const frameZ = wallFrontZ - wallDepth + 0.14;
   const archFrameOuter = new THREE.Shape();
   archFrameOuter.moveTo(-winHalfW, 0);
   archFrameOuter.lineTo(winHalfW, 0);
@@ -243,7 +251,7 @@ function buildWallAndArchedWindow(
   archFrameOuter.absarc(0, winSpringY - winSillY, archRadius, 0, Math.PI, false);
   archFrameOuter.closePath();
 
-  const frameInset = 0.065;
+  const frameInset = 0.068;
   const archFrameInner = new THREE.Path();
   archFrameInner.moveTo(-winHalfW + frameInset, frameInset);
   archFrameInner.lineTo(winHalfW - frameInset, frameInset);
@@ -254,16 +262,16 @@ function buildWallAndArchedWindow(
 
   const archFrameGeo = geos.track(
     new THREE.ExtrudeGeometry(archFrameOuter, {
-      depth: 0.08,
+      depth: 0.085,
       bevelEnabled: true,
-      bevelThickness: 0.01,
-      bevelSize: 0.01,
+      bevelThickness: 0.012,
+      bevelSize: 0.012,
       bevelSegments: 2,
-      curveSegments: 32,
+      curveSegments: 36,
     }),
   );
   const archFrameMesh = new THREE.Mesh(archFrameGeo, materials.windowFrame);
-  archFrameMesh.position.set(winCenterX, winSillY, mullionZ - 0.04);
+  archFrameMesh.position.set(winCenterX, winSillY, frameZ - 0.04);
   archFrameMesh.castShadow = true;
   archFrameMesh.receiveShadow = true;
   wallGroup.add(archFrameMesh);
@@ -287,34 +295,37 @@ function buildWallAndArchedWindow(
   skyMesh.position.set(winCenterX, winSillY + 1.85, wallFrontZ - wallDepth - 0.72);
   wallGroup.add(skyMesh);
 
-  // Day sky clouds.
+  // Day sky: two single-silhouette matte clouds (zero alpha-overlap seams) inside the open arch.
   const dayGroup = new THREE.Group();
-  const cloudGeoA = geos.track(new RoundedBoxGeometry(0.95, 0.24, 0.06, 3, 0.11));
-  const cloudA = new THREE.Mesh(cloudGeoA, materials.skyCloud);
-  cloudA.position.set(winCenterX - 0.34, winSpringY + 0.35, wallFrontZ - wallDepth - 0.52);
+  const skyZ = wallFrontZ - wallDepth - 0.5;
+
+  const cloudAGeo = geos.track(new THREE.ShapeGeometry(createCloudSilhouetteShape(0.84, 0.23), 24));
+  const cloudA = new THREE.Mesh(cloudAGeo, materials.skyCloud);
+  cloudA.position.set(winCenterX - 0.22, winSpringY + 0.14, skyZ);
   dayGroup.add(cloudA);
 
-  const cloudGeoB = geos.track(new RoundedBoxGeometry(0.7, 0.19, 0.06, 3, 0.09));
-  const cloudB = new THREE.Mesh(cloudGeoB, materials.skyCloud);
-  cloudB.position.set(winCenterX + 0.44, winSpringY - 0.34, wallFrontZ - wallDepth - 0.5);
+  const cloudBGeo = geos.track(new THREE.ShapeGeometry(createCloudSilhouetteShape(0.64, 0.18), 24));
+  const cloudB = new THREE.Mesh(cloudBGeo, materials.skyCloud);
+  cloudB.position.set(winCenterX + 0.3, winSpringY - 0.46, skyZ + 0.02);
   dayGroup.add(cloudB);
+
   dayGroup.visible = initialTheme === 'day';
   wallGroup.add(dayGroup);
 
-  // Night crescent moon and subtle distant stars framed inside the arched panes.
+  // Night crescent moon and subtle distant stars framed cleanly inside the unobstructed arch.
   const nightGroup = new THREE.Group();
-  const moonShape = createCrescentMoonShape(0.22, 0.19, 0.11, 0.08);
-  const moonGeo = geos.track(new THREE.ShapeGeometry(moonShape, 28));
+  const moonShape = createCrescentMoonShape(0.24, 0.205, 0.12, 0.085);
+  const moonGeo = geos.track(new THREE.ShapeGeometry(moonShape, 30));
   const moonMesh = new THREE.Mesh(moonGeo, materials.skyMoon);
-  moonMesh.position.set(winCenterX - 0.28, winSpringY + 0.3, wallFrontZ - wallDepth - 0.48);
+  moonMesh.position.set(winCenterX - 0.24, winSpringY + 0.24, wallFrontZ - wallDepth - 0.48);
   nightGroup.add(moonMesh);
 
   const starPositions: ReadonlyArray<readonly [number, number, number]> = [
-    [winCenterX + 0.38, winSpringY + 0.44, 0.028],
-    [winCenterX + 0.18, winSpringY + 0.14, 0.02],
-    [winCenterX - 0.64, winSpringY - 0.28, 0.022],
-    [winCenterX + 0.48, winSpringY - 0.36, 0.024],
-    [winCenterX - 0.22, winSpringY - 0.48, 0.018],
+    [winCenterX + 0.34, winSpringY + 0.34, 0.028],
+    [winCenterX + 0.16, winSpringY + 0.04, 0.02],
+    [winCenterX - 0.56, winSpringY - 0.3, 0.022],
+    [winCenterX + 0.44, winSpringY - 0.44, 0.024],
+    [winCenterX - 0.08, winSpringY - 0.54, 0.018],
   ];
   for (const [sx, sy, radius] of starPositions) {
     const starGeo = geos.track(new THREE.CircleGeometry(radius, 12));
@@ -472,35 +483,47 @@ function buildFloatingShelf(
   clockFace.position.set(0, 0.21, 0.056);
   clockPivot.add(clockFace);
 
-  // Classic 10:10 minimalist hands + center pin + 4 cardinal hour pips.
+  // Live analog clock hands pivoted cleanly around dial center (0, 0.21) for local timezone time.
+  const clockHourPivot = new THREE.Group();
+  clockHourPivot.position.set(0, 0.21, 0.064);
   const hourHandGeo = geos.track(new RoundedBoxGeometry(0.018, 0.072, 0.01, 1, 0.003));
   const hourHand = new THREE.Mesh(hourHandGeo, materials.deskBorder);
-  hourHand.position.set(-0.024, 0.228, 0.064);
-  hourHand.rotation.z = 0.92;
-  clockPivot.add(hourHand);
+  hourHand.position.y = 0.032;
+  clockHourPivot.add(hourHand);
+  clockPivot.add(clockHourPivot);
 
-  const minHandGeo = geos.track(new RoundedBoxGeometry(0.014, 0.105, 0.01, 1, 0.003));
+  const clockMinutePivot = new THREE.Group();
+  clockMinutePivot.position.set(0, 0.21, 0.067);
+  const minHandGeo = geos.track(new RoundedBoxGeometry(0.013, 0.104, 0.01, 1, 0.003));
   const minHand = new THREE.Mesh(minHandGeo, materials.deskBorder);
-  minHand.position.set(0.032, 0.242, 0.066);
-  minHand.rotation.z = -0.78;
-  clockPivot.add(minHand);
+  minHand.position.y = 0.048;
+  clockMinutePivot.add(minHand);
+  clockPivot.add(clockMinutePivot);
 
   const pinGeo = geos.track(new THREE.CylinderGeometry(0.016, 0.016, 0.014, 12));
   pinGeo.rotateX(Math.PI / 2);
   const pin = new THREE.Mesh(pinGeo, materials.deskBorder);
-  pin.position.set(0, 0.21, 0.068);
+  pin.position.set(0, 0.21, 0.07);
   clockPivot.add(pin);
 
-  const pipGeo = geos.track(new THREE.CircleGeometry(0.01, 8));
-  for (const [px, py] of [
-    [0, 0.118],
-    [0.118, 0],
-    [0, -0.118],
-    [-0.118, 0],
-  ]) {
-    const pip = new THREE.Mesh(pipGeo, materials.slotBorder);
-    pip.position.set(px ?? 0, 0.21 + (py ?? 0), 0.06);
-    clockPivot.add(pip);
+  // 12 minimalist hour markers (cardinal ticks slightly larger for easy reading).
+  const cardinalTickGeo = geos.track(new RoundedBoxGeometry(0.012, 0.024, 0.004, 1, 0.002));
+  const minorPipGeo = geos.track(new THREE.CircleGeometry(0.007, 8));
+  for (let h = 0; h < 12; h++) {
+    const angle = (h / 12) * Math.PI * 2;
+    const radius = 0.122;
+    const x = Math.sin(angle) * radius;
+    const y = Math.cos(angle) * radius;
+    if (h % 3 === 0) {
+      const tick = new THREE.Mesh(cardinalTickGeo, materials.slotBorder);
+      tick.position.set(x, 0.21 + y, 0.06);
+      tick.rotation.z = -angle;
+      clockPivot.add(tick);
+    } else {
+      const pip = new THREE.Mesh(minorPipGeo, materials.slotBorder);
+      pip.position.set(x, 0.21 + y, 0.06);
+      clockPivot.add(pip);
+    }
   }
 
   enableShadows(clockPivot, true, true);
@@ -518,6 +541,8 @@ function buildFloatingShelf(
     tallBookPivot,
     leanBookPivot,
     clockPivot,
+    clockHourPivot,
+    clockMinutePivot,
     restLeanRotZ,
     pickTargets,
     hovered: false,
@@ -1076,10 +1101,12 @@ interface LightRigBundle {
 
 function createThemeLights(theme: ThemeMode): LightRigBundle {
   const preset = LIGHT_PRESETS[theme];
+  const dayKeyPos = LIGHT_PRESETS.day.key.position;
 
-  // Keep night ambient restrained so shadowed props do not look artificially self-lit,
-  // while keeping the back wall & shelf softly legible in deep cool twilight indigo-gray.
-  const ambientScale = theme === 'day' ? 2.5 : 9.2;
+  // Keep night ambient modest while pairing it with a gentle directional room fill
+  // from the exact same upper-left-front angle as daytime so the whole room stays
+  // softly legible and optically consistent without casting competing shadows.
+  const ambientScale = theme === 'day' ? 2.5 : 6.4;
 
   const hemiLight = new THREE.HemisphereLight(
     new THREE.Color(preset.ambient.skyColor),
@@ -1128,10 +1155,16 @@ function createThemeLights(theme: ThemeMode): LightRigBundle {
     spotLight.castShadow = true;
     spotLight.shadow.mapSize.set(1024, 1024);
     spotLight.shadow.camera.near = 0.25;
-    spotLight.shadow.camera.far = 9.0;
+    spotLight.shadow.camera.far = 9.5;
     spotLight.shadow.bias = -0.0006;
     spotLight.shadow.normalBias = 0.02;
     spotLight.shadow.radius = 3.5;
+
+    // Consistent soft cool room fill from the exact same upper-left-front direction as daytime
+    // (castShadow = false to preserve single crisp shadow hierarchy under the desk lamp).
+    const roomFill = new THREE.DirectionalLight(new THREE.Color(preset.ambient.skyColor), 3.8);
+    roomFill.position.set(...dayKeyPos);
+    roomFill.castShadow = false;
 
     // Gentle short-range bulb bounce right beneath the shade rim to kiss the lamp base & arm.
     const bulbFill = new THREE.PointLight(
@@ -1140,12 +1173,17 @@ function createThemeLights(theme: ThemeMode): LightRigBundle {
       2.4,
       2.0,
     );
-    bulbFill.position.set(preset.key.position[0] + 0.06, preset.key.position[1] + 0.04, preset.key.position[2] - 0.04);
+    bulbFill.position.set(
+      preset.key.position[0] + 0.06,
+      preset.key.position[1] + 0.04,
+      preset.key.position[2] - 0.04,
+    );
 
     return {
-      objects: [hemiLight, spotLight, spotLight.target, bulbFill],
+      objects: [hemiLight, roomFill, spotLight, spotLight.target, bulbFill],
       dispose() {
         hemiLight.dispose();
+        roomFill.dispose();
         spotLight.dispose();
         bulbFill.dispose();
       },
@@ -1197,10 +1235,18 @@ export function buildPlayroomScene(initialTheme: ThemeMode = 'day'): BuiltPlayro
   const entries = new Map<string, PlayroomEntryRig>([[notebookRig.entryId, notebookRig]]);
   const placeholders: PlayroomPlaceholderRig[] = [shelfRig, lampRig, plantRig];
 
+  const updateClock = (now: Date): void => {
+    const { hourRad, minuteRad } = computeClockHandAngles(now);
+    shelfRig.clockHourPivot.rotation.z = hourRad;
+    shelfRig.clockMinutePivot.rotation.z = minuteRad;
+  };
+  updateClock(new Date());
+
   return {
     scene,
     entries,
     placeholders,
+    updateClock,
     applyTheme(nextTheme: ThemeMode) {
       materials.applyTheme(nextTheme);
       scene.background = materials.backdropColor;

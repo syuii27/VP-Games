@@ -6,7 +6,7 @@ import {
   computeFocusCameraPose,
   computeRestingCameraPose,
 } from '../src/playroom/cameraFraming';
-import { buildPlayroomScene } from '../src/playroom/sceneBuilder';
+import { buildPlayroomScene, computeClockHandAngles } from '../src/playroom/sceneBuilder';
 
 describe('playroom camera framing', () => {
   it('pulls camera further back in portrait to keep core desk width visible', () => {
@@ -69,20 +69,24 @@ describe('playroom 3D scene builder', () => {
     }
   });
 
-  it('builds the same scene structure with warm desk-lamp spotlight in night mode and switches themes live', () => {
+  it('builds the same scene structure with warm desk-lamp spotlight and non-shadow room fill in night mode', () => {
     const built = buildPlayroomScene('night');
     try {
       for (const entry of GAME_REGISTRY) {
         expect(built.entries.get(entry.entryId)).toBeDefined();
       }
       let lights = built.scene.children.filter((obj) => obj instanceof THREE.Light);
-      expect(lights.some((l) => l instanceof THREE.SpotLight)).toBe(true);
+      const nightSpot = lights.find((l) => l instanceof THREE.SpotLight);
+      const nightDirFill = lights.find((l) => l instanceof THREE.DirectionalLight);
+      expect(nightSpot?.castShadow).toBe(true);
       expect(lights.some((l) => l instanceof THREE.HemisphereLight)).toBe(true);
-      expect(lights.some((l) => l instanceof THREE.DirectionalLight)).toBe(false);
+      // Night retains a gentle room fill from daytime angle without casting competing shadows.
+      expect(nightDirFill?.castShadow).toBe(false);
 
       built.applyTheme('day');
       lights = built.scene.children.filter((obj) => obj instanceof THREE.Light);
-      expect(lights.some((l) => l instanceof THREE.DirectionalLight)).toBe(true);
+      const dayDir = lights.find((l) => l instanceof THREE.DirectionalLight);
+      expect(dayDir?.castShadow).toBe(true);
       expect(lights.some((l) => l instanceof THREE.SpotLight)).toBe(false);
 
       built.applyTheme('night');
@@ -91,5 +95,19 @@ describe('playroom 3D scene builder', () => {
     } finally {
       built.dispose();
     }
+  });
+
+  it('computes accurate clockwise analog hand angles for local timezone times', () => {
+    const noon = computeClockHandAngles(new Date(2026, 0, 1, 12, 0, 0));
+    expect(noon.hourRad).toBeCloseTo(0, 5);
+    expect(noon.minuteRad).toBeCloseTo(0, 5);
+
+    const three = computeClockHandAngles(new Date(2026, 0, 1, 3, 0, 0));
+    expect(three.hourRad).toBeCloseTo(-Math.PI / 2, 5);
+    expect(three.minuteRad).toBeCloseTo(0, 5);
+
+    const nineThirty = computeClockHandAngles(new Date(2026, 0, 1, 21, 30, 0));
+    expect(nineThirty.hourRad).toBeCloseTo(-(9.5 / 12) * Math.PI * 2, 5);
+    expect(nineThirty.minuteRad).toBeCloseTo(-Math.PI, 5);
   });
 });
