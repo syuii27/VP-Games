@@ -6,7 +6,7 @@ import {
   type GuessRow,
   type TargetSummaryRow,
 } from './compare';
-import { formatLocalDate, isValidCalendarDate } from './date';
+import { compareCalendarDates, formatLocalDate, isValidCalendarDate } from './date';
 import {
   buildDatasetIndex,
   computeActivePool,
@@ -360,14 +360,14 @@ export function restoreSavedRound(
 
   const index = buildDatasetIndex(dataset);
   const targetPlayer = index.playersById.get(saved.targetId);
-  if (!targetPlayer) {
+  if (!targetPlayer || compareCalendarDates(saved.startDate, targetPlayer.birthDate) < 0) {
     return null;
   }
 
   const rows: GuessRow[] = [];
   for (const guessId of saved.guessIds) {
     const guessPlayer = index.playersById.get(guessId);
-    if (!guessPlayer) {
+    if (!guessPlayer || compareCalendarDates(saved.startDate, guessPlayer.birthDate) < 0) {
       return null;
     }
     rows.push(evaluateGuess(guessPlayer, targetPlayer, index, saved.startDate));
@@ -424,9 +424,11 @@ export function parseGameStats(raw: unknown): GameStats | null {
     !isNonNegativeInt(obj.currentStreak) ||
     !isNonNegativeInt(obj.maxStreak) ||
     obj.currentStreak > obj.maxStreak ||
+    obj.maxStreak > obj.gamesWon ||
     !Array.isArray(obj.guessDistribution) ||
     obj.guessDistribution.length !== 8 ||
     !obj.guessDistribution.every(isNonNegativeInt) ||
+    obj.guessDistribution.reduce((sum, n) => sum + n, 0) !== obj.gamesWon ||
     !Array.isArray(obj.recentTargetIds) ||
     !obj.recentTargetIds.every((id): id is string => typeof id === 'string' && id.length > 0)
   ) {

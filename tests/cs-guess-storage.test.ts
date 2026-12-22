@@ -64,6 +64,7 @@ describe('cs-guess localStorage adapter', () => {
       gamesWon: 4,
       currentStreak: 1,
       maxStreak: 3,
+      guessDistribution: [0, 1, 2, 1, 0, 0, 0, 0] as const,
     };
     storage.saveStats(validStats);
     backend.store.set(SAVE_STORAGE_KEY, '{corrupt json');
@@ -99,6 +100,41 @@ describe('cs-guess localStorage adapter', () => {
     expect(() => storage.saveRound(saved)).not.toThrow();
     expect(storage.loadSavedRound()).toEqual(saved);
     expect(() => storage.saveRound(null)).not.toThrow();
+    expect(storage.loadSavedRound()).toBeNull();
+  });
+
+  it('prefers in-memory fallback over stale localStorage when write throws QuotaExceededError', () => {
+    const store = new Map<string, string>();
+    const quotaBackend: StorageLike = {
+      getItem: (key) => store.get(key) ?? null,
+      setItem: () => {
+        throw new Error('QuotaExceededError');
+      },
+      removeItem: () => {
+        throw new Error('QuotaExceededError');
+      },
+    };
+    const oldSave = {
+      targetId: 'niko',
+      guessIds: [],
+      startDate: '2026-12-21',
+      dataAsOf: 'singapore-2026',
+    };
+    store.set(SAVE_STORAGE_KEY, JSON.stringify(oldSave));
+
+    const storage = createCsGuessStorage(quotaBackend);
+    expect(storage.loadSavedRound()).toEqual(oldSave);
+
+    const nextSave = {
+      targetId: 'zywoo',
+      guessIds: ['niko'],
+      startDate: '2026-12-22',
+      dataAsOf: 'singapore-2026',
+    };
+    storage.saveRound(nextSave);
+    expect(storage.loadSavedRound()).toEqual(nextSave);
+
+    storage.saveRound(null);
     expect(storage.loadSavedRound()).toBeNull();
   });
 });

@@ -13,10 +13,12 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   background-color: var(--board-surface);
-  border: 1px solid color-mix(in srgb, var(--border-subtle) 90%, transparent);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-surface);
   padding: 6px;
-  box-shadow: 0 -10px 28px color-mix(in srgb, var(--env-desk-border) 16%, transparent);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--env-desk-border) 22%, transparent),
+    2px -10px 26px -10px color-mix(in srgb, var(--env-desk-border) 26%, transparent);
   animation: dropdownEnter var(--motion-transition) var(--motion-easing) both;
 }
 
@@ -35,9 +37,7 @@
   font-size: 14px;
   text-align: left;
   cursor: pointer;
-  transition:
-    background-color var(--motion-press) var(--motion-easing),
-    border-color var(--motion-press) var(--motion-easing);
+  transition: background-color var(--motion-press) var(--motion-easing);
 }
 
 .option:hover,
@@ -53,19 +53,38 @@
   font-weight: 500;
 }
 
+.matchMark {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
 .optionEnter {
   font-size: 13px;
   color: var(--text-muted);
 }
 
-.emptyOption {
-  padding: 14px 12px;
-  font-size: 13px;
+@media (pointer: coarse) {
+  .optionEnter {
+    display: none;
+  }
+}
+
+.emptyOption,
+.truncatedNote {
+  padding: 12px;
+  font-size: 12px;
   color: var(--text-muted);
   text-align: center;
 }
 
-.invalidHint {
+.truncatedNote {
+  padding: 8px 12px 6px;
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 4px;
+}
+
+.invalidHint,
+.confirmHint {
   margin: 0 0 6px;
   padding-left: 2px;
   font-size: 12px;
@@ -80,16 +99,19 @@
   gap: 8px;
 }
 
+/* z-1 recessed input tray */
 .inputWrap {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
   align-items: center;
   padding-left: 12px;
-  border: 1.5px solid color-mix(in srgb, var(--slot-border) 65%, transparent);
+  border: 1.5px solid var(--slot-border);
   border-radius: var(--radius-control);
   background-color: var(--slot-recessed);
-  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--env-desk-border) 10%, transparent);
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, var(--env-desk-border) 13%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--board-surface) 60%, transparent);
   transition:
     background-color var(--motion-transition) var(--motion-easing),
     border-color var(--motion-transition) var(--motion-easing),
@@ -115,16 +137,17 @@
   color: var(--text-muted);
 }
 
+/* 16px on mobile prevents iOS Safari auto-zoom on focus */
 .input {
   width: 100%;
-  min-height: 42px;
+  min-height: 44px;
   padding: 8px 12px 8px 8px;
   border: none;
   border-radius: var(--radius-control);
   background-color: transparent;
   color: var(--text-primary);
   font: inherit;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.4;
 }
 
@@ -137,14 +160,21 @@
   opacity: 1;
 }
 
+/* z+1 tactile secondary button with fixed min-width (no layout jump on confirm) */
 .revealButton {
+  position: relative;
+  overflow: hidden;
   flex: 0 0 auto;
-  min-height: 42px;
-  padding: 0 14px;
-  border: 1px solid color-mix(in srgb, var(--border-subtle) 90%, transparent);
+  min-width: 96px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1.5px solid var(--slot-border);
   border-radius: var(--radius-control);
-  background-color: transparent;
-  color: var(--text-muted);
+  background-color: var(--board-surface);
+  color: var(--text-primary);
+  box-shadow:
+    inset 0 1px 0 var(--env-light-key),
+    0 2px 0 color-mix(in srgb, var(--slot-border) 62%, transparent);
   font: inherit;
   font-size: 13px;
   font-weight: 500;
@@ -154,24 +184,27 @@
     background-color var(--motion-press) var(--motion-easing),
     border-color var(--motion-press) var(--motion-easing),
     color var(--motion-press) var(--motion-easing),
+    box-shadow var(--motion-press) var(--motion-easing),
     transform var(--motion-press) var(--motion-easing);
 }
 
 .revealButton:hover {
   background-color: var(--slot-recessed);
-  color: var(--text-primary);
 }
 
 .revealButton:active {
-  transform: translateY(1px);
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 0 var(--env-light-key);
 }
 
 .revealConfirming {
   background-color: var(--piece-red);
   color: var(--piece-red-text);
-  border: 1.5px solid var(--piece-red-border);
+  border-color: var(--piece-red-border);
   font-weight: 600;
-  box-shadow: 0 2px 0 color-mix(in srgb, var(--piece-red-border) 38%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--board-surface) 25%, transparent),
+    0 2px 0 color-mix(in srgb, var(--piece-red-border) 55%, transparent);
 }
 
 .revealConfirming:hover {
@@ -179,16 +212,32 @@
   color: var(--piece-red-text);
 }
 
+.revealConfirming:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--board-surface) 25%, transparent);
+}
+
+.countdownBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background-color: var(--piece-red-border);
+  transform-origin: left center;
+  animation: countdownShrink 3500ms linear forwards;
+}
+
 .finishedBar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   min-height: 44px;
 }
 
 .finishedLabel {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
@@ -202,7 +251,7 @@
 
 .secondaryButton,
 .primaryButton {
-  min-height: 40px;
+  min-height: 42px;
   padding: 0 16px;
   border-radius: var(--radius-control);
   font: inherit;
@@ -211,32 +260,47 @@
   cursor: pointer;
   transition:
     transform var(--motion-press) var(--motion-easing),
-    background-color var(--motion-press) var(--motion-easing),
-    border-color var(--motion-press) var(--motion-easing);
+    box-shadow var(--motion-press) var(--motion-easing),
+    background-color var(--motion-press) var(--motion-easing);
 }
 
 .secondaryButton {
-  background-color: transparent;
+  background-color: var(--board-surface);
   color: var(--text-primary);
-  border: 1px solid color-mix(in srgb, var(--slot-border) 85%, transparent);
+  border: 1.5px solid var(--slot-border);
+  box-shadow:
+    inset 0 1px 0 var(--env-light-key),
+    0 2px 0 color-mix(in srgb, var(--slot-border) 62%, transparent);
 }
 
 .secondaryButton:hover {
   background-color: var(--slot-recessed);
 }
 
-.primaryButton {
-  background-color: var(--piece-green);
-  color: var(--piece-green-text);
-  border: 1.5px solid var(--piece-green-border);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--board-surface) 28%, transparent),
-    0 2px 0 color-mix(in srgb, var(--piece-green-border) 42%, transparent);
+.secondaryButton:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 0 var(--env-light-key);
 }
 
-.secondaryButton:active,
+/* Primary CTA uses inverted warm ink (12.96:1 day / 9.51:1 night), distinct from green clue tiles */
+.primaryButton {
+  background-color: var(--text-primary);
+  color: var(--board-surface);
+  border: 1.5px solid var(--text-primary);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--board-surface) 18%, transparent),
+    0 2px 0 color-mix(in srgb, var(--env-desk-border) 72%, transparent);
+}
+
 .primaryButton:active {
-  transform: translateY(1px);
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--board-surface) 18%, transparent);
+}
+
+@media (min-width: 768px) {
+  .input {
+    font-size: 14px;
+  }
 }
 
 @keyframes dropdownEnter {
@@ -266,7 +330,17 @@
   }
 }
 
+@keyframes countdownShrink {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
 :global([data-reduced-motion='true']) .dropdown,
-:global([data-reduced-motion='true']) .shaking {
+:global([data-reduced-motion='true']) .shaking,
+:global([data-reduced-motion='true']) .countdownBar {
   animation: none;
 }

@@ -231,6 +231,22 @@ export function parseTeamPage(wikitext) {
   };
 }
 
+const PLACEHOLDER_TEAM_PATTERNS = [
+  /^\?/,
+  /^tbd$/i,
+  /^none$/i,
+  /^free agent$/i,
+  /^orgless$/i,
+  /^sponsorless$/i,
+  /^looking for org/i,
+  /^no team$/i,
+  /^unaffiliated$/i,
+];
+
+function isPlaceholderTeamName(name) {
+  return PLACEHOLDER_TEAM_PATTERNS.some((pattern) => pattern.test(name.trim()));
+}
+
 /**
  * Extracts formal club history from `|team_history=` (`{{TH|dates|Team|optionalRole}}`).
  */
@@ -257,7 +273,7 @@ export function parseTeamHistoryField(rawHistory) {
     const note = stripRefsAndFormatting(named.role ?? positional[2] ?? '').toLowerCase();
 
     const teamName = stripRefsAndFormatting(cleanWikiLinkTarget(rawTeam));
-    if (!teamName) continue;
+    if (!teamName || isPlaceholderTeamName(teamName)) continue;
 
     const isPresent = /present/i.test(dates);
     const isBenchedOrInactive =
@@ -350,7 +366,7 @@ export function parsePlayerPage(wikitext, fallbackTitle) {
   if (isActive && hasAnyYearsField && !hasPlayingOrCoachingPresent) {
     isActive = false;
   }
-  if (isActive && onlyNonOfficialPresent) {
+  if (isActive && onlyNonOfficialPresent && !hasPlayingOrCoachingPresent) {
     isActive = false;
   }
   if (statusRaw === 'inactive') {
@@ -383,38 +399,38 @@ export function parsePlayerPage(wikitext, fallbackTitle) {
   const isRetiredCoachByYears =
     !isActive &&
     Boolean(yearsCoach) &&
-    lastYearOf(yearsCoach) >= lastYearOf(yearsActive);
+    lastYearOf(yearsCoach) > lastYearOf(yearsActive);
+
+  const hasRifleRole = roleTokens.some((t) =>
+    t === 'rifle' ||
+    t === 'rifler' ||
+    t === 'entry' ||
+    t === 'lurk' ||
+    t === 'lurker' ||
+    t === 'support',
+  );
+  const hasAwpRole = roleTokens.some(
+    (t) => t === 'awp' || t === 'awper' || t === 'sniper',
+  );
 
   let role = 'Rifler';
   if (
     roleTokens[0] === 'coach' ||
     isActiveCoachByYears ||
     isRetiredCoachByYears ||
-    (roleTokens.includes('coach') &&
-      !roleTokens.some(
-        (t) =>
-          t.includes('rifle') ||
-          t.includes('awp') ||
-          t.includes('igl') ||
-          t.includes('entry') ||
-          t.includes('lurk') ||
-          t.includes('support'),
-      ))
+    (roleTokens.includes('coach') && !hasRifleRole && !hasAwpRole && !roleTokens.includes('igl'))
   ) {
     role = 'Coach';
   } else if (
     roleTokens[0] === 'awp' ||
     roleTokens[0] === 'awper' ||
     roleTokens[0] === 'sniper' ||
-    (roleTokens.includes('awp') && !roleTokens.includes('rifle') && !roleTokens.includes('rifler')) ||
-    (roleTokens.includes('awper') && !roleTokens.includes('rifle') && !roleTokens.includes('rifler'))
+    (hasAwpRole && !hasRifleRole)
   ) {
     role = 'AWPer';
   }
 
-  const isHybridAwpRifle =
-    roleTokens.some((t) => t === 'awp' || t === 'awper') &&
-    roleTokens.some((t) => t === 'rifle' || t === 'rifler');
+  const isHybridAwpRifle = hasAwpRole && hasRifleRole;
 
   return {
     nickname,

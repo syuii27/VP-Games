@@ -51,7 +51,7 @@
       "fake-natty",
       "imperial-esports",
       "intz",
-      "mibr-counter-strike-team",
+      "mibr",
       "playart",
       "revoltz-e-sports-club",
       "team-one"
@@ -72,12 +72,12 @@
     "teamHistory": [
       "chill-guys",
       "denial-esports",
+      "ibuypower",
       "mythic",
       "nouns-esports",
       "playing-for-fun",
       "team-curse",
       "team-dynamic",
-      "team-ibuypower",
       "team-liquid",
       "the-stream-team"
     ],
@@ -279,7 +279,7 @@
       "team-envy",
       "team-extensive",
       "team-ldlc",
-      "titan-esports"
+      "titan"
     ],
     "majorChampionships": 4,
     "majorAppearances": 23,
@@ -863,7 +863,6 @@
       "astralis",
       "cloud9",
       "copenhagen-wolves",
-      "danish-team",
       "leftoverz",
       "n-faculty",
       "north",
@@ -1039,7 +1038,7 @@
     "nickname": "coldzera",
     "nationality": "BR",
     "birthDate": "1994-10-31",
-    "role": "AWPer",
+    "role": "Rifler",
     "rosterRole": null,
     "teamId": null,
     "teamHistory": [
@@ -1147,7 +1146,6 @@
       "nrg",
       "optic-gaming",
       "orgless-american-team",
-      "sponsorless",
       "team-liquid"
     ],
     "majorChampionships": 0,
@@ -1281,7 +1279,6 @@
     "teamHistory": [
       "astralis",
       "copenhagen-wolves",
-      "danish-team",
       "ninjas-in-pyjamas",
       "team-dignitas",
       "team-solomid",
@@ -1475,7 +1472,6 @@
       "3dmax",
       "astralis",
       "copenhagen-wolves",
-      "danish-team",
       "flux-danish-team",
       "heroic",
       "preasy-esport",
@@ -1996,7 +1992,7 @@
     "teamId": "team-liquid",
     "teamHistory": [
       "1998",
-      "begrip-gaming",
+      "begrip",
       "budapest-five",
       "contra-omnia",
       "counter-logic-gaming-red",
@@ -2051,7 +2047,7 @@
     "nickname": "fnx",
     "nationality": "BR",
     "birthDate": "1990-01-30",
-    "role": "Coach",
+    "role": "Rifler",
     "rosterRole": null,
     "teamId": null,
     "teamHistory": [
@@ -2474,7 +2470,7 @@
     "teamId": null,
     "teamHistory": [
       "4nothing",
-      "area51-gaming",
+      "area-51-gaming",
       "cloud9",
       "complexity",
       "gx",
@@ -2593,7 +2589,7 @@
     "teamHistory": [
       "gamerlegion",
       "nexus-gaming",
-      "sinners-gaming"
+      "sinners-esports"
     ],
     "majorChampionships": 1,
     "majorAppearances": 8,
@@ -3114,7 +3110,7 @@
     "nickname": "k0nfig",
     "nationality": "DK",
     "birthDate": "1997-04-19",
-    "role": "AWPer",
+    "role": "Rifler",
     "rosterRole": null,
     "teamId": null,
     "teamHistory": [
@@ -3166,7 +3162,6 @@
     "teamHistory": [
       "astralis",
       "copenhagen-wolves",
-      "danish-team",
       "faze-clan",
       "fnatic",
       "leftoverz",
@@ -3466,7 +3461,6 @@
     "teamId": "m80",
     "teamHistory": [
       "carpe-diem",
-      "looking-for-organization",
       "snakes-den-gaming",
       "unjustified-gaming"
     ],
@@ -3493,8 +3487,8 @@
       "red-instinct",
       "red-instinct-rising-stars",
       "team-ldlc",
+      "team-solomid",
       "tortues-ninja",
-      "tsm-cs",
       "webspell-gaming"
     ],
     "majorChampionships": 0,
@@ -4212,8 +4206,7 @@
       "lunatik-esports",
       "mousespaz",
       "optic-gaming",
-      "renegades",
-      "sponsorless"
+      "renegades"
     ],
     "majorChampionships": 0,
     "majorAppearances": 15,
@@ -4227,7 +4220,7 @@
     "birthDate": "1994-06-05",
     "role": "Coach",
     "rosterRole": "coach",
-    "teamId": "phantom",
+    "teamId": "phantom-esports",
     "teamHistory": [
       "3dmax",
       "g2-esports",
@@ -4241,7 +4234,7 @@
       "team-falcons",
       "team-ldlc",
       "team-vitality",
-      "titan-esports",
+      "titan",
       "verygames"
     ],
     "majorChampionships": 2,
@@ -4489,7 +4482,7 @@
     "nickname": "nin9",
     "nationality": "MN",
     "birthDate": "1998-04-03",
-    "role": "AWPer",
+    "role": "Rifler",
     "rosterRole": "starter",
     "teamId": "the-mongolz",
     "teamHistory": [
@@ -4632,8 +4625,8 @@
     "nationality": "CZ",
     "birthDate": "1991-06-27",
     "role": "Coach",
-    "rosterRole": null,
-    "teamId": null,
+    "rosterRole": "coach",
+    "teamId": "sinners-esports",
     "teamHistory": [
       "3dmax",
       "algo-esports",
@@ -4653,13 +4646,12 @@
       "neophyte",
       "playing-ducks",
       "selectah",
-      "sinners-esports",
       "sprout",
       "titans"
     ],
     "majorChampionships": 0,
     "majorAppearances": 4,
-    "isActive": false,
+    "isActive": true,
     "hasHltvTop20": true
   },
   {
@@ -4943,7 +4935,7 @@
       "lgb-esports",
       "london-conspiracy",
       "no",
-      "partyastronauts",
+      "party-astronauts",
       "team-kinguin"
     ],
     "majorChampionships": 1,
@@ -5160,7 +5152,6 @@
       "party-astronauts",
       "ronin5-gaming",
       "savage-team",
-      "sponsorless",
       "tempo-storm"
     ],
     "majorChampionships": 1,
@@ -5309,7 +5300,7 @@
       "furia",
       "mibr",
       "new-england-whalers",
-      "paqueta-esports-gaming"
+      "paqueta-gaming"
     ],
     "majorChampionships": 0,
     "majorAppearances": 7,
@@ -5381,7 +5372,7 @@
     "teamId": null,
     "teamHistory": [
       "9pandas",
-      "begrip-gaming",
+      "begrip",
       "bez-zp",
       "cyber-legacy",
       "dat-team",
@@ -5457,7 +5448,7 @@
     "teamHistory": [
       "100-thieves",
       "4nothing",
-      "area51-gaming",
+      "area-51-gaming",
       "cloud9",
       "complexity",
       "echo-fox",
@@ -5617,7 +5608,7 @@
     "rosterRole": "starter",
     "teamId": "ninjas-in-pyjamas",
     "teamHistory": [
-      "ambush-e-sport",
+      "ambush-esport",
       "goldengitte",
       "heroic",
       "mad-lions",
@@ -5678,7 +5669,7 @@
     "nickname": "SmithZz",
     "nationality": "FR",
     "birthDate": "1988-12-17",
-    "role": "AWPer",
+    "role": "Rifler",
     "rosterRole": null,
     "teamId": null,
     "teamHistory": [
@@ -5688,7 +5679,7 @@
       "nakama-esports",
       "team-envy",
       "team-ldlc",
-      "titan-esports",
+      "titan",
       "verygames"
     ],
     "majorChampionships": 1,
@@ -5778,7 +5769,7 @@
     "nickname": "Sonic",
     "nationality": "ZA",
     "birthDate": "1998-12-02",
-    "role": "AWPer",
+    "role": "Rifler",
     "rosterRole": "starter",
     "teamId": "nrg",
     "teamHistory": [
@@ -6073,11 +6064,11 @@
       "ence",
       "encore",
       "gorillaz",
+      "imperial-esports",
       "mixcat",
       "mouz",
       "penta-sports",
       "recursive-esports",
-      "team-imperial",
       "team-menace",
       "team-roccat",
       "titans",
@@ -6594,9 +6585,9 @@
       "og",
       "pries",
       "team-singularity",
+      "team-solomid",
       "team-x-danish-team",
       "tricked-esport",
-      "tsm-cs",
       "unu-ain"
     ],
     "majorChampionships": 0,
@@ -6609,7 +6600,7 @@
     "nickname": "valens",
     "nationality": "US",
     "birthDate": "1989-08-24",
-    "role": "Rifler",
+    "role": "Coach",
     "rosterRole": null,
     "teamId": null,
     "teamHistory": [
@@ -6623,7 +6614,6 @@
       "lunatik-esports",
       "maximum-effort",
       "nihilum-gaming",
-      "savage-american-team",
       "savage-team",
       "team-solomid"
     ],
@@ -6811,7 +6801,7 @@
     "rosterRole": null,
     "teamId": null,
     "teamHistory": [
-      "begrip-gaming",
+      "begrip",
       "courage-gaming",
       "dat-team",
       "fbgaming",
@@ -7003,7 +6993,7 @@
       "melty-esport-club",
       "mistral-e2g",
       "remake-esports",
-      "tsm-cs",
+      "team-solomid",
       "u-s-creteil",
       "webspell-gaming"
     ],
@@ -7025,7 +7015,6 @@
       "astralis-talent",
       "copenhagen-wolves",
       "cplay",
-      "danish-team",
       "fnatic",
       "ildal-lions",
       "team-dignitas",
@@ -7249,7 +7238,6 @@
     "teamId": "team-falcons",
     "teamHistory": [
       "astralis",
-      "danish-team",
       "mtw",
       "team-dignitas",
       "team-vitality"

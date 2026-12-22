@@ -159,18 +159,23 @@ describe('8-column guess evaluation', () => {
     expect(sameTeam.role.status).toBe('miss'); // AWPer vs Rifler
     expect(sameTeam.majorChampionships).toEqual({ value: 1, status: 'close', direction: 'down' });
 
-    // Both teamless -> miss (gray), never exact (green)
+    // Both teamless -> exact (green), matching literal attribute equality
     const bothTeamless = evaluateGuess(benchZa, retiredBr, index, '2025-05-01');
     expect(bothTeamless.team).toEqual({
       value: TEAM_NONE_LABEL,
       shortValue: TEAM_NONE_LABEL,
-      status: 'miss',
+      status: 'exact',
     });
     expect(bothTeamless.status).toEqual({
       isActive: true,
       value: STATUS_LABELS.active,
       status: 'miss',
     });
+
+    // Self-guess on a teamless player -> all 8 columns exact (green)
+    const teamlessWin = evaluateGuess(retiredBr, retiredBr, index, '2025-05-01');
+    expect(teamlessWin.isCorrect).toBe(true);
+    expect(teamlessWin.team.status).toBe('exact');
 
     // AFRICA_ISRAEL region match (IL & ZA -> close)
     const sameAfricaIsrael = evaluateGuess(accentIl, benchZa, index, '2025-05-01');
@@ -428,6 +433,26 @@ describe('round lifecycle, anti-repeat, stats, and save restoration', () => {
         gamesPlayed: 1,
         gamesWon: 2, // impossible: won > played
       }),
+    ).toBeNull();
+    expect(
+      parseGameStats({
+        ...createEmptyStats(),
+        gamesPlayed: 2,
+        gamesWon: 1,
+        guessDistribution: [0, 0, 0, 0, 0, 0, 0, 0], // sum !== gamesWon
+      }),
+    ).toBeNull();
+    // startDate preceding target birthDate -> discarded
+    expect(
+      restoreSavedRound(
+        {
+          targetId: 'p-niko-ba',
+          guessIds: [],
+          startDate: '1990-01-01',
+          dataAsOf: 'austin-2025',
+        },
+        dataset,
+      ),
     ).toBeNull();
   });
 });

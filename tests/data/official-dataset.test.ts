@@ -31,5 +31,14 @@ describe('official singapore-2026 cs-guess roster dataset', () => {
     expect(byId.get('s1mple')?.role).toBe('AWPer');
     expect(byId.get('cadian')?.role).toBe('AWPer');
     expect(byId.get('maddened')?.nationality).toBe('RU');
+    // Verified bug-audit fixes on roles, active status, and org alias merges
+    expect(byId.get('k0nfig')?.role).toBe('Rifler');
+    expect(byId.get('coldzera')?.role).toBe('Rifler');
+    expect(byId.get('fnx')?.role).toBe('Rifler');
+    expect(byId.get('valens')?.role).toBe('Coach');
+    expect(byId.get('oskar')?.isActive).toBe(true);
+    expect(byId.get('oskar')?.teamId).toBe('sinners-esports');
+    expect(byId.get('nbk')?.teamId).toBe('phantom-esports');
+    expect(byId.get('nicoodoz')?.teamId).toBe('phantom-esports');
   });
 });

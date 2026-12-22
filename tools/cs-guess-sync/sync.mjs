@@ -54,20 +54,27 @@ function slugify(value) {
 }
 
 function autoShortName(name) {
-  const cleaned = name
+  const withoutParens = name.replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  const base = withoutParens || name.trim();
+  const cleaned = base
     .replace(/\b(Esports|eSports|e-Sports|Gaming|Team|Club|Clan)\b/gi, '')
+    .replace(/^[-–—.\s]+|[-–—.\s]+$/g, '')
+    .replace(/\s+/g, ' ')
     .trim();
-  if (cleaned.length >= 2 && cleaned.length <= 10) {
+  if (cleaned.length >= 2 && cleaned.length <= 12) {
     return cleaned;
   }
-  const words = name.split(/\s+/).filter(Boolean);
+  const words = base.split(/\s+/).filter(Boolean);
   if (words.length >= 2) {
-    const acronym = words.map((w) => w[0]).join('').toUpperCase();
+    const acronym = words
+      .map((w) => w.replace(/[^a-zA-Z0-9]/g, '')[0] ?? '')
+      .join('')
+      .toUpperCase();
     if (acronym.length >= 2 && acronym.length <= 6) {
       return acronym;
     }
   }
-  return name.slice(0, 10);
+  return (cleaned || base).slice(0, 12);
 }
 
 function ensureOrg(rawTeamName) {

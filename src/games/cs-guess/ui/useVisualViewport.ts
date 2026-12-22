@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 export interface VisualViewportMetrics {
   /** Height of the currently visible viewport in CSS pixels. */
   readonly viewportHeight: number;
-  /** Bottom inset occupied by a virtual soft keyboard (0 when closed). */
+  /** Bottom inset occupied by a virtual soft keyboard (0 when closed or zoomed). */
   readonly keyboardOffset: number;
 }
 
@@ -14,6 +14,10 @@ function readMetrics(): VisualViewportMetrics {
   const vv = window.visualViewport;
   if (!vv) {
     return { viewportHeight: window.innerHeight, keyboardOffset: 0 };
+  }
+  // Ignore pinch-zoom where visualViewport shrinks without an on-screen keyboard.
+  if (vv.scale > 1.05) {
+    return { viewportHeight: Math.round(vv.height), keyboardOffset: 0 };
   }
   const bottomInset = Math.max(
     0,

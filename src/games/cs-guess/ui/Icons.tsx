@@ -53,13 +53,7 @@ export function IconRules({ className }: IconProps) {
       fill="none"
       aria-hidden="true"
     >
-      <circle
-        cx="9"
-        cy="9"
-        r="6.75"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      />
+      <circle cx="9" cy="9" r="6.75" stroke="currentColor" strokeWidth="1.6" />
       <path
         d="M7.25 7.1C7.45 6.15 8.15 5.6 9.1 5.6C10.1 5.6 10.8 6.2 10.8 7.05C10.8 7.8 10.35 8.2 9.6 8.65C9.15 8.95 9 9.25 9 9.85"
         stroke="currentColor"
@@ -108,13 +102,7 @@ export function IconSearch({ className }: IconProps) {
       fill="none"
       aria-hidden="true"
     >
-      <circle
-        cx="8.25"
-        cy="8.25"
-        r="5.25"
-        stroke="currentColor"
-        strokeWidth="1.65"
-      />
+      <circle cx="8.25" cy="8.25" r="5.25" stroke="currentColor" strokeWidth="1.65" />
       <path
         d="M12.3 12.3L15.5 15.5"
         stroke="currentColor"
@@ -149,8 +137,8 @@ export function IconCheck({ className }: IconProps) {
   return (
     <svg
       className={className}
-      width="16"
-      height="16"
+      width="14"
+      height="14"
       viewBox="0 0 16 16"
       fill="none"
       aria-hidden="true"
@@ -160,6 +148,27 @@ export function IconCheck({ className }: IconProps) {
         stroke="currentColor"
         strokeWidth="2"
         strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function IconRevealMark({ className }: IconProps) {
+  return (
+    <svg
+      className={className}
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle cx="8" cy="8" r="2.2" fill="currentColor" />
+      <path
+        d="M2.25 8C3.6 5.45 5.65 4.25 8 4.25C10.35 4.25 12.4 5.45 13.75 8C12.4 10.55 10.35 11.75 8 11.75C5.65 11.75 3.6 10.55 2.25 8Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
         strokeLinejoin="round"
       />
     </svg>

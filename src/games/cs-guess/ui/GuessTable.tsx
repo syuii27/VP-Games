@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
+import { prefersReducedMotion } from '../../../styles/motion';
 import {
   REGION_LABELS,
   type CellStatus,
@@ -7,6 +8,7 @@ import {
   type RoundOutcome,
   type TargetSummaryRow,
 } from '../engine';
+import { ClueLegend } from './ClueLegend';
 import styles from './GuessTable.module.css';
 
 interface GuessTableProps {
@@ -14,6 +16,7 @@ interface GuessTableProps {
   readonly outcome: RoundOutcome;
   readonly targetSummary: TargetSummaryRow | null;
   readonly maxGuesses: number;
+  readonly lastSubmittedIndex: number | null;
 }
 
 function statusClass(status: CellStatus): string {
@@ -29,8 +32,8 @@ function formatArrow(direction: NumericDirection): string {
 }
 
 function directionAriaLabel(direction: NumericDirection): string {
-  if (direction === 'up') return '，目标更高';
-  if (direction === 'down') return '，目标更低';
+  if (direction === 'up') return '，答案更大';
+  if (direction === 'down') return '，答案更小';
   return '';
 }
 
@@ -40,36 +43,41 @@ function statusAriaLabel(status: CellStatus): string {
   return '不符';
 }
 
+function colDelayStyle(colIndex: number): CSSProperties {
+  return { '--col': colIndex } as CSSProperties;
+}
+
 export function GuessTable({
   rows,
   outcome,
   targetSummary,
   maxGuesses,
+  lastSubmittedIndex,
 }: GuessTableProps) {
-  const scrollWrapRef = useRef<HTMLDivElement | null>(null);
-  const bottomSentinelRef = useRef<HTMLDivElement | null>(null);
+  const revealSentinelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (rows.length === 0 && !targetSummary) {
+    if (!targetSummary || outcome === 'won') {
       return;
     }
-    bottomSentinelRef.current?.scrollIntoView({
-      behavior: 'smooth',
+    revealSentinelRef.current?.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
       block: 'nearest',
     });
-  }, [rows.length, targetSummary]);
+  }, [targetSummary, outcome]);
 
   const showRevealRow = targetSummary !== null && outcome !== 'won';
+  const showInlineLegend = rows.length === 0 && outcome === 'playing';
+  const slotIndices = Array.from({ length: maxGuesses }, (_, i) => i);
 
   return (
-    <section
-      className={styles.section}
-      aria-label="选手属性对照盘面"
-      ref={scrollWrapRef}
-    >
-      <div className={styles.tableInner}>
+    <section className={styles.section} aria-label="选手属性对照盘面">
+      <div className={styles.tableInner} role="table" aria-label="8 列线索表">
         <div className={styles.headerRow} role="row">
-          <div className={`${styles.headerCell} ${styles.stickyCol}`} role="columnheader">
+          <div
+            className={`${styles.headerCell} ${styles.headerNickname} ${styles.stickyCol}`}
+            role="columnheader"
+          >
             昵称
           </div>
           <div className={styles.headerCell} role="columnheader">
@@ -86,201 +94,260 @@ export function GuessTable({
             位置
           </div>
           <div className={styles.headerCell} role="columnheader">
-            <span className={styles.labelFull}>Major 冠军</span>
-            <span className={styles.labelShort}>冠</span>
+            <span className={styles.labelFull}>Major 夺冠</span>
+            <span className={styles.labelShort}>夺冠</span>
           </div>
           <div className={styles.headerCell} role="columnheader">
-            <span className={styles.labelFull}>Major 次数</span>
-            <span className={styles.labelShort}>届</span>
+            <span className={styles.labelFull}>Major 参赛</span>
+            <span className={styles.labelShort}>参赛</span>
           </div>
           <div className={styles.headerCell} role="columnheader">
             状态
           </div>
         </div>
 
-        {rows.length === 0 && !showRevealRow ? (
-          <div className={styles.emptyState}>
-            <p className={styles.emptyTitle}>猜出一位 CS 职业选手或教练</p>
-            <p className={styles.emptySubtitle}>
-              共 {maxGuesses} 次机会，每次提交后会逐项给出线索
-            </p>
-            <div className={styles.legendGrid} aria-label="线索图例">
-              <div className={styles.legendItem}>
-                <span className={`${styles.legendSwatch} ${styles.cellExact}`}>一致</span>
-                <span className={styles.legendDesc}>完全匹配</span>
-              </div>
-              <div className={styles.legendItem}>
-                <span className={`${styles.legendSwatch} ${styles.cellClose}`}>接近</span>
-                <span className={styles.legendDesc}>曾效力 / 同赛区 / 差值内</span>
-              </div>
-              <div className={styles.legendItem}>
-                <span className={`${styles.legendSwatch} ${styles.cellMiss}`}>↑ ↓</span>
-                <span className={styles.legendDesc}>不符，箭头提示目标高低</span>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className={styles.bodyRows} role="rowgroup">
-            {rows.map((row, idx) => {
-              const isWinningRow = outcome === 'won' && row.isCorrect;
+        <div className={styles.bodyRows} role="rowgroup">
+          {slotIndices.map((slotIdx) => {
+            const row = rows[slotIdx];
+            if (!row) {
+              const isNextSlot = outcome === 'playing' && slotIdx === rows.length;
+              const isFirstEmptyInvite = rows.length === 0 && slotIdx === 0;
               return (
                 <div
-                  key={row.playerId}
-                  className={`${styles.dataRow} ${isWinningRow ? styles.winningRow : ''}`}
+                  key={`empty-slot-${slotIdx}`}
+                  className={`${styles.emptySlotRow} ${isNextSlot ? styles.emptySlotActive : ''}`}
                   role="row"
-                  aria-label={`第 ${idx + 1} 次猜测 ${row.nickname.value}`}
+                  aria-label={`第 ${slotIdx + 1} 次猜测空位`}
                 >
-                  <div
-                    className={`${styles.cell} ${styles.nicknameCell} ${styles.stickyCol} ${statusClass(row.nickname.status)}`}
-                    role="cell"
-                    aria-label={`昵称 ${row.nickname.value}，${statusAriaLabel(row.nickname.status)}`}
-                  >
-                    <span className={styles.cellText}>{row.nickname.value}</span>
-                  </div>
-
-                  <div
-                    className={`${styles.cell} ${statusClass(row.team.status)}`}
-                    role="cell"
-                    title={row.team.value}
-                    aria-label={`队伍 ${row.team.value}，${statusAriaLabel(row.team.status)}`}
-                  >
-                    <span className={`${styles.cellText} ${styles.labelFull}`}>
-                      {row.team.value}
+                  <span className={styles.slotIndex} aria-hidden="true">
+                    {slotIdx + 1}
+                  </span>
+                  {isFirstEmptyInvite && (
+                    <span className={styles.slotInvite}>
+                      在下方输入选手或教练昵称，开始第 1 次猜测
                     </span>
-                    <span className={`${styles.cellText} ${styles.labelShort}`}>
-                      {row.team.shortValue}
-                    </span>
-                  </div>
-
-                  <div
-                    className={`${styles.cell} ${statusClass(row.country.status)}`}
-                    role="cell"
-                    title={`${row.country.value}（${REGION_LABELS[row.country.region]}）`}
-                    aria-label={`国家或地区 ${row.country.value}，${REGION_LABELS[row.country.region]}，${statusAriaLabel(row.country.status)}`}
-                  >
-                    <span className={`${styles.cellText} ${styles.labelFull}`}>
-                      {row.country.value}
-                    </span>
-                    <span className={`${styles.cellText} ${styles.labelShort}`}>
-                      {row.country.shortValue}
-                    </span>
-                  </div>
-
-                  <div
-                    className={`${styles.cell} ${styles.numericCell} ${statusClass(row.age.status)}`}
-                    role="cell"
-                    aria-label={`年龄 ${row.age.value} 岁，${statusAriaLabel(row.age.status)}${directionAriaLabel(row.age.direction)}`}
-                  >
-                    <span>{row.age.value}</span>
-                    {row.age.direction && (
-                      <span className={styles.arrow} aria-hidden="true">
-                        {formatArrow(row.age.direction)}
-                      </span>
-                    )}
-                  </div>
-
-                  <div
-                    className={`${styles.cell} ${statusClass(row.role.status)}`}
-                    role="cell"
-                    aria-label={`位置 ${row.role.value}，${statusAriaLabel(row.role.status)}`}
-                  >
-                    <span className={styles.cellText}>{row.role.value}</span>
-                  </div>
-
-                  <div
-                    className={`${styles.cell} ${styles.numericCell} ${statusClass(row.majorChampionships.status)}`}
-                    role="cell"
-                    aria-label={`Major 冠军 ${row.majorChampionships.value} 次，${statusAriaLabel(row.majorChampionships.status)}${directionAriaLabel(row.majorChampionships.direction)}`}
-                  >
-                    <span>{row.majorChampionships.value}</span>
-                    {row.majorChampionships.direction && (
-                      <span className={styles.arrow} aria-hidden="true">
-                        {formatArrow(row.majorChampionships.direction)}
-                      </span>
-                    )}
-                  </div>
-
-                  <div
-                    className={`${styles.cell} ${styles.numericCell} ${statusClass(row.majorAppearances.status)}`}
-                    role="cell"
-                    aria-label={`Major 次数 ${row.majorAppearances.value} 次，${statusAriaLabel(row.majorAppearances.status)}${directionAriaLabel(row.majorAppearances.direction)}`}
-                  >
-                    <span>{row.majorAppearances.value}</span>
-                    {row.majorAppearances.direction && (
-                      <span className={styles.arrow} aria-hidden="true">
-                        {formatArrow(row.majorAppearances.direction)}
-                      </span>
-                    )}
-                  </div>
-
-                  <div
-                    className={`${styles.cell} ${statusClass(row.status.status)}`}
-                    role="cell"
-                    aria-label={`状态 ${row.status.value}，${statusAriaLabel(row.status.status)}`}
-                  >
-                    <span className={styles.cellText}>{row.status.value}</span>
-                  </div>
+                  )}
                 </div>
               );
-            })}
+            }
 
-            {showRevealRow && targetSummary && (
-              <div className={styles.revealBlock} aria-label="正确答案行">
-                <div className={styles.revealTag}>正确答案</div>
-                <div className={styles.dataRow} role="row">
-                  <div
-                    className={`${styles.cell} ${styles.nicknameCell} ${styles.stickyCol} ${styles.cellReveal}`}
-                    role="cell"
+            const isWinningRow = outcome === 'won' && row.isCorrect;
+            const isFreshRow = slotIdx === lastSubmittedIndex;
+            const rowClasses = [
+              styles.dataRow,
+              isWinningRow ? styles.winningRow : '',
+              isFreshRow ? styles.freshRow : '',
+            ]
+              .filter(Boolean)
+              .join(' ');
+
+            return (
+              <div
+                key={row.playerId}
+                className={rowClasses}
+                role="row"
+                aria-label={`第 ${slotIdx + 1} 次猜测 ${row.nickname.value}`}
+              >
+                <div
+                  className={`${styles.cell} ${styles.stickyCol} ${
+                    row.isCorrect
+                      ? `${styles.nicknameCellWin} ${styles.cellExact}`
+                      : styles.nicknameLabel
+                  }`}
+                  style={isFreshRow ? colDelayStyle(0) : undefined}
+                  role="cell"
+                  title={row.nickname.value}
+                  aria-label={`昵称 ${row.nickname.value}，${statusAriaLabel(row.nickname.status)}`}
+                >
+                  <span className={styles.nicknameText}>{row.nickname.value}</span>
+                </div>
+
+                <div
+                  className={`${styles.cell} ${styles.teamCell} ${statusClass(row.team.status)}`}
+                  style={isFreshRow ? colDelayStyle(1) : undefined}
+                  role="cell"
+                  title={row.team.value}
+                  aria-label={`队伍 ${row.team.value}，${statusAriaLabel(row.team.status)}`}
+                >
+                  <span className={`${styles.ellipsisText} ${styles.labelFull}`}>
+                    {row.team.value}
+                  </span>
+                  <span className={`${styles.ellipsisText} ${styles.labelShort}`}>
+                    {row.team.shortValue}
+                  </span>
+                </div>
+
+                <div
+                  className={`${styles.cell} ${statusClass(row.country.status)}`}
+                  style={isFreshRow ? colDelayStyle(2) : undefined}
+                  role="cell"
+                  title={`${row.country.value}（${REGION_LABELS[row.country.region]}）`}
+                  aria-label={`国家或地区 ${row.country.value}，${REGION_LABELS[row.country.region]}，${statusAriaLabel(row.country.status)}`}
+                >
+                  <span className={`${styles.cellText} ${styles.labelFull}`}>
+                    {row.country.value}
+                  </span>
+                  <span className={`${styles.cellText} ${styles.labelShort}`}>
+                    {row.country.shortValue}
+                  </span>
+                </div>
+
+                <div
+                  className={`${styles.cell} ${styles.numericCell} ${statusClass(row.age.status)}`}
+                  style={isFreshRow ? colDelayStyle(3) : undefined}
+                  role="cell"
+                  aria-label={`年龄 ${row.age.value} 岁，${statusAriaLabel(row.age.status)}${directionAriaLabel(row.age.direction)}`}
+                >
+                  <span className={styles.numDigits}>{row.age.value}</span>
+                  <span
+                    className={`${styles.arrowSlot} ${!row.age.direction ? styles.arrowHidden : ''}`}
+                    aria-hidden="true"
                   >
-                    <span className={styles.cellText}>{targetSummary.nickname}</span>
-                  </div>
-                  <div
-                    className={`${styles.cell} ${styles.cellReveal}`}
-                    role="cell"
-                    title={targetSummary.teamName}
+                    {formatArrow(row.age.direction) || '↑'}
+                  </span>
+                </div>
+
+                <div
+                  className={`${styles.cell} ${statusClass(row.role.status)}`}
+                  style={isFreshRow ? colDelayStyle(4) : undefined}
+                  role="cell"
+                  aria-label={`位置 ${row.role.value}，${statusAriaLabel(row.role.status)}`}
+                >
+                  <span className={styles.cellText}>{row.role.value}</span>
+                </div>
+
+                <div
+                  className={`${styles.cell} ${styles.numericCell} ${statusClass(row.majorChampionships.status)}`}
+                  style={isFreshRow ? colDelayStyle(5) : undefined}
+                  role="cell"
+                  aria-label={`Major 夺冠 ${row.majorChampionships.value} 次，${statusAriaLabel(row.majorChampionships.status)}${directionAriaLabel(row.majorChampionships.direction)}`}
+                >
+                  <span className={styles.numDigits}>{row.majorChampionships.value}</span>
+                  <span
+                    className={`${styles.arrowSlot} ${!row.majorChampionships.direction ? styles.arrowHidden : ''}`}
+                    aria-hidden="true"
                   >
-                    <span className={`${styles.cellText} ${styles.labelFull}`}>
-                      {targetSummary.teamName}
-                    </span>
-                    <span className={`${styles.cellText} ${styles.labelShort}`}>
-                      {targetSummary.teamShortName}
-                    </span>
-                  </div>
-                  <div
-                    className={`${styles.cell} ${styles.cellReveal}`}
-                    role="cell"
-                    title={`${targetSummary.countryName}（${REGION_LABELS[targetSummary.region]}）`}
+                    {formatArrow(row.majorChampionships.direction) || '↑'}
+                  </span>
+                </div>
+
+                <div
+                  className={`${styles.cell} ${styles.numericCell} ${statusClass(row.majorAppearances.status)}`}
+                  style={isFreshRow ? colDelayStyle(6) : undefined}
+                  role="cell"
+                  aria-label={`Major 参赛 ${row.majorAppearances.value} 届，${statusAriaLabel(row.majorAppearances.status)}${directionAriaLabel(row.majorAppearances.direction)}`}
+                >
+                  <span className={styles.numDigits}>{row.majorAppearances.value}</span>
+                  <span
+                    className={`${styles.arrowSlot} ${!row.majorAppearances.direction ? styles.arrowHidden : ''}`}
+                    aria-hidden="true"
                   >
-                    <span className={`${styles.cellText} ${styles.labelFull}`}>
-                      {targetSummary.countryName}
-                    </span>
-                    <span className={`${styles.cellText} ${styles.labelShort}`}>
-                      {targetSummary.countryShortName}
-                    </span>
-                  </div>
-                  <div className={`${styles.cell} ${styles.numericCell} ${styles.cellReveal}`} role="cell">
-                    {targetSummary.age}
-                  </div>
-                  <div className={`${styles.cell} ${styles.cellReveal}`} role="cell">
-                    {targetSummary.role}
-                  </div>
-                  <div className={`${styles.cell} ${styles.numericCell} ${styles.cellReveal}`} role="cell">
-                    {targetSummary.majorChampionships}
-                  </div>
-                  <div className={`${styles.cell} ${styles.numericCell} ${styles.cellReveal}`} role="cell">
-                    {targetSummary.majorAppearances}
-                  </div>
-                  <div className={`${styles.cell} ${styles.cellReveal}`} role="cell">
-                    {targetSummary.statusLabel}
-                  </div>
+                    {formatArrow(row.majorAppearances.direction) || '↑'}
+                  </span>
+                </div>
+
+                <div
+                  className={`${styles.cell} ${statusClass(row.status.status)}`}
+                  style={isFreshRow ? colDelayStyle(7) : undefined}
+                  role="cell"
+                  aria-label={`状态 ${row.status.value}，${statusAriaLabel(row.status.status)}`}
+                >
+                  <span className={styles.cellText}>{row.status.value}</span>
                 </div>
               </div>
-            )}
-          </div>
-        )}
+            );
+          })}
 
-        <div ref={bottomSentinelRef} className={styles.sentinel} aria-hidden="true" />
+          {showRevealRow && targetSummary && (
+            <div className={styles.revealBlock}>
+              <div className={styles.revealTag}>正确答案</div>
+              <div className={styles.dataRow} role="row" aria-label={`正确答案 ${targetSummary.nickname}`}>
+                <div
+                  className={`${styles.cell} ${styles.stickyCol} ${styles.nicknameReveal}`}
+                  role="cell"
+                  title={targetSummary.nickname}
+                  aria-label={`正确答案昵称 ${targetSummary.nickname}`}
+                >
+                  <span className={styles.nicknameText}>{targetSummary.nickname}</span>
+                </div>
+                <div
+                  className={`${styles.cell} ${styles.teamCell} ${styles.cellReveal}`}
+                  role="cell"
+                  title={targetSummary.teamName}
+                  aria-label={`队伍 ${targetSummary.teamName}`}
+                >
+                  <span className={`${styles.ellipsisText} ${styles.labelFull}`}>
+                    {targetSummary.teamName}
+                  </span>
+                  <span className={`${styles.ellipsisText} ${styles.labelShort}`}>
+                    {targetSummary.teamShortName}
+                  </span>
+                </div>
+                <div
+                  className={`${styles.cell} ${styles.cellReveal}`}
+                  role="cell"
+                  title={`${targetSummary.countryName}（${REGION_LABELS[targetSummary.region]}）`}
+                  aria-label={`国家或地区 ${targetSummary.countryName}`}
+                >
+                  <span className={`${styles.cellText} ${styles.labelFull}`}>
+                    {targetSummary.countryName}
+                  </span>
+                  <span className={`${styles.cellText} ${styles.labelShort}`}>
+                    {targetSummary.countryShortName}
+                  </span>
+                </div>
+                <div
+                  className={`${styles.cell} ${styles.numericCell} ${styles.cellReveal}`}
+                  role="cell"
+                  aria-label={`年龄 ${targetSummary.age} 岁`}
+                >
+                  <span className={styles.numDigits}>{targetSummary.age}</span>
+                  <span className={`${styles.arrowSlot} ${styles.arrowHidden}`} aria-hidden="true">
+                    ↑
+                  </span>
+                </div>
+                <div
+                  className={`${styles.cell} ${styles.cellReveal}`}
+                  role="cell"
+                  aria-label={`位置 ${targetSummary.role}`}
+                >
+                  <span className={styles.cellText}>{targetSummary.role}</span>
+                </div>
+                <div
+                  className={`${styles.cell} ${styles.numericCell} ${styles.cellReveal}`}
+                  role="cell"
+                  aria-label={`Major 夺冠 ${targetSummary.majorChampionships} 次`}
+                >
+                  <span className={styles.numDigits}>{targetSummary.majorChampionships}</span>
+                  <span className={`${styles.arrowSlot} ${styles.arrowHidden}`} aria-hidden="true">
+                    ↑
+                  </span>
+                </div>
+                <div
+                  className={`${styles.cell} ${styles.numericCell} ${styles.cellReveal}`}
+                  role="cell"
+                  aria-label={`Major 参赛 ${targetSummary.majorAppearances} 届`}
+                >
+                  <span className={styles.numDigits}>{targetSummary.majorAppearances}</span>
+                  <span className={`${styles.arrowSlot} ${styles.arrowHidden}`} aria-hidden="true">
+                    ↑
+                  </span>
+                </div>
+                <div
+                  className={`${styles.cell} ${styles.cellReveal}`}
+                  role="cell"
+                  aria-label={`状态 ${targetSummary.statusLabel}`}
+                >
+                  <span className={styles.cellText}>{targetSummary.statusLabel}</span>
+                </div>
+              </div>
+              <div ref={revealSentinelRef} className={styles.sentinel} aria-hidden="true" />
+            </div>
+          )}
+        </div>
       </div>
+
+      {showInlineLegend && <ClueLegend variant="compact" />}
     </section>
   );
 }

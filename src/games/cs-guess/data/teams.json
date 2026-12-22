@@ -165,7 +165,7 @@
   {
     "id": "9ine-academy",
     "name": "9INE Academy",
-    "shortName": "9A",
+    "shortName": "9INE Academy",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -308,7 +308,7 @@
   {
     "id": "allthestars",
     "name": "AllTheStars",
-    "shortName": "AllTheStar",
+    "shortName": "AllTheStars",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -332,7 +332,7 @@
   {
     "id": "alpha-sydney",
     "name": "Alpha Sydney",
-    "shortName": "AS",
+    "shortName": "Alpha Sydney",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -340,7 +340,7 @@
   {
     "id": "alpha-united",
     "name": "Alpha United",
-    "shortName": "AU",
+    "shortName": "Alpha United",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -378,18 +378,12 @@
     "isOperatingCs2": false
   },
   {
-    "id": "ambush-e-sport",
-    "name": "Ambush E-Sport",
-    "shortName": "AE",
-    "aliases": [],
-    "majorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
     "id": "ambush-esport",
     "name": "Ambush Esport",
-    "shortName": "AE",
-    "aliases": [],
+    "shortName": "Ambush",
+    "aliases": [
+      "Ambush e-sport"
+    ],
     "majorsSince2021": [],
     "isOperatingCs2": false
   },
@@ -508,15 +502,9 @@
     "id": "area-51-gaming",
     "name": "Area 51 Gaming",
     "shortName": "Area 51",
-    "aliases": [],
-    "majorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
-    "id": "area51-gaming",
-    "name": "Area51 Gaming",
-    "shortName": "Area51",
-    "aliases": [],
+    "aliases": [
+      "Area51 Gaming"
+    ],
     "majorsSince2021": [],
     "isOperatingCs2": false
   },
@@ -531,7 +519,7 @@
   {
     "id": "aristocracy",
     "name": "Aristocracy",
-    "shortName": "Aristocrac",
+    "shortName": "Aristocracy",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -688,7 +676,7 @@
   {
     "id": "azerbejdzanpl",
     "name": "AzerbejdzanPL",
-    "shortName": "Azerbejdza",
+    "shortName": "AzerbejdzanP",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -798,17 +786,11 @@
   },
   {
     "id": "begrip",
-    "name": "Begrip",
-    "shortName": "Begrip",
-    "aliases": [],
-    "majorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
-    "id": "begrip-gaming",
     "name": "Begrip Gaming",
     "shortName": "Begrip",
-    "aliases": [],
+    "aliases": [
+      "Begrip"
+    ],
     "majorsSince2021": [],
     "isOperatingCs2": false
   },
@@ -925,7 +907,7 @@
   {
     "id": "black-ravens",
     "name": "Black Ravens",
-    "shortName": "BR",
+    "shortName": "Black Ravens",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -949,7 +931,7 @@
   {
     "id": "blessed-ukrainian-team",
     "name": "Blessed (Ukrainian team)",
-    "shortName": "B(T",
+    "shortName": "Blessed",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -973,7 +955,7 @@
   {
     "id": "boca-juniors-gaming",
     "name": "Boca Juniors Gaming",
-    "shortName": "BJG",
+    "shortName": "Boca Juniors",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -1093,7 +1075,7 @@
   {
     "id": "captain-cook",
     "name": "Captain Cook",
-    "shortName": "CC",
+    "shortName": "Captain Cook",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -1133,7 +1115,7 @@
   {
     "id": "casinoroyal",
     "name": "casinoroyal",
-    "shortName": "casinoroya",
+    "shortName": "casinoroyal",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -1197,7 +1179,7 @@
   {
     "id": "checkmate-mongolian-team",
     "name": "Checkmate (Mongolian team)",
-    "shortName": "C(T",
+    "shortName": "Checkmate",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -1264,7 +1246,7 @@
   {
     "id": "clan-mystik",
     "name": "Clan-Mystik",
-    "shortName": "-Mystik",
+    "shortName": "Mystik",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -1301,7 +1283,7 @@
   {
     "id": "clutchit-org",
     "name": "ClutchIT.org",
-    "shortName": "ClutchIT.o",
+    "shortName": "ClutchIT.org",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -1375,7 +1357,7 @@
   {
     "id": "contra-omnia",
     "name": "Contra Omnia",
-    "shortName": "CO",
+    "shortName": "Contra Omnia",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -1402,7 +1384,7 @@
   {
     "id": "copenhagen-wolves-american-organization",
     "name": "Copenhagen Wolves (American organization)",
-    "shortName": "CW(O",
+    "shortName": "CW",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -1460,7 +1442,7 @@
   {
     "id": "counterpoint",
     "name": "CounterPoint",
-    "shortName": "CounterPoi",
+    "shortName": "CounterPoint",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -1468,7 +1450,7 @@
   {
     "id": "courage-gaming",
     "name": "Courage-Gaming",
-    "shortName": "Courage-",
+    "shortName": "Courage",
     "aliases": [
       "Courage Gaming"
     ],
@@ -1513,7 +1495,7 @@
   {
     "id": "crep-xtreme",
     "name": "Crep Xtreme",
-    "shortName": "CX",
+    "shortName": "Crep Xtreme",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -1521,7 +1503,7 @@
   {
     "id": "cringe-gods",
     "name": "Cringe Gods",
-    "shortName": "CG",
+    "shortName": "Cringe Gods",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -1577,7 +1559,7 @@
   {
     "id": "cyber-legacy",
     "name": "Cyber Legacy",
-    "shortName": "CL",
+    "shortName": "Cyber Legacy",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -1593,7 +1575,7 @@
   {
     "id": "cyberwolves",
     "name": "Cyberwolves",
-    "shortName": "Cyberwolve",
+    "shortName": "Cyberwolves",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -1639,17 +1621,9 @@
     "isOperatingCs2": false
   },
   {
-    "id": "danish-team",
-    "name": "? (Danish team)",
-    "shortName": "?(T",
-    "aliases": [],
-    "majorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
     "id": "dark-passage",
     "name": "Dark Passage",
-    "shortName": "DP",
+    "shortName": "Dark Passage",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -1657,7 +1631,7 @@
   {
     "id": "dark-tigers",
     "name": "Dark Tigers",
-    "shortName": "DT",
+    "shortName": "Dark Tigers",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -1689,7 +1663,7 @@
   {
     "id": "death-energy",
     "name": "Death.Energy",
-    "shortName": "Death.Ener",
+    "shortName": "Death.Energy",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -1697,7 +1671,7 @@
   {
     "id": "death-esport",
     "name": "Death eSport",
-    "shortName": "DE",
+    "shortName": "Death eSport",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -1805,7 +1779,7 @@
   {
     "id": "disadvanctaged",
     "name": "disADVANCtagED",
-    "shortName": "disADVANCt",
+    "shortName": "disADVANCtag",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -1813,7 +1787,7 @@
   {
     "id": "disconnected",
     "name": "Disconnected",
-    "shortName": "Disconnect",
+    "shortName": "Disconnected",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -1869,7 +1843,7 @@
   {
     "id": "dogs-of-war",
     "name": "Dogs of War",
-    "shortName": "DOW",
+    "shortName": "Dogs of War",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -1885,7 +1859,7 @@
   {
     "id": "double-poney",
     "name": "Double Poney",
-    "shortName": "DP",
+    "shortName": "Double Poney",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -1973,7 +1947,7 @@
   {
     "id": "e-sports-rs",
     "name": "e-Sports.rs",
-    "shortName": ".rs",
+    "shortName": "rs",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -2007,7 +1981,7 @@
   {
     "id": "elements-pro-gaming",
     "name": "Elements Pro Gaming",
-    "shortName": "EPG",
+    "shortName": "Elements Pro",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -2253,7 +2227,7 @@
   {
     "id": "ethereal-russian-team",
     "name": "Ethereal (Russian team)",
-    "shortName": "E(T",
+    "shortName": "Ethereal",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -2312,7 +2286,7 @@
   {
     "id": "evolution-belarusian-team",
     "name": "Evolution (Belarusian team)",
-    "shortName": "E(T",
+    "shortName": "Evolution",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -2320,7 +2294,7 @@
   {
     "id": "evolution-dark",
     "name": "Evolution.Dark",
-    "shortName": "Evolution.",
+    "shortName": "Evolution.Da",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -2328,7 +2302,7 @@
   {
     "id": "evolution-light",
     "name": "Evolution.Light",
-    "shortName": "Evolution.",
+    "shortName": "Evolution.Li",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -2408,7 +2382,7 @@
   {
     "id": "ex-devils-one",
     "name": "ex-devils.one",
-    "shortName": "ex-devils.",
+    "shortName": "ex-devils.on",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -2440,7 +2414,7 @@
   {
     "id": "ex-ethereal",
     "name": "ex-Ethereal",
-    "shortName": "ex-Etherea",
+    "shortName": "ex-Ethereal",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -2472,7 +2446,7 @@
   {
     "id": "ex-fragsters",
     "name": "ex-Fragsters",
-    "shortName": "ex-Fragste",
+    "shortName": "ex-Fragsters",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -2480,7 +2454,7 @@
   {
     "id": "ex-fraternitas",
     "name": "ex-Fraternitas",
-    "shortName": "ex-Fratern",
+    "shortName": "ex-Fraternit",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -2496,7 +2470,7 @@
   {
     "id": "ex-holkattes",
     "name": "ex-Holkattes",
-    "shortName": "ex-Holkatt",
+    "shortName": "ex-Holkattes",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -2544,7 +2518,7 @@
   {
     "id": "ex-maknitude",
     "name": "ex-Maknitude",
-    "shortName": "ex-Maknitu",
+    "shortName": "ex-Maknitude",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -2592,7 +2566,7 @@
   {
     "id": "ex-piratesports",
     "name": "ex-piratesports",
-    "shortName": "ex-pirates",
+    "shortName": "ex-piratespo",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -2600,7 +2574,7 @@
   {
     "id": "ex-polar-ace-esports",
     "name": "ex-Polar Ace Esports",
-    "shortName": "EAE",
+    "shortName": "ex-Polar Ace",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -2656,7 +2630,7 @@
   {
     "id": "ex-team-skyfire",
     "name": "ex-Team Skyfire",
-    "shortName": "ES",
+    "shortName": "ex- Skyfire",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -2696,7 +2670,7 @@
   {
     "id": "ex-velocity-esports",
     "name": "ex-Velocity eSports",
-    "shortName": "EE",
+    "shortName": "ex-Velocity",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -2752,7 +2726,7 @@
   {
     "id": "exes-esport",
     "name": "eXeS-eSport",
-    "shortName": "eXeS-eSpor",
+    "shortName": "eXeS-eSport",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -2856,7 +2830,7 @@
   {
     "id": "fake-do-biru",
     "name": "Fake do Biru",
-    "shortName": "FDB",
+    "shortName": "Fake do Biru",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -2956,7 +2930,7 @@
   {
     "id": "five-crowns",
     "name": "Five Crowns",
-    "shortName": "FC",
+    "shortName": "Five Crowns",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -2964,7 +2938,7 @@
   {
     "id": "fl-kkeholdet",
     "name": "FLÆKKEHOLDET",
-    "shortName": "FLÆKKEHOLD",
+    "shortName": "FLÆKKEHOLDET",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3028,7 +3002,7 @@
   {
     "id": "flux-danish-team",
     "name": "Flux (Danish team)",
-    "shortName": "F(T",
+    "shortName": "Flux",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3070,7 +3044,7 @@
   {
     "id": "flyquest-red",
     "name": "FlyQuest RED",
-    "shortName": "FR",
+    "shortName": "FlyQuest RED",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3109,7 +3083,7 @@
   {
     "id": "followesports-com",
     "name": "FolloweSports.com",
-    "shortName": "FolloweSpo",
+    "shortName": "FolloweSport",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3117,7 +3091,7 @@
   {
     "id": "forsaken-american-team",
     "name": "Forsaken (American team)",
-    "shortName": "F(T",
+    "shortName": "Forsaken",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3155,7 +3129,7 @@
   {
     "id": "forze-school",
     "name": "forZe School",
-    "shortName": "FS",
+    "shortName": "forZe School",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3179,7 +3153,7 @@
   {
     "id": "fraternitas",
     "name": "Fraternitas",
-    "shortName": "Fraternita",
+    "shortName": "Fraternitas",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3320,7 +3294,7 @@
   {
     "id": "g3-asian-team",
     "name": "G3 (Asian team)",
-    "shortName": "G(T",
+    "shortName": "G3",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3328,7 +3302,7 @@
   {
     "id": "g3nerationx",
     "name": "g3nerationX",
-    "shortName": "g3neration",
+    "shortName": "g3nerationX",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3382,7 +3356,7 @@
   {
     "id": "gamecrashers-br",
     "name": "GameCrashers.br",
-    "shortName": "GameCrashe",
+    "shortName": "GameCrashers",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3431,7 +3405,7 @@
   {
     "id": "gamerzone-gg",
     "name": "GAMERZONE.gg",
-    "shortName": "GAMERZONE.",
+    "shortName": "GAMERZONE.gg",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3497,7 +3471,7 @@
   {
     "id": "gf-gaming",
     "name": "GF-Gaming",
-    "shortName": "GF-",
+    "shortName": "GF",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3513,7 +3487,7 @@
   {
     "id": "global-loot",
     "name": "Global Loot",
-    "shortName": "GL",
+    "shortName": "Global Loot",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3555,7 +3529,7 @@
   {
     "id": "goldengitte",
     "name": "GoldenGitte",
-    "shortName": "GoldenGitt",
+    "shortName": "GoldenGitte",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3563,7 +3537,7 @@
   {
     "id": "good-game-macedonian-team",
     "name": "Good Game (Macedonian team)",
-    "shortName": "GG(T",
+    "shortName": "Good Game",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3587,7 +3561,7 @@
   {
     "id": "gorilla-gang",
     "name": "Gorilla Gang",
-    "shortName": "GG",
+    "shortName": "Gorilla Gang",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3624,7 +3598,7 @@
   {
     "id": "great-danes",
     "name": "Great Danes",
-    "shortName": "GD",
+    "shortName": "Great Danes",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3632,7 +3606,7 @@
   {
     "id": "ground-zero-lebanese-team",
     "name": "Ground Zero (Lebanese team)",
-    "shortName": "GZ(T",
+    "shortName": "Ground Zero",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3704,7 +3678,7 @@
   {
     "id": "gux-friends",
     "name": "Gux & Friends",
-    "shortName": "G&F",
+    "shortName": "GF",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3752,7 +3726,7 @@
   {
     "id": "happy-people",
     "name": "HAPPY PEOPLE",
-    "shortName": "HP",
+    "shortName": "HAPPY PEOPLE",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3768,7 +3742,7 @@
   {
     "id": "hard-legion-esports",
     "name": "Hard Legion Esports",
-    "shortName": "HLE",
+    "shortName": "Hard Legion",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3800,7 +3774,7 @@
   {
     "id": "hastalavista",
     "name": "HastaLaVista",
-    "shortName": "HastaLaVis",
+    "shortName": "HastaLaVista",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3808,7 +3782,7 @@
   {
     "id": "hatersg0nnahate",
     "name": "hatersg0nnahate",
-    "shortName": "hatersg0nn",
+    "shortName": "hatersg0nnah",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3816,7 +3790,7 @@
   {
     "id": "hauntedfamily",
     "name": "HauntedFamily",
-    "shortName": "HauntedFam",
+    "shortName": "HauntedFamil",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3832,7 +3806,7 @@
   {
     "id": "hawks-argentinian-team",
     "name": "Hawks (Argentinian team)",
-    "shortName": "H(T",
+    "shortName": "Hawks",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3884,7 +3858,7 @@
   {
     "id": "high-rollers-gaming",
     "name": "High Rollers Gaming",
-    "shortName": "HRG",
+    "shortName": "High Rollers",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -3956,7 +3930,7 @@
   {
     "id": "hotu-academy",
     "name": "HOTU Academy",
-    "shortName": "HA",
+    "shortName": "HOTU Academy",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -4004,7 +3978,7 @@
   {
     "id": "iberian-soul",
     "name": "Iberian Soul",
-    "shortName": "IS",
+    "shortName": "Iberian Soul",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -4012,8 +3986,10 @@
   {
     "id": "ibuypower",
     "name": "iBUYPOWER",
-    "shortName": "iBUYPOWER",
-    "aliases": [],
+    "shortName": "iBP",
+    "aliases": [
+      "Team iBUYPOWER"
+    ],
     "majorsSince2021": [],
     "isOperatingCs2": false
   },
@@ -4063,7 +4039,7 @@
   {
     "id": "ildal-lions",
     "name": "Ildal Lions",
-    "shortName": "IL",
+    "shortName": "Ildal Lions",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -4122,7 +4098,9 @@
     "shortName": "Imperial",
     "aliases": [
       "Imperial",
-      "Imperial e-Sports"
+      "Imperial e-Sports",
+      "The Imperial",
+      "team-imperial"
     ],
     "majorsSince2021": [
       "antwerp-2022",
@@ -4146,7 +4124,7 @@
   {
     "id": "in-your-head",
     "name": "In Your Head",
-    "shortName": "IYH",
+    "shortName": "In Your Head",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -4170,7 +4148,7 @@
   {
     "id": "incognito-american-team",
     "name": "Incognito (American team)",
-    "shortName": "I(T",
+    "shortName": "Incognito",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -4218,7 +4196,7 @@
   {
     "id": "inner-circle-esports",
     "name": "Inner Circle Esports",
-    "shortName": "ICE",
+    "shortName": "Inner Circle",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -4304,7 +4282,7 @@
   {
     "id": "iron-branch",
     "name": "Iron Branch",
-    "shortName": "IB",
+    "shortName": "Iron Branch",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -4312,7 +4290,7 @@
   {
     "id": "isak-esport",
     "name": "Isak-eSport",
-    "shortName": "Isak-eSpor",
+    "shortName": "Isak-eSport",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -4344,7 +4322,7 @@
   {
     "id": "izako-boars",
     "name": "Izako Boars",
-    "shortName": "IB",
+    "shortName": "Izako Boars",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -4352,7 +4330,7 @@
   {
     "id": "jade-australian-team",
     "name": "Jade (Australian team)",
-    "shortName": "J(T",
+    "shortName": "Jade",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -4408,7 +4386,7 @@
   {
     "id": "juggernauts",
     "name": "Juggernauts",
-    "shortName": "Juggernaut",
+    "shortName": "Juggernauts",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -4440,7 +4418,7 @@
   {
     "id": "k1ck-esports-club-hu",
     "name": "K1ck eSports Club.hu",
-    "shortName": "K1ck  .hu",
+    "shortName": "K1ck .hu",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -4596,7 +4574,7 @@
   {
     "id": "ks",
     "name": "KS-",
-    "shortName": "KS-",
+    "shortName": "KS",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -4620,7 +4598,7 @@
   {
     "id": "lan-dodgers",
     "name": "LAN DODGERS",
-    "shortName": "LD",
+    "shortName": "LAN DODGERS",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -4714,7 +4692,7 @@
   {
     "id": "let-us-cook",
     "name": "Let Us Cook",
-    "shortName": "LUC",
+    "shortName": "Let Us Cook",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -4778,7 +4756,7 @@
   {
     "id": "linx-legacy-esports",
     "name": "Linx Legacy eSports",
-    "shortName": "LLE",
+    "shortName": "Linx Legacy",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -4794,7 +4772,7 @@
   {
     "id": "logix-e-v",
     "name": "logiX e.V.",
-    "shortName": "logiX e.V.",
+    "shortName": "logiX e.V",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -4811,14 +4789,6 @@
     "id": "london-esports",
     "name": "London Esports",
     "shortName": "London",
-    "aliases": [],
-    "majorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
-    "id": "looking-for-organization",
-    "name": "Looking for Organization",
-    "shortName": "LFO",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -4842,7 +4812,7 @@
   {
     "id": "lowlandlions",
     "name": "LowLandLions",
-    "shortName": "LowLandLio",
+    "shortName": "LowLandLions",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -4943,7 +4913,7 @@
   {
     "id": "madlikewizards",
     "name": "madlikewizards",
-    "shortName": "madlikewiz",
+    "shortName": "madlikewizar",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -5079,7 +5049,7 @@
   {
     "id": "maxisaucisse",
     "name": "MAXISAUCISSE",
-    "shortName": "MAXISAUCIS",
+    "shortName": "MAXISAUCISSE",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -5087,7 +5057,7 @@
   {
     "id": "maybe-russian-team",
     "name": "MayBe (Russian team)",
-    "shortName": "M(T",
+    "shortName": "MayBe",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -5127,7 +5097,7 @@
   {
     "id": "melty-esport-club",
     "name": "melty eSport Club",
-    "shortName": "MEC",
+    "shortName": "melty eSport",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -5143,7 +5113,7 @@
   {
     "id": "mercenaires",
     "name": "Mercenaires",
-    "shortName": "Mercenaire",
+    "shortName": "Mercenaires",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -5179,6 +5149,7 @@
     "name": "MIBR",
     "shortName": "MIBR",
     "aliases": [
+      "MIBR (Counter-Strike team)",
       "Made in Brazil"
     ],
     "majorsSince2021": [
@@ -5194,15 +5165,7 @@
   {
     "id": "mibr-academy",
     "name": "MIBR Academy",
-    "shortName": "MA",
-    "aliases": [],
-    "majorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
-    "id": "mibr-counter-strike-team",
-    "name": "Mibr (Counter-Strike team)",
-    "shortName": "M(T",
+    "shortName": "MIBR Academy",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -5228,7 +5191,7 @@
   {
     "id": "mistral-e2g",
     "name": "Mistral.e2g",
-    "shortName": "Mistral.e2",
+    "shortName": "Mistral.e2g",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -5260,7 +5223,7 @@
   {
     "id": "monkesports",
     "name": "MONKEsports",
-    "shortName": "MONKEsport",
+    "shortName": "MONKEsports",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -5303,7 +5266,7 @@
   {
     "id": "morgenshtern",
     "name": "MORGENSHTERN",
-    "shortName": "MORGENSHTE",
+    "shortName": "MORGENSHTERN",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -5365,7 +5328,7 @@
   {
     "id": "mtf-gaming",
     "name": "MTF.Gaming",
-    "shortName": "MTF.",
+    "shortName": "MTF",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -5381,7 +5344,7 @@
   {
     "id": "mustang-crew",
     "name": "Mustang Crew",
-    "shortName": "MC",
+    "shortName": "Mustang Crew",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -5477,7 +5440,7 @@
   {
     "id": "nao-tem-como",
     "name": "Não Tem Como",
-    "shortName": "NTC",
+    "shortName": "Não Tem Como",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -5563,7 +5526,7 @@
   {
     "id": "netcodeguides-com",
     "name": "NetcodeGuides.com",
-    "shortName": "NetcodeGui",
+    "shortName": "NetcodeGuide",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -5635,7 +5598,7 @@
   {
     "id": "nicehelmets-gaming",
     "name": "NiceHelmets Gaming",
-    "shortName": "NG",
+    "shortName": "NiceHelmets",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -5677,7 +5640,7 @@
   {
     "id": "nj-showyourself",
     "name": "NJ.ShowYourSelf",
-    "shortName": "NJ.ShowYou",
+    "shortName": "NJ.ShowYourS",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -5685,7 +5648,7 @@
   {
     "id": "no",
     "name": ".no",
-    "shortName": ".no",
+    "shortName": "no",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -5693,7 +5656,7 @@
   {
     "id": "no-identity",
     "name": "No.Identity",
-    "shortName": "No.Identit",
+    "shortName": "No.Identity",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -5717,7 +5680,7 @@
   {
     "id": "no-problem",
     "name": "No Problem!",
-    "shortName": "NP",
+    "shortName": "No Problem!",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -5749,7 +5712,7 @@
   {
     "id": "nom-gaming",
     "name": "NOM-Gaming",
-    "shortName": "NOM-",
+    "shortName": "NOM",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -5789,7 +5752,7 @@
   {
     "id": "notag-ex-nao-tem-como",
     "name": "NoTag (ex-Não Tem Como)",
-    "shortName": "N(TC",
+    "shortName": "NoTag",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -5903,7 +5866,7 @@
   {
     "id": "onethree-tsg",
     "name": "OneThree.TSG",
-    "shortName": "OneThree.T",
+    "shortName": "OneThree.TSG",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -5935,7 +5898,7 @@
   {
     "id": "oompaloompa",
     "name": "OompaLoompa",
-    "shortName": "OompaLoomp",
+    "shortName": "OompaLoompa",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -5983,7 +5946,7 @@
   {
     "id": "orgless-american-team",
     "name": "Orgless (American team)",
-    "shortName": "O(T",
+    "shortName": "Orgless",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -6039,7 +6002,7 @@
   {
     "id": "ownage-american-team",
     "name": "Ownage (American team)",
-    "shortName": "O(T",
+    "shortName": "Ownage",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -6079,18 +6042,12 @@
     "isOperatingCs2": false
   },
   {
-    "id": "paqueta-esports-gaming",
-    "name": "Paquetá Esports Gaming",
-    "shortName": "Paquetá",
-    "aliases": [],
-    "majorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
     "id": "paqueta-gaming",
     "name": "Paquetá Gaming",
     "shortName": "Paquetá",
-    "aliases": [],
+    "aliases": [
+      "Paquetá Esports Gaming"
+    ],
     "majorsSince2021": [],
     "isOperatingCs2": false
   },
@@ -6152,22 +6109,16 @@
     "id": "party-astronauts",
     "name": "Party Astronauts",
     "shortName": "PA",
-    "aliases": [],
-    "majorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
-    "id": "partyastronauts",
-    "name": "partyastronauts",
-    "shortName": "partyastro",
-    "aliases": [],
+    "aliases": [
+      "PartyAstronauts"
+    ],
     "majorsSince2021": [],
     "isOperatingCs2": false
   },
   {
     "id": "partydaddlers",
     "name": "PartyDaddlers",
-    "shortName": "PartyDaddl",
+    "shortName": "PartyDaddler",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -6224,25 +6175,19 @@
     "isOperatingCs2": false
   },
   {
-    "id": "phantom",
-    "name": "Phantom",
-    "shortName": "Phantom",
-    "aliases": [],
-    "majorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
     "id": "phantom-esports",
     "name": "Phantom Esports",
     "shortName": "Phantom",
-    "aliases": [],
+    "aliases": [
+      "Phantom"
+    ],
     "majorsSince2021": [],
     "isOperatingCs2": false
   },
   {
     "id": "phantom-troupe-brazilian-team",
     "name": "phantom troupe (Brazilian team)",
-    "shortName": "PT(T",
+    "shortName": "PT",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -6258,7 +6203,7 @@
   {
     "id": "phoenix-gaming-chinese-team",
     "name": "Phoenix Gaming (Chinese team)",
-    "shortName": "PG(T",
+    "shortName": "Phoenix",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -6282,7 +6227,7 @@
   {
     "id": "piratesports",
     "name": "piratesports",
-    "shortName": "piratespor",
+    "shortName": "piratesports",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -6322,7 +6267,7 @@
   {
     "id": "platinium-esport",
     "name": "Platinium-eSport",
-    "shortName": "Platinium-",
+    "shortName": "Platinium-eS",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -6330,7 +6275,7 @@
   {
     "id": "platinium-servers",
     "name": "Platinium-Servers",
-    "shortName": "Platinium-",
+    "shortName": "Platinium-Se",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -6386,7 +6331,7 @@
   {
     "id": "pod-virtual-gaming",
     "name": "pod virtual gaming",
-    "shortName": "PVG",
+    "shortName": "pod virtual",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -6482,7 +6427,7 @@
   {
     "id": "prima-esport",
     "name": "Prima eSport",
-    "shortName": "PE",
+    "shortName": "Prima eSport",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -6530,7 +6475,7 @@
   {
     "id": "progaming-td",
     "name": "ProGaming.TD",
-    "shortName": "ProGaming.",
+    "shortName": "ProGaming.TD",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -6554,7 +6499,7 @@
   {
     "id": "publiclir-se",
     "name": "Publiclir.se",
-    "shortName": "Publiclir.",
+    "shortName": "Publiclir.se",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -6602,7 +6547,7 @@
   {
     "id": "quality-serveur-com",
     "name": "Quality-Serveur.com",
-    "shortName": "Quality-Se",
+    "shortName": "Quality-Serv",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -6650,7 +6595,7 @@
   {
     "id": "r1se-esport",
     "name": "R1SE Esport",
-    "shortName": "RE",
+    "shortName": "R1SE Esport",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -6674,7 +6619,7 @@
   {
     "id": "rampagekillers",
     "name": "rampageKillers",
-    "shortName": "rampageKil",
+    "shortName": "rampageKille",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -6701,7 +6646,7 @@
   {
     "id": "rctic-esports-blue",
     "name": "RCTIC eSports Blue",
-    "shortName": "REB",
+    "shortName": "RCTIC Blue",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -6749,7 +6694,7 @@
   {
     "id": "rebirth-esports-american-team",
     "name": "Rebirth Esports (American team)",
-    "shortName": "RE(T",
+    "shortName": "Rebirth",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -6791,7 +6736,7 @@
   {
     "id": "red-instinct",
     "name": "Red Instinct",
-    "shortName": "RI",
+    "shortName": "Red Instinct",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -6807,7 +6752,7 @@
   {
     "id": "red-reserve",
     "name": "Red Reserve",
-    "shortName": "RR",
+    "shortName": "Red Reserve",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -6890,7 +6835,7 @@
   {
     "id": "river-family",
     "name": "River Family",
-    "shortName": "RF",
+    "shortName": "River Family",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -6970,7 +6915,7 @@
   {
     "id": "s-gaming",
     "name": "S-Gaming",
-    "shortName": "S-",
+    "shortName": "S",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -7002,7 +6947,7 @@
   {
     "id": "sahangiller-espor",
     "name": "Şahangiller Espor",
-    "shortName": "ŞE",
+    "shortName": "AE",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -7034,7 +6979,7 @@
   {
     "id": "sapphirekelownadotcom",
     "name": "SapphireKelownaDotCom",
-    "shortName": "SapphireKe",
+    "shortName": "SapphireKelo",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -7042,7 +6987,7 @@
   {
     "id": "sashi-esport",
     "name": "Sashi Esport",
-    "shortName": "SE",
+    "shortName": "Sashi Esport",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -7056,26 +7001,21 @@
     "isOperatingCs2": false
   },
   {
-    "id": "savage-american-team",
-    "name": "Savage (American team)",
-    "shortName": "S(T",
-    "aliases": [],
-    "majorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
     "id": "savage-swedish-team",
     "name": "Savage (Swedish team)",
-    "shortName": "S(T",
+    "shortName": "Savage",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
   },
   {
     "id": "savage-team",
-    "name": "Savage (team)",
-    "shortName": "Savage ()",
-    "aliases": [],
+    "name": "Savage",
+    "shortName": "Savage",
+    "aliases": [
+      "Savage (American team)",
+      "Savage (team)"
+    ],
     "majorsSince2021": [],
     "isOperatingCs2": false
   },
@@ -7166,7 +7106,7 @@
   {
     "id": "sentinel-ec",
     "name": "Sentinel EC",
-    "shortName": "SE",
+    "shortName": "Sentinel EC",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -7234,18 +7174,13 @@
     "id": "sinners-esports",
     "name": "SINNERS Esports",
     "shortName": "SINNERS",
-    "aliases": [],
+    "aliases": [
+      "SINNERS",
+      "SINNERS Gaming"
+    ],
     "majorsSince2021": [
       "cologne-2026"
     ],
-    "isOperatingCs2": false
-  },
-  {
-    "id": "sinners-gaming",
-    "name": "SinnerS Gaming",
-    "shortName": "SinnerS",
-    "aliases": [],
-    "majorsSince2021": [],
     "isOperatingCs2": false
   },
   {
@@ -7299,7 +7234,7 @@
   {
     "id": "slow-motion",
     "name": "Slow Motion",
-    "shortName": "SM",
+    "shortName": "Slow Motion",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -7347,7 +7282,7 @@
   {
     "id": "south-danish-team",
     "name": "South (Danish team)",
-    "shortName": "S(T",
+    "shortName": "South",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -7363,7 +7298,7 @@
   {
     "id": "spacestation-gaming",
     "name": "Spacestation Gaming",
-    "shortName": "SG",
+    "shortName": "Spacestation",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -7371,7 +7306,7 @@
   {
     "id": "spect-white",
     "name": "Spect White",
-    "shortName": "SW",
+    "shortName": "Spect White",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -7385,17 +7320,9 @@
     "isOperatingCs2": false
   },
   {
-    "id": "sponsorless",
-    "name": "Sponsorless",
-    "shortName": "Sponsorles",
-    "aliases": [],
-    "majorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
     "id": "sportsbetexpert",
     "name": "SportsBetExpert",
-    "shortName": "SportsBetE",
+    "shortName": "SportsBetExp",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -7453,7 +7380,7 @@
   {
     "id": "storm-rider",
     "name": "Storm Rider",
-    "shortName": "SR",
+    "shortName": "Storm Rider",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -7461,7 +7388,7 @@
   {
     "id": "storm-wolves",
     "name": "Storm Wolves",
-    "shortName": "SW",
+    "shortName": "Storm Wolves",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -7485,7 +7412,7 @@
   {
     "id": "sudden-fear",
     "name": "Sudden Fear",
-    "shortName": "SF",
+    "shortName": "Sudden Fear",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -7509,7 +7436,7 @@
   {
     "id": "supernova-american-team",
     "name": "Supernova (American team)",
-    "shortName": "S(T",
+    "shortName": "Supernova",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -7525,7 +7452,7 @@
   {
     "id": "swole-patrol",
     "name": "Swole Patrol",
-    "shortName": "SP",
+    "shortName": "Swole Patrol",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -7613,7 +7540,7 @@
   {
     "id": "tcm-gaming",
     "name": "TCM-Gaming",
-    "shortName": "TCM-",
+    "shortName": "TCM",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -7637,7 +7564,7 @@
   {
     "id": "team-alientech-br",
     "name": "Team Alientech.BR",
-    "shortName": "TA",
+    "shortName": "Alientech.BR",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -7816,22 +7743,6 @@
     "isOperatingCs2": false
   },
   {
-    "id": "team-ibuypower",
-    "name": "Team iBUYPOWER",
-    "shortName": "iBUYPOWER",
-    "aliases": [],
-    "majorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
-    "id": "team-imperial",
-    "name": "team-imperial",
-    "shortName": "-imperial",
-    "aliases": [],
-    "majorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
     "id": "team-jaguar",
     "name": "Team Jaguar",
     "shortName": "Jaguar",
@@ -7989,7 +7900,7 @@
   {
     "id": "team-planetskinz",
     "name": "Team Planetskinz",
-    "shortName": "TP",
+    "shortName": "Planetskinz",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -7997,7 +7908,7 @@
   {
     "id": "team-preparation",
     "name": "Team Preparation",
-    "shortName": "TP",
+    "shortName": "Preparation",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -8093,7 +8004,7 @@
   {
     "id": "team-server-forge",
     "name": "Team Server-Forge",
-    "shortName": "TS",
+    "shortName": "Server-Forge",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -8117,7 +8028,7 @@
   {
     "id": "team-singularity",
     "name": "Team Singularity",
-    "shortName": "TS",
+    "shortName": "Singularity",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -8274,7 +8185,7 @@
   {
     "id": "team-x-danish-team",
     "name": "Team X (Danish team)",
-    "shortName": "TX(T",
+    "shortName": "TX",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -8282,7 +8193,7 @@
   {
     "id": "team-x-swedish-team",
     "name": "Team X (Swedish team)",
-    "shortName": "TX(T",
+    "shortName": "TX",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -8370,7 +8281,7 @@
   {
     "id": "teamswagyolo",
     "name": "TEAMSWAGYOLO",
-    "shortName": "TEAMSWAGYO",
+    "shortName": "TEAMSWAGYOLO",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -8386,7 +8297,7 @@
   {
     "id": "teletubisie",
     "name": "Teletubisie",
-    "shortName": "Teletubisi",
+    "shortName": "Teletubisie",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -8545,7 +8456,7 @@
   {
     "id": "the-witchers",
     "name": "The Witchers",
-    "shortName": "TW",
+    "shortName": "The Witchers",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -8553,7 +8464,7 @@
   {
     "id": "third-prime",
     "name": "Third Prime",
-    "shortName": "TP",
+    "shortName": "Third Prime",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -8579,7 +8490,7 @@
   {
     "id": "tien-len-ek",
     "name": "Tien Len EK",
-    "shortName": "TLE",
+    "shortName": "Tien Len EK",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -8612,15 +8523,10 @@
     "id": "titan",
     "name": "Titan",
     "shortName": "Titan",
-    "aliases": [],
-    "majorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
-    "id": "titan-esports",
-    "name": "Titan eSports",
-    "shortName": "Titan",
-    "aliases": [],
+    "aliases": [
+      "Titan Esports",
+      "Titan eSports"
+    ],
     "majorsSince2021": [],
     "isOperatingCs2": false
   },
@@ -8651,7 +8557,7 @@
   {
     "id": "toomuchvideogames",
     "name": "TOOMUCHVIDEOGAMES",
-    "shortName": "TOOMUCHVID",
+    "shortName": "TOOMUCHVIDEO",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -8745,14 +8651,6 @@
     "isOperatingCs2": false
   },
   {
-    "id": "tsm-cs",
-    "name": "TSM",
-    "shortName": "TSM",
-    "aliases": [],
-    "majorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
     "id": "tt-dragons",
     "name": "Tt Dragons",
     "shortName": "Tt Dragons",
@@ -8804,7 +8702,7 @@
   {
     "id": "u-s-creteil",
     "name": "U.S. Creteil",
-    "shortName": "UC",
+    "shortName": "U.S. Creteil",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -8844,7 +8742,7 @@
   {
     "id": "undefined-american-team",
     "name": "Undefined (American team)",
-    "shortName": "U(T",
+    "shortName": "Undefined",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -8860,7 +8758,7 @@
   {
     "id": "underdogs-russian-team",
     "name": "Underdogs (Russian team)",
-    "shortName": "U(T",
+    "shortName": "Underdogs",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -8868,7 +8766,7 @@
   {
     "id": "underpressure",
     "name": "UnderPressure",
-    "shortName": "UnderPress",
+    "shortName": "UnderPressur",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -8900,7 +8798,7 @@
   {
     "id": "uniquestars",
     "name": "uniquestars",
-    "shortName": "uniquestar",
+    "shortName": "uniquestars",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -8924,7 +8822,7 @@
   {
     "id": "unjustified-gaming",
     "name": "Unjustified Gaming",
-    "shortName": "UG",
+    "shortName": "Unjustified",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -8980,7 +8878,7 @@
   {
     "id": "vaselineworms",
     "name": "VaselineWorms",
-    "shortName": "VaselineWo",
+    "shortName": "VaselineWorm",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -9012,7 +8910,7 @@
   {
     "id": "velox-spanish-team",
     "name": "VELOX (Spanish team)",
-    "shortName": "V(T",
+    "shortName": "VELOX",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -9028,7 +8926,7 @@
   {
     "id": "vendetta-american-team",
     "name": "Vendetta (American team)",
-    "shortName": "V(T",
+    "shortName": "Vendetta",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -9078,7 +8976,7 @@
   {
     "id": "vg-cyberzen",
     "name": "VG.CyberZen",
-    "shortName": "VG.CyberZe",
+    "shortName": "VG.CyberZen",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -9086,7 +8984,7 @@
   {
     "id": "vg-flashgaming",
     "name": "VG.FlashGaming",
-    "shortName": "VG.FlashGa",
+    "shortName": "VG.FlashGami",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -9138,7 +9036,7 @@
   {
     "id": "volt-european-team",
     "name": "VOLT (European team)",
-    "shortName": "V(T",
+    "shortName": "VOLT",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -9146,7 +9044,7 @@
   {
     "id": "volt-gaming",
     "name": "Volt-gaming",
-    "shortName": "Volt-",
+    "shortName": "Volt",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -9202,7 +9100,7 @@
   {
     "id": "w7m-academy",
     "name": "w7m Academy",
-    "shortName": "WA",
+    "shortName": "w7m Academy",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -9274,7 +9172,7 @@
   {
     "id": "we-got-game",
     "name": "WE GOT GAME",
-    "shortName": "WGG",
+    "shortName": "WE GOT GAME",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -9424,7 +9322,7 @@
   {
     "id": "wisewizards",
     "name": "WiseWizards",
-    "shortName": "WiseWizard",
+    "shortName": "WiseWizards",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false
@@ -9448,7 +9346,7 @@
   {
     "id": "worst-enemy",
     "name": "Worst Enemy",
-    "shortName": "WE",
+    "shortName": "Worst Enemy",
     "aliases": [],
     "majorsSince2021": [],
     "isOperatingCs2": false

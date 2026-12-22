@@ -1,12 +1,15 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import {
   getWinRate,
   REGION_LABELS,
+  type CellStatus,
   type GameStats,
+  type GuessRow,
   type RoundOutcome,
   type TargetSummaryRow,
 } from '../engine';
-import { IconCheck, IconClose } from './Icons';
+import { ClueLegend } from './ClueLegend';
+import { IconCheck, IconClose, IconRevealMark } from './Icons';
 import styles from './Modals.module.css';
 
 interface ModalShellProps {
@@ -16,15 +19,53 @@ interface ModalShellProps {
   readonly children: ReactNode;
 }
 
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 function ModalShell({ ariaLabel, title, onClose, children }: ModalShellProps) {
+  const cardRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const card = cardRef.current;
+    const focusables = card
+      ? Array.from(card.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
+      : [];
+    const first = focusables[0];
+    if (first) {
+      first.focus();
+    } else {
+      card?.focus();
+    }
+
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
+        event.preventDefault();
         onClose();
+        return;
+      }
+      if (event.key === 'Tab' && card) {
+        const items = Array.from(card.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+        if (items.length === 0) return;
+        const firstItem = items[0];
+        const lastItem = items[items.length - 1];
+        if (!firstItem || !lastItem) return;
+        if (event.shiftKey && document.activeElement === firstItem) {
+          event.preventDefault();
+          lastItem.focus();
+        } else if (!event.shiftKey && document.activeElement === lastItem) {
+          event.preventDefault();
+          firstItem.focus();
+        }
       }
     };
+
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      previouslyFocused?.focus();
+    };
   }, [onClose]);
 
   return (
@@ -38,10 +79,12 @@ function ModalShell({ ariaLabel, title, onClose, children }: ModalShellProps) {
       }}
     >
       <div
+        ref={cardRef}
         className={styles.card}
         role="dialog"
         aria-modal="true"
         aria-label={ariaLabel}
+        tabIndex={-1}
       >
         <div className={title ? styles.cardHeader : styles.cardHeaderCompact}>
           {title && <h2 className={styles.cardTitle}>{title}</h2>}
@@ -60,9 +103,16 @@ function ModalShell({ ariaLabel, title, onClose, children }: ModalShellProps) {
   );
 }
 
+function journeyPipClass(status: CellStatus): string {
+  if (status === 'exact') return styles.pipExact ?? '';
+  if (status === 'close') return styles.pipClose ?? '';
+  return styles.pipMiss ?? '';
+}
+
 interface SettlementModalProps {
   readonly outcome: Exclude<RoundOutcome, 'playing'>;
   readonly guessCount: number;
+  readonly rows: readonly GuessRow[];
   readonly targetSummary: TargetSummaryRow;
   readonly stats: GameStats;
   readonly onRestart: () => void;
@@ -73,6 +123,7 @@ interface SettlementModalProps {
 export function SettlementModal({
   outcome,
   guessCount,
+  rows,
   targetSummary,
   stats,
   onRestart,
@@ -81,10 +132,14 @@ export function SettlementModal({
 }: SettlementModalProps) {
   const kicker =
     outcome === 'won'
-      ? `第 ${guessCount} 步猜中`
+      ? `第 ${guessCount} 次猜中`
       : outcome === 'revealed'
-        ? '答案已揭晓'
-        : '8 次机会已用完';
+        ? '答案是'
+        : '这局没猜到，答案是';
+
+  const heroMeta = targetSummary.isActive
+    ? `${targetSummary.teamName} · ${targetSummary.role} · ${targetSummary.statusLabel}`
+    : `${targetSummary.role} · 已退役`;
 
   const winPercent = Math.round(getWinRate(stats) * 100);
 
@@ -92,19 +147,45 @@ export function SettlementModal({
     <ModalShell ariaLabel={kicker} onClose={onClose}>
       <div className={styles.heroBlock}>
         <div className={styles.kickerRow}>
-          {outcome === 'won' && (
+          {outcome === 'won' ? (
             <span className={styles.winMark} aria-hidden="true">
               <span className={styles.winRing} />
-              <IconCheck className={styles.winCheck} />
+              <IconCheck />
+            </span>
+          ) : (
+            <span className={styles.neutralMark} aria-hidden="true">
+              <IconRevealMark />
             </span>
           )}
           <span className={styles.kickerText}>{kicker}</span>
         </div>
         <h2 className={styles.heroName}>{targetSummary.nickname}</h2>
-        <p className={styles.heroMeta}>
-          {targetSummary.teamName} · {targetSummary.role} · {targetSummary.statusLabel}
-        </p>
+        <p className={styles.heroMeta}>{heroMeta}</p>
       </div>
+
+      {rows.length > 0 && (
+        <div className={styles.journeyWrap} aria-label={`本局 ${rows.length} 次猜测轨迹`}>
+          {rows.map((row) => {
+            const statuses: readonly CellStatus[] = [
+              row.nickname.status,
+              row.team.status,
+              row.country.status,
+              row.age.status,
+              row.role.status,
+              row.majorChampionships.status,
+              row.majorAppearances.status,
+              row.status.status,
+            ];
+            return (
+              <div key={row.playerId} className={styles.journeyRow} aria-hidden="true">
+                {statuses.map((st, idx) => (
+                  <span key={idx} className={`${styles.journeyPip} ${journeyPipClass(st)}`} />
+                ))}
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       <dl className={styles.dossierPanel}>
         <div className={styles.dossierCell}>
@@ -118,7 +199,7 @@ export function SettlementModal({
           <dd className={styles.tabular}>{targetSummary.age} 岁</dd>
         </div>
         <div className={styles.dossierCell}>
-          <dt>Major 冠军</dt>
+          <dt>Major 夺冠</dt>
           <dd className={styles.tabular}>{targetSummary.majorChampionships} 冠</dd>
         </div>
         <div className={styles.dossierCell}>
@@ -129,16 +210,20 @@ export function SettlementModal({
 
       <div className={styles.statStrip} aria-label="战绩概览">
         <div className={styles.statCell}>
+          <span className={styles.statValue}>{stats.gamesPlayed}</span>
+          <span className={styles.statLabel}>总局数</span>
+        </div>
+        <div className={styles.statCell}>
           <span className={styles.statValue}>{winPercent}%</span>
           <span className={styles.statLabel}>胜率</span>
         </div>
         <div className={styles.statCell}>
           <span className={styles.statValue}>{stats.currentStreak}</span>
-          <span className={styles.statLabel}>当前连胜</span>
+          <span className={styles.statLabel}>连胜</span>
         </div>
         <div className={styles.statCell}>
           <span className={styles.statValue}>{stats.maxStreak}</span>
-          <span className={styles.statLabel}>最高连胜</span>
+          <span className={styles.statLabel}>最高</span>
         </div>
       </div>
 
@@ -148,7 +233,7 @@ export function SettlementModal({
         </button>
         <div className={styles.secondaryRow}>
           <button type="button" className={styles.secondaryButton} onClick={onClose}>
-            返回盘面
+            回到盘面
           </button>
           <button type="button" className={styles.secondaryButton} onClick={onExit}>
             返回主页
@@ -190,7 +275,7 @@ export function StatsModal({ stats, lastWinStep, onClose }: StatsModalProps) {
         </div>
       </div>
 
-      <h3 className={styles.sectionTitle}>猜中步数分布</h3>
+      <h3 className={styles.sectionTitle}>几次猜中</h3>
       <div className={styles.distList}>
         {stats.guessDistribution.map((count, idx) => {
           const step = idx + 1;
@@ -220,6 +305,7 @@ interface RulesModalProps {
   readonly dataAsOfName: string;
   readonly activePoolSize: number;
   readonly subpool1Teams: number;
+  readonly maxGuesses: number;
   readonly onClose: () => void;
 }
 
@@ -227,44 +313,52 @@ export function RulesModal({
   dataAsOfName,
   activePoolSize,
   subpool1Teams,
+  maxGuesses,
   onClose,
 }: RulesModalProps) {
   return (
     <ModalShell ariaLabel="玩法说明" title="玩法说明" onClose={onClose}>
       <div className={styles.rulesList}>
         <p className={styles.rulesParagraph}>
-          每局随机抽取一位 CS 职业选手或教练，共 8 次猜测机会。每次提交后，8 项属性会给出对比线索。
+          每局随机抽一位 CS 职业选手或教练，你有 {maxGuesses} 次机会。每猜一人，8 项资料都会和答案比对并标色。
         </p>
 
         <h3 className={styles.sectionTitle}>线索含义</h3>
-        <div className={styles.rulesLegend}>
-          <div className={styles.rulesLegendRow}>
-            <span className={`${styles.swatch} ${styles.swatchExact}`}>一致</span>
-            <span>与目标完全相同。</span>
-          </div>
-          <div className={styles.rulesLegendRow}>
-            <span className={`${styles.swatch} ${styles.swatchClose}`}>接近</span>
-            <span>
-              所猜当前队在目标历史战队中；同属 BLAST.tv 7 大赛区之一；年龄差不超过 3 岁；Major 冠军或次数差不超过 1 次。
-            </span>
-          </div>
-          <div className={styles.rulesLegendRow}>
-            <span className={`${styles.swatch} ${styles.swatchMiss}`}>↑ ↓</span>
-            <span>
-              其余情况判灰（双方均为「无队伍」同样判灰）；数值未中时，↑ 表示目标更高，↓ 表示目标更低。
-            </span>
-          </div>
-        </div>
+        <ClueLegend variant="detailed" />
 
-        <h3 className={styles.sectionTitle}>统计口径</h3>
+        <h3 className={styles.sectionTitle}>细则</h3>
         <ul className={styles.bulletList}>
-          <li>位置分 Rifler（步枪手）、AWPer（狙击手）、Coach（教练）；下放、无签约与在任/寻队教练归「现役」。</li>
-          <li>Major 冠军与次数统计 2013 起全部官方 Major 正赛，选手与教练经历合并计入。</li>
-          <li>中途重开或返回主页不计负、不断连胜；用完 8 次或点击「看答案」计负并重置连胜。</li>
+          <li>
+            位置分 Rifler（步枪手）、AWPer（狙击手）、Coach（教练）；下放、无签约与在任/待业教练均归「现役」。
+          </li>
+          <li>
+            Major 夺冠与参赛统计 2013 起全部 Valve 官方 Major 正赛（选手与教练经历合并，不含 RMR 和预选赛）。
+          </li>
+          <li>
+            中途重开或返回主页不算输，连胜保留；用完 {maxGuesses} 次或点击「看答案」算输并清零连胜。
+          </li>
         </ul>
 
         <p className={styles.attribution}>
-          当前名录截止 {dataAsOfName}，共 {activePoolSize} 人（涵盖 {subpool1Teams} 支现役头部战队与历届 Major 名宿）。事实数据源自 Liquipedia Counter-Strike，遵循 CC-BY-SA 3.0 协议。
+          当前名录截止 {dataAsOfName}，共 {activePoolSize} 人（涵盖 {subpool1Teams} 支现役强队首发与主教练，以及历届 Major 冠军、HLTV Top 20 与老将）。选手资料来自{' '}
+          <a
+            className={styles.extLink}
+            href="https://liquipedia.net/counterstrike/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Liquipedia Counter-Strike
+          </a>
+          ，按{' '}
+          <a
+            className={styles.extLink}
+            href="https://creativecommons.org/licenses/by-sa/3.0/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            CC BY-SA 3.0
+          </a>{' '}
+          许可使用。
         </p>
       </div>
     </ModalShell>

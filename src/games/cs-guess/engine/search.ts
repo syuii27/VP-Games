@@ -183,6 +183,7 @@ export function searchCandidates(
   options: SearchCandidatesOptions = {},
 ): readonly CandidateOption[] {
   const normalizedQuery = normalizeSearchText(query);
+  const compactQuery = normalizedQuery.replace(/\s+/g, '');
   if (!normalizedQuery && !options.includeAllWhenEmpty) {
     return [];
   }
@@ -198,16 +199,27 @@ export function searchCandidates(
       continue;
     }
     const normalizedNickname = normalizeSearchText(player.nickname);
-    if (normalizedQuery && !normalizedNickname.includes(normalizedQuery)) {
+    const compactNickname = normalizedNickname.replace(/\s+/g, '');
+    if (
+      normalizedQuery &&
+      !normalizedNickname.includes(normalizedQuery) &&
+      !compactNickname.includes(compactQuery)
+    ) {
       continue;
     }
 
     let rank = 2;
     if (!normalizedQuery) {
       rank = 2;
-    } else if (normalizedNickname === normalizedQuery) {
+    } else if (
+      normalizedNickname === normalizedQuery ||
+      compactNickname === compactQuery
+    ) {
       rank = 0;
-    } else if (normalizedNickname.startsWith(normalizedQuery)) {
+    } else if (
+      normalizedNickname.startsWith(normalizedQuery) ||
+      compactNickname.startsWith(compactQuery)
+    ) {
       rank = 1;
     }
 

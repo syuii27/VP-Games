@@ -25,7 +25,10 @@ import { SearchBar } from './SearchBar';
 import { useVisualViewport } from './useVisualViewport';
 
 const RESTART_CONFIRM_MS = 3500;
-const WIN_MODAL_DELAY_MS = 340;
+const WIN_MODAL_DELAY_MS = 580;
+const END_MODAL_DELAY_MS = 520;
+
+type ActiveModal = 'none' | 'settlement' | 'stats' | 'rules';
 
 interface ProgressTrackProps {
   readonly usedCount: number;
@@ -34,11 +37,19 @@ interface ProgressTrackProps {
 }
 
 function ProgressTrack({ usedCount, maxGuesses, outcome }: ProgressTrackProps) {
+  const remaining = Math.max(0, maxGuesses - usedCount);
+  const labelText =
+    outcome === 'playing'
+      ? `还剩 ${remaining} 次`
+      : outcome === 'won'
+        ? `第 ${usedCount} 次猜中`
+        : `${usedCount} / ${maxGuesses}`;
+
   return (
     <div
       className={styles.progressBar}
       role="status"
-      aria-label={`已猜 ${usedCount} 次，共 ${maxGuesses} 次机会`}
+      aria-label={`已猜 ${usedCount} 次，还剩 ${remaining} 次机会`}
     >
       <div className={styles.segments} aria-hidden="true">
         {Array.from({ length: maxGuesses }, (_, idx) => {
@@ -55,9 +66,7 @@ function ProgressTrack({ usedCount, maxGuesses, outcome }: ProgressTrackProps) {
           return <span key={idx} className={`${styles.segment} ${segClass}`} />;
         })}
       </div>
-      <span className={styles.progressText}>
-        {usedCount} / {maxGuesses}
-      </span>
+      <span className={styles.progressText}>{labelText}</span>
     </div>
   );
 }
@@ -101,19 +110,29 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
     ).round;
   });
 
-  const [showSettlement, setShowSettlement] = useState(false);
-  const [showStats, setShowStats] = useState(false);
-  const [showRules, setShowRules] = useState(false);
+  const [roundVersion, setRoundVersion] = useState(0);
+  const [activeModal, setActiveModal] = useState<ActiveModal>('none');
   const [confirmingRestart, setConfirmingRestart] = useState(false);
+  const [cancelRevealSignal, setCancelRevealSignal] = useState(0);
   const [lastWinStep, setLastWinStep] = useState<number | null>(null);
+  const [lastSubmittedIndex, setLastSubmittedIndex] = useState<number | null>(null);
 
   const modalTimerRef = useRef<number | null>(null);
   const { viewportHeight, keyboardOffset } = useVisualViewport();
 
   const guessedIds = useMemo(() => new Set(round.guessIds), [round.guessIds]);
 
+  const clearScheduledModal = useCallback(() => {
+    if (modalTimerRef.current !== null) {
+      window.clearTimeout(modalTimerRef.current);
+      modalTimerRef.current = null;
+    }
+  }, []);
+
+  // Persist save only once the round has at least 1 guess so an untouched page
+  // does not freeze a stale startDate across days; clear when finished.
   useEffect(() => {
-    if (round.outcome === 'playing') {
+    if (round.outcome === 'playing' && round.guessIds.length > 0) {
       storage.saveRound({
         targetId: round.targetId,
         guessIds: round.guessIds,
@@ -133,27 +152,30 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
     return () => window.clearTimeout(timer);
   }, [confirmingRestart]);
 
-  useEffect(() => {
-    return () => {
-      if (modalTimerRef.current !== null) {
-        window.clearTimeout(modalTimerRef.current);
-      }
-    };
-  }, []);
+  useEffect(() => clearScheduledModal, [clearScheduledModal]);
 
-  const scheduleSettlementModal = useCallback((delayMs: number) => {
-    if (modalTimerRef.current !== null) {
-      window.clearTimeout(modalTimerRef.current);
-    }
-    if (delayMs <= 0 || prefersReducedMotion()) {
-      setShowSettlement(true);
-      return;
-    }
-    modalTimerRef.current = window.setTimeout(() => {
-      setShowSettlement(true);
-      modalTimerRef.current = null;
-    }, delayMs);
-  }, []);
+  const openModalExclusive = useCallback(
+    (modal: ActiveModal) => {
+      clearScheduledModal();
+      setActiveModal(modal);
+    },
+    [clearScheduledModal],
+  );
+
+  const scheduleSettlementModal = useCallback(
+    (delayMs: number) => {
+      clearScheduledModal();
+      if (delayMs <= 0 || prefersReducedMotion()) {
+        setActiveModal('settlement');
+        return;
+      }
+      modalTimerRef.current = window.setTimeout(() => {
+        setActiveModal('settlement');
+        modalTimerRef.current = null;
+      }, delayMs);
+    },
+    [clearScheduledModal],
+  );
 
   const handleSubmitGuess = useCallback(
     (playerId: string) => {
@@ -167,6 +189,7 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
         return;
       }
       setConfirmingRestart(false);
+      setLastSubmittedIndex(result.round.rows.length - 1);
       setRound(result.round);
 
       if (result.round.outcome !== 'playing') {
@@ -185,7 +208,7 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
           scheduleSettlementModal(WIN_MODAL_DELAY_MS);
         } else {
           setLastWinStep(null);
-          scheduleSettlementModal(160);
+          scheduleSettlementModal(END_MODAL_DELAY_MS);
         }
       }
     },
@@ -211,14 +234,11 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
     setStats(nextStats);
     storage.saveStats(nextStats);
     setLastWinStep(null);
-    scheduleSettlementModal(160);
+    scheduleSettlementModal(END_MODAL_DELAY_MS);
   }, [round, stats, activePool.players.length, storage, scheduleSettlementModal]);
 
   const startFreshRound = useCallback(() => {
-    if (modalTimerRef.current !== null) {
-      window.clearTimeout(modalTimerRef.current);
-      modalTimerRef.current = null;
-    }
+    clearScheduledModal();
     const { round: fresh } = startNewRound(
       CS_GUESS_DATASET,
       stats.recentTargetIds,
@@ -228,18 +248,27 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
       new Set([round.targetId]),
     );
     setRound(fresh);
-    setShowSettlement(false);
+    setRoundVersion((v) => v + 1);
+    setLastSubmittedIndex(null);
+    setActiveModal('none');
     setConfirmingRestart(false);
-  }, [stats.recentTargetIds, round.targetId]);
+  }, [clearScheduledModal, stats.recentTargetIds, round.targetId]);
 
   const handleHeaderRestart = useCallback(() => {
     const needsConfirm = round.outcome === 'playing' && round.guessIds.length > 0;
     if (needsConfirm && !confirmingRestart) {
       setConfirmingRestart(true);
+      setCancelRevealSignal((s) => s + 1);
       return;
     }
     startFreshRound();
   }, [round.outcome, round.guessIds.length, confirmingRestart, startFreshRound]);
+
+  const handleRevealConfirmChange = useCallback((confirming: boolean) => {
+    if (confirming) {
+      setConfirmingRestart(false);
+    }
+  }, []);
 
   const dockStyle =
     keyboardOffset > 0
@@ -266,7 +295,7 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
             <button
               type="button"
               className={styles.iconButton}
-              onClick={() => setShowStats(true)}
+              onClick={() => openModalExclusive('stats')}
               aria-label="战绩"
               title="战绩"
             >
@@ -275,7 +304,7 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
             <button
               type="button"
               className={styles.iconButton}
-              onClick={() => setShowRules(true)}
+              onClick={() => openModalExclusive('rules')}
               aria-label="玩法说明"
               title="玩法说明"
             >
@@ -283,18 +312,41 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
             </button>
             <button
               type="button"
-              className={
-                confirmingRestart ? styles.confirmRestartButton : styles.iconButton
-              }
+              className={`${styles.iconButton} ${confirmingRestart ? styles.iconButtonAlert : ''}`}
               onClick={handleHeaderRestart}
               aria-label={confirmingRestart ? '确认重开' : '重开'}
-              title="重开"
+              title={confirmingRestart ? '确认重开' : '重开'}
               aria-live="polite"
             >
-              {confirmingRestart ? '确认重开？' : <IconRestart />}
+              <IconRestart />
             </button>
           </div>
         </header>
+
+        {confirmingRestart && (
+          <div className={styles.restartBanner} role="status" aria-live="polite">
+            <span className={styles.restartBannerText}>
+              再点一次重开开启新局，本局不算输
+            </span>
+            <div className={styles.restartBannerActions}>
+              <button
+                type="button"
+                className={styles.restartBannerCancel}
+                onClick={() => setConfirmingRestart(false)}
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                className={styles.restartBannerAction}
+                onClick={startFreshRound}
+              >
+                确认重开
+              </button>
+            </div>
+            <span className={styles.restartCountdown} aria-hidden="true" />
+          </div>
+        )}
 
         <div className={styles.desktopProgress}>
           <ProgressTrack
@@ -309,6 +361,7 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
           outcome={round.outcome}
           targetSummary={round.targetSummary}
           maxGuesses={DEFAULT_POOL_CONFIG.maxGuesses}
+          lastSubmittedIndex={lastSubmittedIndex}
         />
 
         <div className={styles.bottomDock} style={dockStyle}>
@@ -321,48 +374,54 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
           </div>
 
           <SearchBar
+            key={roundVersion}
             pool={activePool.players}
             guessedIds={guessedIds}
             labels={labels}
             outcome={round.outcome}
             guessCount={round.guessIds.length}
+            maxGuesses={DEFAULT_POOL_CONFIG.maxGuesses}
             viewportHeight={viewportHeight}
+            cancelRevealSignal={cancelRevealSignal}
+            onRevealConfirmChange={handleRevealConfirmChange}
             onSubmitGuess={handleSubmitGuess}
             onRevealAnswer={handleRevealAnswer}
             onRestart={startFreshRound}
-            onOpenSettlement={() => setShowSettlement(true)}
+            onOpenSettlement={() => openModalExclusive('settlement')}
           />
         </div>
       </div>
 
-      {showSettlement &&
+      {activeModal === 'settlement' &&
         round.outcome !== 'playing' &&
         round.targetSummary !== null && (
           <SettlementModal
             outcome={round.outcome}
             guessCount={round.guessIds.length}
+            rows={round.rows}
             targetSummary={round.targetSummary}
             stats={stats}
             onRestart={startFreshRound}
             onExit={onExit}
-            onClose={() => setShowSettlement(false)}
+            onClose={() => openModalExclusive('none')}
           />
         )}
 
-      {showStats && (
+      {activeModal === 'stats' && (
         <StatsModal
           stats={stats}
           lastWinStep={lastWinStep}
-          onClose={() => setShowStats(false)}
+          onClose={() => openModalExclusive('none')}
         />
       )}
 
-      {showRules && (
+      {activeModal === 'rules' && (
         <RulesModal
           dataAsOfName={dataAsOfName}
           activePoolSize={activePool.players.length}
           subpool1Teams={activePool.qualifyingTeamIds.size}
-          onClose={() => setShowRules(false)}
+          maxGuesses={DEFAULT_POOL_CONFIG.maxGuesses}
+          onClose={() => openModalExclusive('none')}
         />
       )}
     </div>

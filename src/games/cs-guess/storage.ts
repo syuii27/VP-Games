@@ -44,13 +44,17 @@ export function createCsGuessStorage(
   backend: StorageLike | null = getDefaultBackend(),
 ): CsGuessStorage {
   const memoryFallback = new Map<string, string>();
+  const degradedKeys = new Set<string>();
 
   function safeGet(key: string): string | null {
+    if (degradedKeys.has(key)) {
+      return memoryFallback.get(key) ?? null;
+    }
     if (backend) {
       try {
         return backend.getItem(key);
       } catch {
-        // Fall back to in-memory state for the current session.
+        degradedKeys.add(key);
       }
     }
     return memoryFallback.get(key) ?? null;
@@ -61,8 +65,11 @@ export function createCsGuessStorage(
     if (backend) {
       try {
         backend.setItem(key, value);
+        degradedKeys.delete(key);
+        return;
       } catch {
-        // Keep in-memory copy even if persistence throws.
+        // Keep in-memory copy authoritative once writes fail (e.g. QuotaExceededError).
+        degradedKeys.add(key);
       }
     }
   }
@@ -72,8 +79,10 @@ export function createCsGuessStorage(
     if (backend) {
       try {
         backend.removeItem(key);
+        degradedKeys.delete(key);
+        return;
       } catch {
-        // Ignore removal failures when storage is locked down.
+        degradedKeys.add(key);
       }
     }
   }

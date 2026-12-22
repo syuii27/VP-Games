@@ -122,14 +122,13 @@ function evaluateTeam(
   const value = guessedTeam ? guessedTeam.name : TEAM_NONE_LABEL;
   const shortValue = guessedTeam ? guessedTeam.shortName : TEAM_NONE_LABEL;
 
-  // Both teamless evaluates to miss (gray), never exact (green).
-  if (guess.teamId === null) {
-    return { value, shortValue, status: 'miss' };
+  // Same current team (or both teamless) evaluates to exact (green).
+  if (guess.teamId === target.teamId) {
+    return { value, shortValue, status: 'exact' };
   }
 
-  // Current same team takes precedence over history.
-  if (target.teamId !== null && guess.teamId === target.teamId) {
-    return { value, shortValue, status: 'exact' };
+  if (guess.teamId === null) {
+    return { value, shortValue, status: 'miss' };
   }
 
   // Unidirectional history match: only check whether guess's current team is in target's history.
