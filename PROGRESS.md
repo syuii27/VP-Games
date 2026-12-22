@@ -9,15 +9,16 @@
 
 ## 当前状态
 
-阶段一纯前端垂直切片已完成全部核心功能及多轮实机视觉、物理与光学精修，达成可部署静态站点形态：主页 `src/playroom/` 书桌窗景低模 3D 场景（含昼夜一致光照、台灯暖光聚光灯、无横梁遮挡的拱窗云朵与弯月星点、本地时区实时走时小桌钟、物理倚靠书本、零抖动亚像素标签追踪、临界阻尼弹簧物件手感、按需渲染与 2D 降级）、`src/app/` 缓入缓出重叠过渡及第 1 款游戏「弗一把」均已通过 `npm run check`（8 个测试文件、45 项测试）与多状态实机截图核验。
+阶段一纯前端垂直切片已完成全部核心功能、视觉物理光学精修及全量规格/代码审查修复，达成可部署静态站点形态：主页 `src/playroom/` 3D 书桌窗景、`src/app/` 视图过渡与焦点管理、昼夜双态与减弱动效闭环、2D 降级排版及第 1 款游戏「弗一把」均已通过 `npm run check`（8 个测试文件、49 项测试）与无头 Chromium 实机断言和截图核验。
 
 ## 最近完成
 
-完成昼夜光照一致性、拱窗构图去遮挡与实时桌钟优化：
+按四批次完成独立代码与规格审查发现的 14 项问题修复并同步文档：
 
-- 昼夜光照一致性与物理材质恒定（`src/playroom/materials.ts`、`src/playroom/sceneBuilder.ts`、`docs/style-guide.md`）：3D 场景全部物理实体表面（背墙、橡木桌、米黄手账纸页、桌钟、书本与摆件）在昼夜保持真实固有材质色不变（修复原先夜间将纸页与墙面直接换黑及暗色材质乘暗色光导致的死黑与色块违和感）；夜间仅切换窗外夜空/弯月星点、同向（`[-6, 10, 6]`）无阴影冷色房间补光、半球环境光与台灯灯罩暖色 `SpotLight` 聚光灯，2D 界面层仍沿用夜间护眼色板。
-- 拱窗构图与无遮挡天空元素（`src/playroom/sceneBuilder.ts`、`src/playroom/playroom.module.css`）：移除拱窗内部横竖窗棱（同步精简 2D 降级拱窗样式），保留内凹倒角外框与橡木窗台；日间云朵重构为两片无重叠接缝的单片哑光云廓形，夜间弯月与五颗星点完整落于开放拱窗天幕内零遮挡。
-- 本地时区实时桌钟（`src/playroom/sceneBuilder.ts`、`src/playroom/index.ts`、`tests/playroom.test.ts`）：为搁板哑光圆桌钟接入 12 刻度表盘与按浏览器本地时区 `Date` 实时计算顺时针角度的时针/分针，并按整分边界对齐定时器（单帧更新即回 `idle`、页面切回或从游戏返回即时同步、暂停与卸载清理定时器），零空转破坏按需渲染；新增时钟角度与夜间光照结构单测并通过 `npm run check` 与实机日/夜截图核验。
+- 动效、对比度与无障碍（`src/styles/tokens.ts`、`src/styles/motion.ts`、`src/app/App.tsx`、`src/games/cs-guess/ui/*.module.css`、`src/playroom/playroom.module.css`）：`prefers-reduced-motion` 通过模块单例 `MediaQueryList` 实时驱动内联 `--motion-*` 变量为 `0ms`（跨昼夜切换保持生效）；修复夜间/日间对比度不足的提示文、揭晓标签、外链与结算图标并补入单测；补齐 `<main>` 地标唯一性与进出游戏焦点迁移/恢复。
+- 路由抢占、会话存档与加载兜底（`src/app/App.tsx`、`src/games/cs-guess/storage.ts`）：退出过渡期间的 `hashchange` 与重入操作可抢占并保持地址与视图严格同步；`localStorage` 不可用时默认内存降级存储改为模块级会话共享，跨主页与游戏往返保留进度与统计；`import('../playroom')` 加载失败时展示同色板内联游戏入口与重试按钮。
+- 3D 交互、WebGL 生命周期与 2D 降级（`src/playroom/index.ts`、`src/playroom/renderer.ts`、`src/playroom/cameraFraming.ts`、`src/playroom/playroom.module.css`）：`webglcontextlost` 时禁用并隐藏 3D 透明入口层与颗粒层，避免重复可聚焦控件与顶部色差；补齐主鼠标键过滤、指针捕获与切出/恢复状态重置；视口缩放期间实时更新进行中的镜头目标而不中断平滑过渡；去除初始化前的多余探测 WebGL 上下文；优化短横屏（`667x375`）2D 降级首屏与顶栏净空；打通 `controller.setTheme()` 与全局主题同步，消除相机 `targetY` 与聚焦缩放比例的阈值阶跃并补充单测。
+- 文档同步（`docs/style-guide.md`、`docs/architecture.md`、`DECISIONS.md`）：对齐夜间聚光灯主光源、拱窗与台灯当前实现、`src/app/` 与 `src/games/cs-guess/storage.ts` 目录说明及 3D 物理实体固有色昼夜恒定决策。
 
 ## 下一步
 

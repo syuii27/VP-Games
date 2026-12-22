@@ -16,11 +16,11 @@
 ## 目录
 
 - `docs/`：专题规范文档。
-- `src/app/`：入口、Hash 视图切换、共用顶栏与主页和游戏之间的过渡编排。
+- `src/app/`：入口、Hash 视图切换与主页和游戏之间的过渡及焦点编排。
 - `src/styles/`：`tokens.ts`（语义 Token、动效与灯光的单一来源）、`theme.ts`（昼夜状态管理、持久化与订阅）、`motion.ts`（减少动效订阅）与全局样式。
 - `src/playroom/`：主页 Three.js 场景，包括程序化几何、灯光、拾取、入口物件与占位物件。
 - `src/games/registry.ts`：游戏登记表。
-- `src/games/cs-guess/`：`engine/`（纯逻辑）、`data/`（名录 JSON）、`schema.ts`（Zod schema 与导出类型）、`poolConfig.ts`（双池可调参数）、`ui/`（2D 纸面界面）。
+- `src/games/cs-guess/`：`engine/`（纯逻辑）、`data/`（名录 JSON）、`schema.ts`（Zod schema 与导出类型）、`poolConfig.ts`（双池可调参数）、`storage.ts`（本地存储与会话内存降级适配）、`ui/`（2D 纸面界面）。
 - `tests/`：Vitest 测试；`tests/data/` 为名录校验，`validate:data` 即运行 `vitest run tests/data`，不另设校验脚本。
 - `tools/cs-guess-sync/`：离线名录同步工具与种子配置，从 Liquipedia MediaWiki API 限速拉取并生成 `src/games/cs-guess/data/`（不进入前端运行时打包，API 原始响应缓存于 `tmp/liquipedia-cache/`）。
 - `public/`：确有不经打包的静态文件时再建。
@@ -47,7 +47,7 @@
 
 - renderer 为模块单例，整页只创建一次；React 组件只负责挂载与卸载其 canvas，避免 StrictMode 双挂载与移动端 WebGL context 数量上限导致重复创建。
 - 按需渲染：仅在动画、过渡或交互期间运行渲染循环，静止时不重绘；进入 2D 游戏后暂停循环并保留 canvas，返回主页直接恢复。
-- devicePixelRatio 上限为 2；只用单一方向光阴影，配合接触阴影与烘焙或伪 AO，不启用实时 SSAO 后处理。
+- devicePixelRatio 上限为 2；只用单一主光源投射阴影（日间方向光 / 夜间台灯聚光灯），配合接触阴影与烘焙或伪 AO，不启用实时 SSAO 后处理。
 - 阶段一几何体用程序化方式生成（如 `RoundedBoxGeometry`），不引入 glTF 资源管线；以后若引入 glTF，按 mesh 名重新绑定语义材质，不沿用模型自带颜色。
 - 处理 `webglcontextlost` 与 `webglcontextrestored`；WebGL 不可用或 context 创建失败时，显示同色板的静态 2D 入口，仍可进入游戏。
 - 每个可进入的 3D 入口物件叠加透明 DOM 按钮，承担键盘焦点与读屏；点按与拖动按位移阈值区分，canvas 设置 `touch-action`。

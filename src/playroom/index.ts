@@ -244,6 +244,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
 
   let fallbackEl: HTMLElement | null = null;
   let canvasLayerEl: HTMLDivElement | null = null;
+  let grainLayerEl: HTMLDivElement | null = null;
   let overlayLayerEl: HTMLDivElement | null = null;
   let setOverlayVisibleHandler: ((visible: boolean) => void) | null = null;
   let isFocusedEntryHandler: (() => boolean) | null = null;
@@ -255,6 +256,9 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   const showFallback = (reason: 'unavailable' | 'context-lost'): void => {
     if (canvasLayerEl) {
       canvasLayerEl.style.visibility = 'hidden';
+    }
+    if (grainLayerEl) {
+      grainLayerEl.style.visibility = 'hidden';
     }
     if (overlayLayerEl) {
       overlayLayerEl.inert = true;
@@ -277,6 +281,9 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     }
     if (canvasLayerEl) {
       canvasLayerEl.style.visibility = '';
+    }
+    if (grainLayerEl) {
+      grainLayerEl.style.visibility = '';
     }
     if (overlayLayerEl) {
       overlayLayerEl.inert = false;
@@ -343,6 +350,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   const grainLayer = document.createElement('div');
   grainLayer.className = cls(styles.grainLayer);
   grainLayer.setAttribute('aria-hidden', 'true');
+  grainLayerEl = grainLayer;
 
   const overlayLayer = document.createElement('div');
   overlayLayer.className = cls(styles.overlayLayer);

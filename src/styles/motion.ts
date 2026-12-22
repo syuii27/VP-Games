@@ -1,23 +1,41 @@
 import { applyMotionTokens, REDUCED_MOTION_MEDIA_QUERY } from './tokens';
 
-export function prefersReducedMotion(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return false;
+type ReducedMotionListener = (reduced: boolean) => void;
+
+// Hold a module-level MediaQueryList reference so the live change listener
+// cannot be detached or garbage-collected when callers ignore the disposer.
+let sharedMediaQuery: MediaQueryList | null = null;
+const listeners = new Set<ReducedMotionListener>();
+
+function handleSharedMediaChange(event: MediaQueryListEvent): void {
+  for (const listener of listeners) {
+    listener(event.matches);
   }
-  return window.matchMedia(REDUCED_MOTION_MEDIA_QUERY).matches;
 }
 
-export function subscribeReducedMotion(listener: (reduced: boolean) => void): () => void {
+function getSharedMediaQuery(): MediaQueryList | null {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return null;
+  }
+  if (!sharedMediaQuery) {
+    sharedMediaQuery = window.matchMedia(REDUCED_MOTION_MEDIA_QUERY);
+    sharedMediaQuery.addEventListener('change', handleSharedMediaChange);
+  }
+  return sharedMediaQuery;
+}
+
+export function prefersReducedMotion(): boolean {
+  const mql = getSharedMediaQuery();
+  return mql ? mql.matches : false;
+}
+
+export function subscribeReducedMotion(listener: ReducedMotionListener): () => void {
+  if (!getSharedMediaQuery()) {
     return () => {};
   }
-  const mediaQuery = window.matchMedia(REDUCED_MOTION_MEDIA_QUERY);
-  const handleChange = (event: MediaQueryListEvent): void => {
-    listener(event.matches);
-  };
-  mediaQuery.addEventListener('change', handleChange);
+  listeners.add(listener);
   return () => {
-    mediaQuery.removeEventListener('change', handleChange);
+    listeners.delete(listener);
   };
 }
 
