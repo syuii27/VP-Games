@@ -36,23 +36,30 @@ function getDefaultBackend(): StorageLike | null {
   }
 }
 
+// Shared session-scoped in-memory fallback used by default storage instances
+// so round progress and stats survive home <-> game remounts when localStorage is unavailable.
+const defaultMemoryFallback = new Map<string, string>();
+const defaultDegradedKeys = new Set<string>();
+
 /**
  * Wraps localStorage access in try/catch and transparently degrades to an
  * in-memory map when storage is unavailable or quota-restricted.
  */
-export function createCsGuessStorage(
-  backend: StorageLike | null = getDefaultBackend(),
-): CsGuessStorage {
-  const memoryFallback = new Map<string, string>();
-  const degradedKeys = new Set<string>();
+export function createCsGuessStorage(backend?: StorageLike | null): CsGuessStorage {
+  const useDefaultSessionStore = backend === undefined;
+  const resolvedBackend = useDefaultSessionStore ? getDefaultBackend() : backend;
+  const memoryFallback = useDefaultSessionStore
+    ? defaultMemoryFallback
+    : new Map<string, string>();
+  const degradedKeys = useDefaultSessionStore ? defaultDegradedKeys : new Set<string>();
 
   function safeGet(key: string): string | null {
     if (degradedKeys.has(key)) {
       return memoryFallback.get(key) ?? null;
     }
-    if (backend) {
+    if (resolvedBackend) {
       try {
-        return backend.getItem(key);
+        return resolvedBackend.getItem(key);
       } catch {
         degradedKeys.add(key);
       }
@@ -62,9 +69,9 @@ export function createCsGuessStorage(
 
   function safeSet(key: string, value: string): void {
     memoryFallback.set(key, value);
-    if (backend) {
+    if (resolvedBackend) {
       try {
-        backend.setItem(key, value);
+        resolvedBackend.setItem(key, value);
         degradedKeys.delete(key);
         return;
       } catch {
@@ -76,9 +83,9 @@ export function createCsGuessStorage(
 
   function safeRemove(key: string): void {
     memoryFallback.delete(key);
-    if (backend) {
+    if (resolvedBackend) {
       try {
-        backend.removeItem(key);
+        resolvedBackend.removeItem(key);
         degradedKeys.delete(key);
         return;
       } catch {

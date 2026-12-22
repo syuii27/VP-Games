@@ -61,6 +61,118 @@
   background-color: var(--env-backdrop);
 }
 
+.playroomErrorOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px 20px;
+  background-color: var(--env-backdrop);
+  color: var(--text-primary);
+  overflow-y: auto;
+}
+
+.errorHeader {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.errorBrand {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+}
+
+.errorSub {
+  font-size: var(--text-caption);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.errorNav {
+  width: 100%;
+  max-width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.errorEntryButton {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border: 2px solid var(--board-frame);
+  border-radius: var(--radius-surface);
+  background-color: var(--board-surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-heading);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--env-desk-border);
+  transition:
+    transform var(--motion-press) var(--motion-easing),
+    border-color var(--motion-press) var(--motion-easing);
+}
+
+.errorEntryButton:hover {
+  transform: translateY(-1px);
+  border-color: var(--piece-red-border);
+}
+
+.errorEntryButton:active {
+  transform: translateY(1px);
+}
+
+.errorEntryAction {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.errorMessage {
+  margin: 0;
+  max-width: 300px;
+  font-size: var(--text-caption);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.errorRetryButton {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--slot-border);
+  border-radius: var(--radius-control);
+  background-color: var(--board-surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-sub);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-press) var(--motion-easing),
+    transform var(--motion-press) var(--motion-easing);
+}
+
+.errorRetryButton:hover {
+  background-color: var(--slot-recessed);
+}
+
+.errorRetryButton:active {
+  transform: translateY(1px);
+}
+
 /* Gentle unhurried dissolve synchronized with the ease-in-out 3D camera glide. */
 @keyframes gameLayerIn {
   from {

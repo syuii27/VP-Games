@@ -98,13 +98,20 @@ export function App() {
   const [playroomHidden, setPlayroomHidden] = useState<boolean>(
     initialRoute.view === 'game',
   );
+  const [playroomLoadError, setPlayroomLoadError] = useState(false);
+  const [playroomRetryKey, setPlayroomRetryKey] = useState(0);
 
+  const playroomStageRef = useRef<HTMLElement | null>(null);
   const playroomHostRef = useRef<HTMLDivElement | null>(null);
   const gameLayerRef = useRef<HTMLElement | null>(null);
   const controllerRef = useRef<PlayroomController | null>(null);
   const routeRef = useRef<AppRoute>(route);
   routeRef.current = route;
-  const transitioningRef = useRef(false);
+  const playroomHiddenRef = useRef<boolean>(playroomHidden);
+  playroomHiddenRef.current = playroomHidden;
+  const displayedGameIdRef = useRef<string | null>(displayedGameId);
+  displayedGameIdRef.current = displayedGameId;
+  const inFlightEnterGameIdRef = useRef<string | null>(null);
   const transitionSeqRef = useRef(0);
   const timerIdsRef = useRef<number[]>([]);
   const lastEntryIdRef = useRef<string | null>(
@@ -114,7 +121,7 @@ export function App() {
   const pendingHomeFocusRef = useRef(false);
 
   const restoreHomeFocus = useCallback((): boolean => {
-    const container = playroomHostRef.current;
+    const container = playroomStageRef.current;
     if (!container) {
       return false;
     }
@@ -162,13 +169,13 @@ export function App() {
   const enterGame = useCallback(
     async (gameId: string, updateHash: boolean): Promise<void> => {
       const entry = findGameById(gameId);
-      if (!entry || transitioningRef.current) {
+      if (!entry || inFlightEnterGameIdRef.current === entry.id) {
         return;
       }
 
       const seq = ++transitionSeqRef.current;
       clearTransitionTimers();
-      transitioningRef.current = true;
+      inFlightEnterGameIdRef.current = entry.id;
       lastEntryIdRef.current = entry.entryId;
       pendingGameFocusRef.current = true;
       pendingHomeFocusRef.current = false;
@@ -177,14 +184,14 @@ export function App() {
       const preloadPromise = preloadGameEntry(entry);
 
       try {
-        if (controller && !playroomHidden) {
+        if (controller && !playroomHiddenRef.current) {
           await Promise.all([controller.focusOn(entry.entryId), preloadPromise]);
         } else {
           await preloadPromise;
         }
       } catch {
         if (transitionSeqRef.current === seq) {
-          transitioningRef.current = false;
+          inFlightEnterGameIdRef.current = null;
           controllerRef.current?.resume();
         }
         return;
@@ -197,6 +204,7 @@ export function App() {
       const reduced = prefersReducedMotion();
       const nextRoute: AppRoute = { view: 'game', gameId: entry.id };
       routeRef.current = nextRoute;
+      displayedGameIdRef.current = entry.id;
       setRoute(nextRoute);
       setDisplayedGameId(entry.id);
       if (updateHash) {
@@ -205,9 +213,10 @@ export function App() {
 
       if (reduced) {
         setGamePhase('open');
+        playroomHiddenRef.current = true;
         setPlayroomHidden(true);
         controllerRef.current?.pause();
-        transitioningRef.current = false;
+        inFlightEnterGameIdRef.current = null;
         return;
       }
 
@@ -217,19 +226,20 @@ export function App() {
           return;
         }
         setGamePhase('open');
+        playroomHiddenRef.current = true;
         setPlayroomHidden(true);
         controllerRef.current?.pause();
-        transitioningRef.current = false;
+        inFlightEnterGameIdRef.current = null;
       }, GAME_ENTER_DISSOLVE_MS);
     },
-    [clearTransitionTimers, playroomHidden, scheduleTimer, syncHash],
+    [clearTransitionTimers, scheduleTimer, syncHash],
   );
 
   const exitToHome = useCallback(
     (updateHash: boolean): void => {
       const seq = ++transitionSeqRef.current;
       clearTransitionTimers();
-      transitioningRef.current = true;
+      inFlightEnterGameIdRef.current = null;
       pendingGameFocusRef.current = false;
       const activeEl = document.activeElement;
       if (activeEl && gameLayerRef.current?.contains(activeEl)) {
@@ -238,6 +248,7 @@ export function App() {
 
       const nextRoute: AppRoute = { view: 'home' };
       routeRef.current = nextRoute;
+      playroomHiddenRef.current = false;
       setRoute(nextRoute);
       setPlayroomEnabled(true);
       setPlayroomHidden(false);
@@ -248,10 +259,10 @@ export function App() {
       // Resume mounted playroom immediately so camera pullback accompanies 2D fade-out.
       controllerRef.current?.resume();
 
-      if (prefersReducedMotion() || displayedGameId === null) {
+      if (prefersReducedMotion() || displayedGameIdRef.current === null) {
         setGamePhase('hidden');
+        displayedGameIdRef.current = null;
         setDisplayedGameId(null);
-        transitioningRef.current = false;
         return;
       }
 
@@ -261,11 +272,11 @@ export function App() {
           return;
         }
         setGamePhase('hidden');
+        displayedGameIdRef.current = null;
         setDisplayedGameId(null);
-        transitioningRef.current = false;
       }, GAME_EXIT_DISSOLVE_MS);
     },
-    [clearTransitionTimers, displayedGameId, scheduleTimer, syncHash],
+    [clearTransitionTimers, scheduleTimer, syncHash],
   );
 
   const enterGameRef = useRef(enterGame);
@@ -285,34 +296,41 @@ export function App() {
 
     let disposed = false;
     let cancelIdlePrefetch: (() => void) | null = null;
+    setPlayroomLoadError(false);
 
-    void import('../playroom').then(({ mountPlayroom }) => {
-      if (disposed) {
-        return;
-      }
-      const controller = mountPlayroom({
-        container,
-        entries: GAME_REGISTRY,
-        theme: getTheme(),
-        onEnter: (gameId) => {
-          void enterGameRef.current(gameId, true);
-        },
-      });
-      controllerRef.current = controller;
-
-      if (routeRef.current.view !== 'home') {
-        controller.pause();
-      } else {
-        if (pendingHomeFocusRef.current) {
-          restoreHomeFocus();
+    void import('../playroom')
+      .then(({ mountPlayroom }) => {
+        if (disposed) {
+          return;
         }
-        cancelIdlePrefetch = scheduleIdleWork(() => {
-          for (const entry of GAME_REGISTRY) {
-            void preloadGameEntry(entry).catch(() => {});
-          }
+        const controller = mountPlayroom({
+          container,
+          entries: GAME_REGISTRY,
+          theme: getTheme(),
+          onEnter: (gameId) => {
+            void enterGameRef.current(gameId, true);
+          },
         });
-      }
-    });
+        controllerRef.current = controller;
+
+        if (routeRef.current.view !== 'home') {
+          controller.pause();
+        } else {
+          if (pendingHomeFocusRef.current) {
+            restoreHomeFocus();
+          }
+          cancelIdlePrefetch = scheduleIdleWork(() => {
+            for (const entry of GAME_REGISTRY) {
+              void preloadGameEntry(entry).catch(() => {});
+            }
+          });
+        }
+      })
+      .catch(() => {
+        if (!disposed) {
+          setPlayroomLoadError(true);
+        }
+      });
 
     return () => {
       disposed = true;
@@ -320,24 +338,28 @@ export function App() {
       controllerRef.current?.dispose();
       controllerRef.current = null;
     };
-  }, [playroomEnabled, restoreHomeFocus]);
+  }, [playroomEnabled, playroomRetryKey, restoreHomeFocus]);
 
   // Synchronize browser back/forward navigation with the orchestrated view transitions.
   useEffect(() => {
     const onHashChange = (): void => {
       const next = parseHashRoute(window.location.hash);
       const current = routeRef.current;
+      const inFlightGameId = inFlightEnterGameIdRef.current;
+      if (next.view === 'home') {
+        if (current.view === 'home' && inFlightGameId === null) {
+          return;
+        }
+        exitToHomeRef.current(false);
+        return;
+      }
       if (
-        next.view === current.view &&
-        (next.view === 'home' || (current.view === 'game' && next.gameId === current.gameId))
+        inFlightGameId === next.gameId ||
+        (inFlightGameId === null && current.view === 'game' && current.gameId === next.gameId)
       ) {
         return;
       }
-      if (next.view === 'home') {
-        exitToHomeRef.current(false);
-      } else {
-        void enterGameRef.current(next.gameId, false);
-      }
+      void enterGameRef.current(next.gameId, false);
     };
     window.addEventListener('hashchange', onHashChange);
     return () => {
@@ -383,7 +405,7 @@ export function App() {
     if (pendingHomeFocusRef.current && playroomEnabled && !playroomInert) {
       restoreHomeFocus();
     }
-  }, [isGameActive, playroomEnabled, playroomInert, restoreHomeFocus]);
+  }, [isGameActive, playroomEnabled, playroomInert, playroomLoadError, restoreHomeFocus]);
 
   const gameLayerClass =
     gamePhase === 'entering'
@@ -396,6 +418,7 @@ export function App() {
     <div className={styles.shell}>
       {playroomEnabled && (
         <main
+          ref={playroomStageRef}
           className={
             playroomHidden
               ? `${styles.playroomStage} ${styles.playroomStageHidden}`
@@ -405,6 +428,42 @@ export function App() {
           inert={playroomInert || undefined}
         >
           <div ref={playroomHostRef} className={styles.playroomHost} />
+          {playroomLoadError && (
+            <div className={styles.playroomErrorOverlay} data-playroom-load-error="true">
+              <header className={styles.errorHeader}>
+                <h1 className={styles.errorBrand}>VP</h1>
+                <span className={styles.errorSub}>Virtual Playroom</span>
+              </header>
+              <nav className={styles.errorNav} aria-label="桌面游戏入口">
+                {GAME_REGISTRY.map((entry) => (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    data-entry-id={entry.entryId}
+                    className={styles.errorEntryButton}
+                    onClick={() => {
+                      void enterGame(entry.id, true);
+                    }}
+                  >
+                    <span>{entry.name}</span>
+                    <span className={styles.errorEntryAction} aria-hidden="true">
+                      翻开 ›
+                    </span>
+                  </button>
+                ))}
+              </nav>
+              <p className={styles.errorMessage}>
+                主页场景资源暂时未能加载，可直接进入游戏或重试。
+              </p>
+              <button
+                type="button"
+                className={styles.errorRetryButton}
+                onClick={() => setPlayroomRetryKey((k) => k + 1)}
+              >
+                重试加载场景
+              </button>
+            </div>
+          )}
         </main>
       )}
 

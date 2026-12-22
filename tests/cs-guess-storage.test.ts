@@ -137,4 +137,35 @@ describe('cs-guess localStorage adapter', () => {
     storage.saveRound(null);
     expect(storage.loadSavedRound()).toBeNull();
   });
+
+  it('retains default in-memory fallback across separate default storage instances in one session', () => {
+    const first = createCsGuessStorage();
+    const saved = {
+      targetId: 'zywoo',
+      guessIds: ['niko'],
+      startDate: '2026-12-22',
+      dataAsOf: 'singapore-2026',
+    };
+    const stats = {
+      ...createEmptyStats(),
+      gamesPlayed: 1,
+      gamesWon: 1,
+      currentStreak: 1,
+      maxStreak: 1,
+      guessDistribution: [0, 1, 0, 0, 0, 0, 0, 0] as const,
+      recentTargetIds: ['zywoo'],
+    };
+
+    try {
+      first.saveRound(saved);
+      first.saveStats(stats);
+
+      const remounted = createCsGuessStorage();
+      expect(remounted.loadSavedRound()).toEqual(saved);
+      expect(remounted.loadStats()).toEqual(stats);
+    } finally {
+      first.saveRound(null);
+      first.saveStats(createEmptyStats());
+    }
+  });
 });
