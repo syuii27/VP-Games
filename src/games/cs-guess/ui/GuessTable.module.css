@@ -258,7 +258,7 @@
   font-size: var(--text-caption);
   font-weight: 600;
   letter-spacing: 0.03em;
-  color: var(--board-frame);
+  color: var(--focus-ring);
 }
 
 .sentinel {

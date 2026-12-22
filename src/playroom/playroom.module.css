@@ -99,7 +99,7 @@
   z-index: 4;
   pointer-events: none;
   opacity: 1;
-  transition: opacity 150ms var(--motion-easing);
+  transition: opacity var(--motion-transition) var(--motion-easing);
 }
 
 .overlayLayerHidden {

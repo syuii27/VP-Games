@@ -163,6 +163,21 @@ export const LIGHT_PRESETS: Readonly<Record<ThemeMode, LightPreset>> = {
   },
 };
 
+export const REDUCED_MOTION_MEDIA_QUERY = '(prefers-reduced-motion: reduce)';
+
+export function applyMotionTokens(
+  reduced: boolean,
+  root: HTMLElement = document.documentElement,
+): void {
+  root.style.setProperty('--motion-press', reduced ? '0ms' : `${MOTION_TOKENS.pressMs}ms`);
+  root.style.setProperty(
+    '--motion-transition',
+    reduced ? '0ms' : `${MOTION_TOKENS.transitionMs}ms`,
+  );
+  root.style.setProperty('--motion-invalid', reduced ? '0ms' : `${MOTION_TOKENS.invalidMs}ms`);
+  root.style.setProperty('--motion-easing', MOTION_TOKENS.easing);
+}
+
 export function applyThemeTokens(
   theme: ThemeMode = 'day',
   root: HTMLElement = document.documentElement,
@@ -171,10 +186,15 @@ export function applyThemeTokens(
   for (const name of TOKEN_NAMES) {
     root.style.setProperty(`--${name}`, palette[name]);
   }
-  root.style.setProperty('--motion-press', `${MOTION_TOKENS.pressMs}ms`);
-  root.style.setProperty('--motion-transition', `${MOTION_TOKENS.transitionMs}ms`);
-  root.style.setProperty('--motion-invalid', `${MOTION_TOKENS.invalidMs}ms`);
-  root.style.setProperty('--motion-easing', MOTION_TOKENS.easing);
+  const reduced =
+    root.dataset.reducedMotion === 'true'
+      ? true
+      : root.dataset.reducedMotion === 'false'
+        ? false
+        : typeof window !== 'undefined' &&
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia(REDUCED_MOTION_MEDIA_QUERY).matches;
+  applyMotionTokens(reduced, root);
   root.dataset.theme = theme;
   const themeColorMeta = root.ownerDocument?.querySelector('meta[name="theme-color"]');
   if (themeColorMeta) {

@@ -86,10 +86,11 @@
 .invalidHint,
 .confirmHint {
   margin: 0 0 6px;
-  padding-left: 2px;
+  padding-left: 8px;
+  border-left: 3px solid var(--piece-red);
   font-size: var(--text-caption);
   line-height: 1.4;
-  color: var(--piece-red-border);
+  color: var(--text-primary);
   font-weight: 500;
 }
 

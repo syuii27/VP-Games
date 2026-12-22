@@ -42,6 +42,10 @@
   transform-origin: center 58%;
 }
 
+.gameLayer:focus {
+  outline: none;
+}
+
 .gameLayerEntering {
   animation: gameLayerIn 320ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
 }

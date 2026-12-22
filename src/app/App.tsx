@@ -100,12 +100,42 @@ export function App() {
   );
 
   const playroomHostRef = useRef<HTMLDivElement | null>(null);
+  const gameLayerRef = useRef<HTMLElement | null>(null);
   const controllerRef = useRef<PlayroomController | null>(null);
   const routeRef = useRef<AppRoute>(route);
   routeRef.current = route;
   const transitioningRef = useRef(false);
   const transitionSeqRef = useRef(0);
   const timerIdsRef = useRef<number[]>([]);
+  const lastEntryIdRef = useRef<string | null>(
+    initialRoute.view === 'game' ? (findGameById(initialRoute.gameId)?.entryId ?? null) : null,
+  );
+  const pendingGameFocusRef = useRef(false);
+  const pendingHomeFocusRef = useRef(false);
+
+  const restoreHomeFocus = useCallback((): boolean => {
+    const container = playroomHostRef.current;
+    if (!container) {
+      return false;
+    }
+    const entryId = lastEntryIdRef.current;
+    const candidates = entryId
+      ? Array.from(
+          container.querySelectorAll<HTMLButtonElement>(`button[data-entry-id="${entryId}"]`),
+        )
+      : [];
+    const target =
+      candidates.find((btn) => !btn.disabled && !btn.closest('[inert]')) ??
+      Array.from(container.querySelectorAll<HTMLButtonElement>('button')).find(
+        (btn) => !btn.disabled && !btn.closest('[inert]'),
+      );
+    if (!target) {
+      return false;
+    }
+    target.focus({ preventScroll: true });
+    pendingHomeFocusRef.current = false;
+    return true;
+  }, []);
 
   const clearTransitionTimers = useCallback((): void => {
     for (const id of timerIdsRef.current) {
@@ -139,6 +169,9 @@ export function App() {
       const seq = ++transitionSeqRef.current;
       clearTransitionTimers();
       transitioningRef.current = true;
+      lastEntryIdRef.current = entry.entryId;
+      pendingGameFocusRef.current = true;
+      pendingHomeFocusRef.current = false;
 
       const controller = controllerRef.current;
       const preloadPromise = preloadGameEntry(entry);
@@ -197,6 +230,11 @@ export function App() {
       const seq = ++transitionSeqRef.current;
       clearTransitionTimers();
       transitioningRef.current = true;
+      pendingGameFocusRef.current = false;
+      const activeEl = document.activeElement;
+      if (activeEl && gameLayerRef.current?.contains(activeEl)) {
+        pendingHomeFocusRef.current = true;
+      }
 
       const nextRoute: AppRoute = { view: 'home' };
       routeRef.current = nextRoute;
@@ -265,6 +303,9 @@ export function App() {
       if (routeRef.current.view !== 'home') {
         controller.pause();
       } else {
+        if (pendingHomeFocusRef.current) {
+          restoreHomeFocus();
+        }
         cancelIdlePrefetch = scheduleIdleWork(() => {
           for (const entry of GAME_REGISTRY) {
             void preloadGameEntry(entry).catch(() => {});
@@ -279,7 +320,7 @@ export function App() {
       controllerRef.current?.dispose();
       controllerRef.current = null;
     };
-  }, [playroomEnabled]);
+  }, [playroomEnabled, restoreHomeFocus]);
 
   // Synchronize browser back/forward navigation with the orchestrated view transitions.
   useEffect(() => {
@@ -328,6 +369,22 @@ export function App() {
     exitToHome(true);
   }, [exitToHome]);
 
+  const isGameActive =
+    displayedGame !== null && (gamePhase === 'entering' || gamePhase === 'open');
+  const playroomInert = playroomHidden || isGameActive;
+  const gameLayerInert = gamePhase === 'exiting';
+
+  useEffect(() => {
+    if (pendingGameFocusRef.current && isGameActive && gameLayerRef.current) {
+      gameLayerRef.current.focus({ preventScroll: true });
+      pendingGameFocusRef.current = false;
+      return;
+    }
+    if (pendingHomeFocusRef.current && playroomEnabled && !playroomInert) {
+      restoreHomeFocus();
+    }
+  }, [isGameActive, playroomEnabled, playroomInert, restoreHomeFocus]);
+
   const gameLayerClass =
     gamePhase === 'entering'
       ? `${styles.gameLayer} ${styles.gameLayerEntering}`
@@ -344,22 +401,26 @@ export function App() {
               ? `${styles.playroomStage} ${styles.playroomStageHidden}`
               : styles.playroomStage
           }
-          aria-hidden={playroomHidden || undefined}
-          inert={playroomHidden || undefined}
+          aria-hidden={playroomInert || undefined}
+          inert={playroomInert || undefined}
         >
           <div ref={playroomHostRef} className={styles.playroomHost} />
         </main>
       )}
 
       {displayedGame && gamePhase !== 'hidden' && (
-        <div
+        <main
+          ref={gameLayerRef}
+          tabIndex={-1}
           className={gameLayerClass}
           data-game-layer={gamePhase}
+          aria-hidden={gameLayerInert || undefined}
+          inert={gameLayerInert || undefined}
         >
           <Suspense fallback={<div className={styles.loadingSurface} aria-busy="true" />}>
             <displayedGame.Component onExit={handleExit} />
           </Suspense>
-        </div>
+        </main>
       )}
     </div>
   );

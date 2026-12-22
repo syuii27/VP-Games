@@ -1,17 +1,17 @@
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+import { applyMotionTokens, REDUCED_MOTION_MEDIA_QUERY } from './tokens';
 
 export function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
     return false;
   }
-  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
+  return window.matchMedia(REDUCED_MOTION_MEDIA_QUERY).matches;
 }
 
 export function subscribeReducedMotion(listener: (reduced: boolean) => void): () => void {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
     return () => {};
   }
-  const mediaQuery = window.matchMedia(REDUCED_MOTION_QUERY);
+  const mediaQuery = window.matchMedia(REDUCED_MOTION_MEDIA_QUERY);
   const handleChange = (event: MediaQueryListEvent): void => {
     listener(event.matches);
   };
@@ -26,6 +26,7 @@ export function syncReducedMotionAttr(
 ): () => void {
   const update = (reduced: boolean): void => {
     root.dataset.reducedMotion = reduced ? 'true' : 'false';
+    applyMotionTokens(reduced, root);
   };
   update(prefersReducedMotion());
   return subscribeReducedMotion(update);

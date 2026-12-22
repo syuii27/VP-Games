@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  MOTION_TOKENS,
   THEME_PALETTES,
+  applyMotionTokens,
+  applyThemeTokens,
   type ThemeMode,
   type TokenName,
 } from '../src/styles/tokens';
@@ -37,6 +40,7 @@ const TEXT_SURFACE_PAIRS: ReadonlyArray<readonly [TokenName, TokenName]> = [
   ['text-muted', 'board-surface'],
   ['text-muted', 'slot-recessed'],
   ['text-muted', 'env-backdrop'],
+  ['focus-ring', 'board-surface'],
 ];
 
 const PIECE_TEXT_PAIRS: ReadonlyArray<readonly [TokenName, TokenName]> = [
@@ -78,4 +82,48 @@ describe('semantic token WCAG AA contrast baselines (day and night)', () => {
       }
     });
   }
+});
+
+describe('motion token synchronization with reduced-motion preference', () => {
+  function createMockRoot(initialReducedMotion?: 'true' | 'false'): {
+    el: HTMLElement;
+    props: Map<string, string>;
+  } {
+    const props = new Map<string, string>();
+    const dataset: Record<string, string | undefined> =
+      initialReducedMotion === undefined ? {} : { reducedMotion: initialReducedMotion };
+    const el = {
+      dataset,
+      style: {
+        setProperty(name: string, value: string) {
+          props.set(name, value);
+        },
+      },
+    } as unknown as HTMLElement;
+    return { el, props };
+  }
+
+  it('writes 0ms inline motion durations when reduced motion is enabled and preserves them across theme switches', () => {
+    const { el, props } = createMockRoot('true');
+    applyThemeTokens('night', el);
+    expect(props.get('--motion-press')).toBe('0ms');
+    expect(props.get('--motion-transition')).toBe('0ms');
+    expect(props.get('--motion-invalid')).toBe('0ms');
+
+    applyThemeTokens('day', el);
+    expect(props.get('--motion-press')).toBe('0ms');
+    expect(props.get('--motion-transition')).toBe('0ms');
+    expect(props.get('--motion-invalid')).toBe('0ms');
+  });
+
+  it('restores configured durations when reduced motion is disabled', () => {
+    const { el, props } = createMockRoot('false');
+    applyMotionTokens(true, el);
+    expect(props.get('--motion-transition')).toBe('0ms');
+
+    applyMotionTokens(false, el);
+    expect(props.get('--motion-press')).toBe(`${MOTION_TOKENS.pressMs}ms`);
+    expect(props.get('--motion-transition')).toBe(`${MOTION_TOKENS.transitionMs}ms`);
+    expect(props.get('--motion-invalid')).toBe(`${MOTION_TOKENS.invalidMs}ms`);
+  });
 });

@@ -121,8 +121,8 @@
 
 .neutralMark {
   background-color: var(--slot-recessed);
-  color: var(--board-frame);
-  border: 1px solid var(--board-frame);
+  color: var(--text-primary);
+  border: 1px solid var(--focus-ring);
 }
 
 .winRing {
@@ -427,7 +427,7 @@
 }
 
 .extLink {
-  color: var(--board-frame);
+  color: var(--focus-ring);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
