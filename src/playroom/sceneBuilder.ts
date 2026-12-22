@@ -73,7 +73,7 @@ export interface ShelfPropRig {
   readonly action: 'playful';
   readonly tallBookPivot: THREE.Group;
   readonly leanBookPivot: THREE.Group;
-  readonly vesselPivot: THREE.Group;
+  readonly clockPivot: THREE.Group;
   readonly restLeanRotZ: number;
   readonly pickTargets: readonly THREE.Object3D[];
   hovered: boolean;
@@ -118,11 +118,48 @@ function enableShadows(object: THREE.Object3D, cast = true, receive = true): voi
   });
 }
 
+function createCrescentMoonShape(
+  outerRadius: number,
+  innerRadius: number,
+  offsetX: number,
+  offsetY: number,
+): THREE.Shape {
+  // Compute exact circle-circle intersections for a crisp matte crescent silhouette.
+  const d = Math.hypot(offsetX, offsetY);
+  const phi = Math.atan2(offsetY, offsetX);
+  const cosAlpha = THREE.MathUtils.clamp(
+    (outerRadius * outerRadius + d * d - innerRadius * innerRadius) / (2 * outerRadius * d),
+    -1,
+    1,
+  );
+  const alpha = Math.acos(cosAlpha);
+
+  const a1 = phi + alpha;
+  const a2 = phi - alpha;
+  const p1x = outerRadius * Math.cos(a1);
+  const p1y = outerRadius * Math.sin(a1);
+  const p2x = outerRadius * Math.cos(a2);
+  const p2y = outerRadius * Math.sin(a2);
+
+  const b1 = Math.atan2(p1y - offsetY, p1x - offsetX);
+  const b2 = Math.atan2(p2y - offsetY, p2x - offsetX);
+
+  const shape = new THREE.Shape();
+  shape.moveTo(p1x, p1y);
+  // Outer arc wraps around the lit left/lower crescent belly from p1 to p2 (CCW).
+  shape.absarc(0, 0, outerRadius, a1, a2 + Math.PI * 2, false);
+  // Inner arc returns along the cutout circle from p2 back to p1 (CW).
+  shape.absarc(offsetX, offsetY, innerRadius, b2, b1, true);
+  shape.closePath();
+  return shape;
+}
+
 function buildWallAndArchedWindow(
   scene: THREE.Scene,
   materials: PlayroomMaterials,
   geos: GeometryTracker,
-): void {
+  initialTheme: ThemeMode,
+): { dayGroup: THREE.Group; nightGroup: THREE.Group } {
   const wallGroup = new THREE.Group();
   wallGroup.name = 'architecture-wall';
 
@@ -250,17 +287,46 @@ function buildWallAndArchedWindow(
   skyMesh.position.set(winCenterX, winSillY + 1.85, wallFrontZ - wallDepth - 0.72);
   wallGroup.add(skyMesh);
 
+  // Day sky clouds.
+  const dayGroup = new THREE.Group();
   const cloudGeoA = geos.track(new RoundedBoxGeometry(0.95, 0.24, 0.06, 3, 0.11));
   const cloudA = new THREE.Mesh(cloudGeoA, materials.skyCloud);
   cloudA.position.set(winCenterX - 0.34, winSpringY + 0.35, wallFrontZ - wallDepth - 0.52);
-  wallGroup.add(cloudA);
+  dayGroup.add(cloudA);
 
   const cloudGeoB = geos.track(new RoundedBoxGeometry(0.7, 0.19, 0.06, 3, 0.09));
   const cloudB = new THREE.Mesh(cloudGeoB, materials.skyCloud);
   cloudB.position.set(winCenterX + 0.44, winSpringY - 0.34, wallFrontZ - wallDepth - 0.5);
-  wallGroup.add(cloudB);
+  dayGroup.add(cloudB);
+  dayGroup.visible = initialTheme === 'day';
+  wallGroup.add(dayGroup);
+
+  // Night crescent moon and subtle distant stars framed inside the arched panes.
+  const nightGroup = new THREE.Group();
+  const moonShape = createCrescentMoonShape(0.22, 0.19, 0.11, 0.08);
+  const moonGeo = geos.track(new THREE.ShapeGeometry(moonShape, 28));
+  const moonMesh = new THREE.Mesh(moonGeo, materials.skyMoon);
+  moonMesh.position.set(winCenterX - 0.28, winSpringY + 0.3, wallFrontZ - wallDepth - 0.48);
+  nightGroup.add(moonMesh);
+
+  const starPositions: ReadonlyArray<readonly [number, number, number]> = [
+    [winCenterX + 0.38, winSpringY + 0.44, 0.028],
+    [winCenterX + 0.18, winSpringY + 0.14, 0.02],
+    [winCenterX - 0.64, winSpringY - 0.28, 0.022],
+    [winCenterX + 0.48, winSpringY - 0.36, 0.024],
+    [winCenterX - 0.22, winSpringY - 0.48, 0.018],
+  ];
+  for (const [sx, sy, radius] of starPositions) {
+    const starGeo = geos.track(new THREE.CircleGeometry(radius, 12));
+    const starMesh = new THREE.Mesh(starGeo, materials.skyStar);
+    starMesh.position.set(sx, sy, wallFrontZ - wallDepth - 0.5);
+    nightGroup.add(starMesh);
+  }
+  nightGroup.visible = initialTheme === 'night';
+  wallGroup.add(nightGroup);
 
   scene.add(wallGroup);
+  return { dayGroup, nightGroup };
 }
 
 function buildDesk(
@@ -315,7 +381,7 @@ function buildFloatingShelf(
   const shelfX = 1.44;
   const shelfY = 1.88;
   const shelfZ = -1.91;
-  const shelfWidth = 1.32;
+  const shelfWidth = 1.38;
   const shelfDepth = 0.46;
 
   const plankGeo = geos.track(new RoundedBoxGeometry(shelfWidth, 0.1, shelfDepth, 3, 0.025));
@@ -326,7 +392,7 @@ function buildFloatingShelf(
   shelfGroup.add(plankMesh);
 
   const bracketGeo = geos.track(new RoundedBoxGeometry(0.08, 0.18, 0.24, 2, 0.018));
-  for (const offsetX of [-0.42, 0.42]) {
+  for (const offsetX of [-0.44, 0.44]) {
     const bracket = new THREE.Mesh(bracketGeo, materials.deskBorder);
     bracket.position.set(shelfX + offsetX, shelfY - 0.13, shelfZ - 0.08);
     bracket.castShadow = true;
@@ -339,49 +405,111 @@ function buildFloatingShelf(
   shelfAo.position.set(shelfX, shelfY - 0.17, -2.159);
   shelfGroup.add(shelfAo);
 
-  // Each keepsake pivots around its own grounded base on the plank surface so nothing floats.
   const plankTopY = shelfY + 0.05;
 
+  // Two upright books standing solidly on the left end of the shelf.
   const tallBookPivot = new THREE.Group();
-  tallBookPivot.position.set(shelfX - 0.34, plankTopY, shelfZ + 0.02);
-  const bookTallGeo = geos.track(new RoundedBoxGeometry(0.14, 0.48, 0.28, 2, 0.02));
-  const bookTall = new THREE.Mesh(bookTallGeo, materials.placeholderA);
-  bookTall.position.y = 0.24;
-  bookTall.castShadow = true;
-  bookTall.receiveShadow = true;
-  tallBookPivot.add(bookTall);
+  tallBookPivot.position.set(shelfX - 0.46, plankTopY, shelfZ + 0.02);
+  const book1Geo = geos.track(new RoundedBoxGeometry(0.11, 0.48, 0.26, 2, 0.016));
+  const book1 = new THREE.Mesh(book1Geo, materials.placeholderA);
+  book1.position.y = 0.24;
+  tallBookPivot.add(book1);
+
+  const book2Geo = geos.track(new RoundedBoxGeometry(0.1, 0.43, 0.25, 2, 0.015));
+  const book2 = new THREE.Mesh(book2Geo, materials.slotRecessed);
+  book2.position.set(0.106, 0.215, 0.004);
+  tallBookPivot.add(book2);
+  enableShadows(tallBookPivot, true, true);
   shelfGroup.add(tallBookPivot);
 
-  const restLeanRotZ = -0.18;
+  // Leaning book physically resting against the right side of book2:
+  // positive Z rotation tilts the top LEFT toward book2, while the bottom-left
+  // fulcrum sits flush on the oak shelf surface.
+  const leanW = 0.1;
+  const leanH = 0.4;
+  const restLeanRotZ = 0.24;
+  const book2RightEdgeX = shelfX - 0.46 + 0.106 + 0.05;
+  const leanFulcrumX = book2RightEdgeX + leanH * Math.sin(restLeanRotZ);
+
   const leanBookPivot = new THREE.Group();
-  leanBookPivot.position.set(shelfX - 0.1, plankTopY, shelfZ + 0.03);
+  leanBookPivot.position.set(leanFulcrumX, plankTopY, shelfZ + 0.025);
   leanBookPivot.rotation.z = restLeanRotZ;
-  const bookLeanGeo = geos.track(new RoundedBoxGeometry(0.12, 0.42, 0.26, 2, 0.02));
+  const bookLeanGeo = geos.track(new RoundedBoxGeometry(leanW, leanH, 0.24, 2, 0.015));
   const bookLean = new THREE.Mesh(bookLeanGeo, materials.placeholderB);
-  bookLean.position.y = 0.21;
-  bookLean.castShadow = true;
-  bookLean.receiveShadow = true;
+  bookLean.position.set(leanW / 2, leanH / 2, 0);
   leanBookPivot.add(bookLean);
+  enableShadows(leanBookPivot, true, true);
   shelfGroup.add(leanBookPivot);
 
-  const vesselPivot = new THREE.Group();
-  vesselPivot.position.set(shelfX + 0.32, plankTopY, shelfZ + 0.04);
-  const vaseGeo = geos.track(new THREE.CylinderGeometry(0.105, 0.13, 0.34, 20));
-  const vase = new THREE.Mesh(vaseGeo, materials.placeholderA);
-  vase.position.y = 0.17;
-  vase.castShadow = true;
-  vase.receiveShadow = true;
-  vesselPivot.add(vase);
+  // Recognizable miniature rounded matte desk clock on the right side of the shelf.
+  const clockPivot = new THREE.Group();
+  clockPivot.position.set(shelfX + 0.34, plankTopY, shelfZ + 0.04);
 
-  const vaseRimGeo = geos.track(new THREE.TorusGeometry(0.092, 0.022, 10, 20));
-  const vaseRim = new THREE.Mesh(vaseRimGeo, materials.placeholderB);
-  vaseRim.rotation.x = Math.PI / 2;
-  vaseRim.position.y = 0.34;
-  vaseRim.castShadow = true;
-  vesselPivot.add(vaseRim);
-  shelfGroup.add(vesselPivot);
+  const footGeo = geos.track(new THREE.CylinderGeometry(0.022, 0.026, 0.06, 12));
+  const leftFoot = new THREE.Mesh(footGeo, materials.deskBorder);
+  leftFoot.position.set(-0.1, 0.03, 0);
+  leftFoot.rotation.z = 0.32;
+  clockPivot.add(leftFoot);
+
+  const rightFoot = new THREE.Mesh(footGeo, materials.deskBorder);
+  rightFoot.position.set(0.1, 0.03, 0);
+  rightFoot.rotation.z = -0.32;
+  clockPivot.add(rightFoot);
+
+  const clockBodyGeo = geos.track(new THREE.CylinderGeometry(0.175, 0.175, 0.11, 28));
+  clockBodyGeo.rotateX(Math.PI / 2);
+  const clockBody = new THREE.Mesh(clockBodyGeo, materials.placeholderA);
+  clockBody.position.y = 0.21;
+  clockPivot.add(clockBody);
+
+  const clockBezelGeo = geos.track(new THREE.TorusGeometry(0.168, 0.02, 10, 28));
+  const clockBezel = new THREE.Mesh(clockBezelGeo, materials.placeholderB);
+  clockBezel.position.set(0, 0.21, 0.05);
+  clockPivot.add(clockBezel);
+
+  const clockFaceGeo = geos.track(new THREE.CircleGeometry(0.148, 26));
+  const clockFace = new THREE.Mesh(clockFaceGeo, materials.boardSurface);
+  clockFace.position.set(0, 0.21, 0.056);
+  clockPivot.add(clockFace);
+
+  // Classic 10:10 minimalist hands + center pin + 4 cardinal hour pips.
+  const hourHandGeo = geos.track(new RoundedBoxGeometry(0.018, 0.072, 0.01, 1, 0.003));
+  const hourHand = new THREE.Mesh(hourHandGeo, materials.deskBorder);
+  hourHand.position.set(-0.024, 0.228, 0.064);
+  hourHand.rotation.z = 0.92;
+  clockPivot.add(hourHand);
+
+  const minHandGeo = geos.track(new RoundedBoxGeometry(0.014, 0.105, 0.01, 1, 0.003));
+  const minHand = new THREE.Mesh(minHandGeo, materials.deskBorder);
+  minHand.position.set(0.032, 0.242, 0.066);
+  minHand.rotation.z = -0.78;
+  clockPivot.add(minHand);
+
+  const pinGeo = geos.track(new THREE.CylinderGeometry(0.016, 0.016, 0.014, 12));
+  pinGeo.rotateX(Math.PI / 2);
+  const pin = new THREE.Mesh(pinGeo, materials.deskBorder);
+  pin.position.set(0, 0.21, 0.068);
+  clockPivot.add(pin);
+
+  const pipGeo = geos.track(new THREE.CircleGeometry(0.01, 8));
+  for (const [px, py] of [
+    [0, 0.118],
+    [0.118, 0],
+    [0, -0.118],
+    [-0.118, 0],
+  ]) {
+    const pip = new THREE.Mesh(pipGeo, materials.slotBorder);
+    pip.position.set(px ?? 0, 0.21 + (py ?? 0), 0.06);
+    clockPivot.add(pip);
+  }
+
+  enableShadows(clockPivot, true, true);
+  clockFace.castShadow = false;
+  shelfGroup.add(clockPivot);
 
   scene.add(shelfGroup);
+
+  const pickTargets: THREE.Object3D[] = [book1, book2, bookLean, clockBody, clockBezel, clockFace];
 
   return {
     kind: 'shelf',
@@ -389,9 +517,9 @@ function buildFloatingShelf(
     action: 'playful',
     tallBookPivot,
     leanBookPivot,
-    vesselPivot,
+    clockPivot,
     restLeanRotZ,
-    pickTargets: [bookTall, bookLean, vase, vaseRim],
+    pickTargets,
     hovered: false,
     pressed: false,
     hoverAmount: 0,
@@ -407,73 +535,82 @@ function buildDeskLampPlaceholder(
 ): LampPropRig {
   const lampRoot = new THREE.Group();
   lampRoot.name = 'placeholder-lamp';
-  lampRoot.position.set(1.56, 0, -0.84);
-  lampRoot.rotation.y = -0.42;
+  // Positioned back-right and oriented counter-clockwise (+0.655 rad) so its local -X axis
+  // points directly forward-left toward the open notebook at (-0.06, 0.08, 0.58).
+  lampRoot.position.set(1.58, 0, -0.68);
+  lampRoot.rotation.y = 0.655;
 
   const shadowGeo = geos.track(new THREE.PlaneGeometry(1.12, 1.12));
   const shadow = new THREE.Mesh(shadowGeo, materials.contactShadowRadial);
   shadow.rotation.x = -Math.PI / 2;
-  shadow.position.set(0, 0.004, 0.04);
+  shadow.position.set(0, 0.004, 0);
   lampRoot.add(shadow);
 
-  const baseGeo = geos.track(new THREE.CylinderGeometry(0.32, 0.37, 0.11, 24));
+  const baseGeo = geos.track(new THREE.CylinderGeometry(0.31, 0.36, 0.1, 24));
   const base = new THREE.Mesh(baseGeo, materials.placeholderA);
-  base.position.y = 0.055;
+  base.position.y = 0.05;
   lampRoot.add(base);
 
-  const baseCapGeo = geos.track(new THREE.CylinderGeometry(0.12, 0.16, 0.08, 18));
+  const baseCapGeo = geos.track(new THREE.CylinderGeometry(0.11, 0.15, 0.08, 18));
   const baseCap = new THREE.Mesh(baseCapGeo, materials.placeholderB);
-  baseCap.position.set(0.06, 0.14, -0.04);
+  baseCap.position.set(0.04, 0.13, 0);
   lampRoot.add(baseCap);
 
-  const lowerArmGeo = geos.track(new THREE.CylinderGeometry(0.038, 0.044, 0.86, 14));
+  // Lower stem leans gently back (+X) to counterbalance the forward-reaching shade arm.
+  const lowerArmGeo = geos.track(new THREE.CylinderGeometry(0.036, 0.042, 0.86, 14));
   const lowerArm = new THREE.Mesh(lowerArmGeo, materials.placeholderB);
-  lowerArm.position.set(0.14, 0.54, -0.1);
-  lowerArm.rotation.z = -0.22;
-  lowerArm.rotation.x = -0.14;
+  lowerArm.position.set(0.15, 0.53, 0);
+  lowerArm.rotation.z = -0.25;
   lampRoot.add(lowerArm);
 
-  const jointGeo = geos.track(new THREE.SphereGeometry(0.068, 16, 14));
+  const jointGeo = geos.track(new THREE.SphereGeometry(0.066, 16, 14));
   const elbow = new THREE.Mesh(jointGeo, materials.placeholderA);
-  elbow.position.set(0.24, 0.94, -0.16);
+  elbow.position.set(0.26, 0.94, 0);
   lampRoot.add(elbow);
 
+  // Upper arm reaches forward-left (-X) directly toward the center notebook.
   const upperGroup = new THREE.Group();
-  upperGroup.position.set(0.24, 0.94, -0.16);
+  upperGroup.position.set(0.26, 0.94, 0);
 
-  const upperArmGeo = geos.track(new THREE.CylinderGeometry(0.034, 0.038, 0.68, 14));
+  const upperArmGeo = geos.track(new THREE.CylinderGeometry(0.032, 0.036, 0.72, 14));
   const upperArm = new THREE.Mesh(upperArmGeo, materials.placeholderB);
-  upperArm.position.set(-0.22, 0.24, 0.12);
-  upperArm.rotation.z = 0.68;
-  upperArm.rotation.x = 0.34;
+  upperArm.position.set(-0.28, 0.22, 0);
+  upperArm.rotation.z = 0.91;
   upperGroup.add(upperArm);
 
-  const restHeadRotZ = 0.56;
-  const restHeadRotX = 0.32;
+  // Negative Z rotation tilts the shade's open mouth (-Y) toward -X (straight at the book!).
+  const restHeadRotZ = -0.74;
+  const restHeadRotX = 0;
   const headGroup = new THREE.Group();
-  headGroup.position.set(-0.46, 0.44, 0.24);
+  headGroup.position.set(-0.56, 0.44, 0);
   headGroup.rotation.z = restHeadRotZ;
   headGroup.rotation.x = restHeadRotX;
 
-  const capGeo = geos.track(new THREE.CylinderGeometry(0.095, 0.14, 0.14, 20));
+  const capGeo = geos.track(new THREE.CylinderGeometry(0.095, 0.145, 0.14, 20));
   const cap = new THREE.Mesh(capGeo, materials.placeholderB);
   cap.position.y = 0.14;
   headGroup.add(cap);
 
-  const shadeGeo = geos.track(new THREE.CylinderGeometry(0.14, 0.36, 0.34, 24));
-  const shade = new THREE.Mesh(shadeGeo, materials.placeholderA);
+  // Open-ended matte shade shell paired with a glowing inner lining in night mode.
+  const shadeOuterGeo = geos.track(new THREE.CylinderGeometry(0.145, 0.365, 0.34, 24, 1, true));
+  const shade = new THREE.Mesh(shadeOuterGeo, materials.placeholderA);
   shade.position.y = -0.07;
   headGroup.add(shade);
 
-  const shadeRimGeo = geos.track(new THREE.TorusGeometry(0.355, 0.022, 10, 28));
+  const shadeInnerGeo = geos.track(new THREE.CylinderGeometry(0.138, 0.355, 0.33, 24, 1, true));
+  const shadeInner = new THREE.Mesh(shadeInnerGeo, materials.lampInnerShade);
+  shadeInner.position.y = -0.07;
+  headGroup.add(shadeInner);
+
+  const shadeRimGeo = geos.track(new THREE.TorusGeometry(0.36, 0.022, 10, 28));
   const shadeRim = new THREE.Mesh(shadeRimGeo, materials.placeholderA);
   shadeRim.rotation.x = Math.PI / 2;
   shadeRim.position.y = -0.24;
   headGroup.add(shadeRim);
 
-  const diffuserGeo = geos.track(new THREE.SphereGeometry(0.11, 16, 12));
+  const diffuserGeo = geos.track(new THREE.SphereGeometry(0.115, 16, 12));
   const diffuser = new THREE.Mesh(diffuserGeo, materials.lampDiffuser);
-  diffuser.position.y = -0.16;
+  diffuser.position.y = -0.14;
   headGroup.add(diffuser);
 
   upperGroup.add(headGroup);
@@ -481,6 +618,8 @@ function buildDeskLampPlaceholder(
   enableShadows(lampRoot, true, true);
   shadow.castShadow = false;
   shadow.receiveShadow = false;
+  shadeInner.castShadow = false;
+  diffuser.castShadow = false;
   scene.add(lampRoot);
 
   return {
@@ -515,7 +654,6 @@ function buildPottedPlantPlaceholder(
   shadow.position.set(0, 0.004, 0);
   plantRoot.add(shadow);
 
-  // Grounded scale group anchored at desk surface (Y = 0) for soft matte-clay squash.
   const scaleGroup = new THREE.Group();
   plantRoot.add(scaleGroup);
 
@@ -893,7 +1031,6 @@ function buildOpenNotebookEntry(
     }
   });
 
-  // Precompute 8 resting local bounding corners of the open notebook cover+pages.
   const halfX = pageW + 0.08;
   const halfZ = pageD / 2 + 0.06;
   const maxY = coverThickness + stackHeight + 0.06;
@@ -906,7 +1043,6 @@ function buildOpenNotebookEntry(
     }
   }
 
-  // Fixed anchor directly beneath the bottom center ribbon tip for rock-steady label projection.
   const labelAnchorLocal = new THREE.Vector3(0.02, 0.01, halfZ + 0.34);
 
   const focusTarget = new THREE.Vector3(root.position.x, 0.1, root.position.z + 0.04);
@@ -933,14 +1069,17 @@ function buildOpenNotebookEntry(
   };
 }
 
-function createThemeLights(theme: ThemeMode): THREE.Light[] {
+interface LightRigBundle {
+  readonly objects: THREE.Object3D[];
+  dispose(): void;
+}
+
+function createThemeLights(theme: ThemeMode): LightRigBundle {
   const preset = LIGHT_PRESETS[theme];
 
-  // Physically-based Three.js materials divide irradiance by PI, and dark night ambient
-  // tokens multiply with dark wall albedos in linear space; scale preset intensities to
-  // preserve airy sunlit walls in day and deep cool-indigo + warm lamp pool in night.
-  const ambientScale = theme === 'day' ? 2.5 : 22.0;
-  const keyScale = theme === 'day' ? 1.08 : 9.8;
+  // Keep night ambient restrained so shadowed props do not look artificially self-lit,
+  // while keeping the back wall & shelf softly legible in deep cool twilight indigo-gray.
+  const ambientScale = theme === 'day' ? 2.5 : 9.2;
 
   const hemiLight = new THREE.HemisphereLight(
     new THREE.Color(preset.ambient.skyColor),
@@ -951,7 +1090,7 @@ function createThemeLights(theme: ThemeMode): THREE.Light[] {
   if (preset.key.kind === 'directional') {
     const dirLight = new THREE.DirectionalLight(
       new THREE.Color(preset.key.color),
-      preset.key.intensity * keyScale,
+      preset.key.intensity * 1.08,
     );
     dirLight.position.set(...preset.key.position);
     dirLight.castShadow = true;
@@ -965,14 +1104,59 @@ function createThemeLights(theme: ThemeMode): THREE.Light[] {
     dirLight.shadow.bias = -0.0004;
     dirLight.shadow.normalBias = 0.025;
     dirLight.shadow.radius = 4.0;
-    return [hemiLight, dirLight];
+    return {
+      objects: [hemiLight, dirLight],
+      dispose() {
+        hemiLight.dispose();
+        dirLight.dispose();
+      },
+    };
+  }
+
+  if (preset.key.kind === 'spot') {
+    const spotLight = new THREE.SpotLight(
+      new THREE.Color(preset.key.color),
+      preset.key.intensity * 11.5,
+      9.5,
+      0.86,
+      0.82,
+      1.45,
+    );
+    spotLight.position.set(...preset.key.position);
+    const targetCoords = preset.key.target ?? [-0.06, 0.08, 0.58];
+    spotLight.target.position.set(...targetCoords);
+    spotLight.castShadow = true;
+    spotLight.shadow.mapSize.set(1024, 1024);
+    spotLight.shadow.camera.near = 0.25;
+    spotLight.shadow.camera.far = 9.0;
+    spotLight.shadow.bias = -0.0006;
+    spotLight.shadow.normalBias = 0.02;
+    spotLight.shadow.radius = 3.5;
+
+    // Gentle short-range bulb bounce right beneath the shade rim to kiss the lamp base & arm.
+    const bulbFill = new THREE.PointLight(
+      new THREE.Color(preset.key.color),
+      1.6,
+      2.4,
+      2.0,
+    );
+    bulbFill.position.set(preset.key.position[0] + 0.06, preset.key.position[1] + 0.04, preset.key.position[2] - 0.04);
+
+    return {
+      objects: [hemiLight, spotLight, spotLight.target, bulbFill],
+      dispose() {
+        hemiLight.dispose();
+        spotLight.dispose();
+        bulbFill.dispose();
+      },
+    };
   }
 
   const pointLight = new THREE.PointLight(
     new THREE.Color(preset.key.color),
-    preset.key.intensity * keyScale,
-    14,
-    1.35,
+    preset.key.intensity * 8.0,
+    12,
+    1.5,
   );
   pointLight.position.set(...preset.key.position);
   pointLight.castShadow = true;
@@ -980,7 +1164,13 @@ function createThemeLights(theme: ThemeMode): THREE.Light[] {
   pointLight.shadow.bias = -0.0008;
   pointLight.shadow.normalBias = 0.03;
   pointLight.shadow.radius = 3.5;
-  return [hemiLight, pointLight];
+  return {
+    objects: [hemiLight, pointLight],
+    dispose() {
+      hemiLight.dispose();
+      pointLight.dispose();
+    },
+  };
 }
 
 export function buildPlayroomScene(initialTheme: ThemeMode = 'day'): BuiltPlayroomScene {
@@ -991,11 +1181,11 @@ export function buildPlayroomScene(initialTheme: ThemeMode = 'day'): BuiltPlayro
   scene.background = materials.backdropColor;
 
   let activeLights = createThemeLights(initialTheme);
-  for (const light of activeLights) {
-    scene.add(light);
+  for (const obj of activeLights.objects) {
+    scene.add(obj);
   }
 
-  buildWallAndArchedWindow(scene, materials, geos);
+  const windowSkyGroups = buildWallAndArchedWindow(scene, materials, geos, initialTheme);
   buildDesk(scene, materials, geos);
 
   const shelfRig = buildFloatingShelf(scene, materials, geos);
@@ -1014,8 +1204,9 @@ export function buildPlayroomScene(initialTheme: ThemeMode = 'day'): BuiltPlayro
     applyTheme(nextTheme: ThemeMode) {
       materials.applyTheme(nextTheme);
       scene.background = materials.backdropColor;
+      windowSkyGroups.dayGroup.visible = nextTheme === 'day';
+      windowSkyGroups.nightGroup.visible = nextTheme === 'night';
 
-      // Sync cloned notebook contact shadow tint & base opacity with theme.
       for (const rig of entries.values()) {
         if (rig.contactShadow.material instanceof THREE.MeshBasicMaterial) {
           rig.contactShadow.material.color.copy(materials.contactShadowRect.color);
@@ -1024,20 +1215,20 @@ export function buildPlayroomScene(initialTheme: ThemeMode = 'day'): BuiltPlayro
         }
       }
 
-      for (const light of activeLights) {
-        scene.remove(light);
-        light.dispose();
+      for (const obj of activeLights.objects) {
+        scene.remove(obj);
       }
+      activeLights.dispose();
       activeLights = createThemeLights(nextTheme);
-      for (const light of activeLights) {
-        scene.add(light);
+      for (const obj of activeLights.objects) {
+        scene.add(obj);
       }
     },
     dispose() {
-      for (const light of activeLights) {
-        scene.remove(light);
-        light.dispose();
+      for (const obj of activeLights.objects) {
+        scene.remove(obj);
       }
+      activeLights.dispose();
       for (const rig of entries.values()) {
         if (rig.contactShadow.material instanceof THREE.Material) {
           rig.contactShadow.material.dispose();

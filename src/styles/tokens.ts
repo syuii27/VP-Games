@@ -120,8 +120,9 @@ export const MOTION_TOKENS = {
 
 export interface LightPreset {
   readonly key: {
-    readonly kind: 'directional' | 'point';
+    readonly kind: 'directional' | 'point' | 'spot';
     readonly position: readonly [number, number, number];
+    readonly target?: readonly [number, number, number];
     readonly color: string;
     readonly intensity: number;
   };
@@ -148,8 +149,9 @@ export const LIGHT_PRESETS: Readonly<Record<ThemeMode, LightPreset>> = {
   },
   night: {
     key: {
-      kind: 'point',
-      position: [3.2, 3.6, 1.8],
+      kind: 'spot',
+      position: [1.18, 1.18, -0.36],
+      target: [-0.06, 0.08, 0.58],
       color: NIGHT_TOKENS['env-light-key'],
       intensity: 2.2,
     },

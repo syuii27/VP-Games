@@ -5,6 +5,8 @@ export interface PlayroomMaterials {
   readonly wall: THREE.MeshStandardMaterial;
   readonly sky: THREE.MeshBasicMaterial;
   readonly skyCloud: THREE.MeshBasicMaterial;
+  readonly skyMoon: THREE.MeshBasicMaterial;
+  readonly skyStar: THREE.MeshBasicMaterial;
   readonly desk: THREE.MeshStandardMaterial;
   readonly deskBorder: THREE.MeshStandardMaterial;
   readonly windowFrame: THREE.MeshStandardMaterial;
@@ -16,6 +18,7 @@ export interface PlayroomMaterials {
   readonly placeholderA: THREE.MeshStandardMaterial;
   readonly placeholderB: THREE.MeshStandardMaterial;
   readonly lampDiffuser: THREE.MeshStandardMaterial;
+  readonly lampInnerShade: THREE.MeshStandardMaterial;
   readonly pieceRed: THREE.MeshStandardMaterial;
   readonly pieceRedBorder: THREE.MeshStandardMaterial;
   readonly pieceAmber: THREE.MeshStandardMaterial;
@@ -190,7 +193,21 @@ export function createPlayroomMaterials(initialTheme: ThemeMode = 'day'): Playro
     skyCloud: new THREE.MeshBasicMaterial({
       color: new THREE.Color(token('board-surface')),
       transparent: true,
-      opacity: initialTheme === 'day' ? 0.62 : 0.16,
+      opacity: initialTheme === 'day' ? 0.62 : 0,
+      depthWrite: false,
+      toneMapped: false,
+    }),
+    skyMoon: new THREE.MeshBasicMaterial({
+      color: new THREE.Color(token('env-light-key')),
+      transparent: true,
+      opacity: initialTheme === 'night' ? 0.92 : 0,
+      depthWrite: false,
+      toneMapped: false,
+    }),
+    skyStar: new THREE.MeshBasicMaterial({
+      color: new THREE.Color(token('text-primary')),
+      transparent: true,
+      opacity: initialTheme === 'night' ? 0.65 : 0,
       depthWrite: false,
       toneMapped: false,
     }),
@@ -209,9 +226,19 @@ export function createPlayroomMaterials(initialTheme: ThemeMode = 'day'): Playro
         initialTheme === 'night' ? token('env-light-key') : token('slot-recessed'),
       ),
       emissive: new THREE.Color(token('env-light-key')),
-      emissiveIntensity: initialTheme === 'night' ? 1.15 : 0,
+      emissiveIntensity: initialTheme === 'night' ? 1.8 : 0,
+      roughness: 0.85,
+      metalness: 0,
+    }),
+    lampInnerShade: new THREE.MeshStandardMaterial({
+      color: new THREE.Color(
+        initialTheme === 'night' ? token('env-light-key') : token('slot-recessed'),
+      ),
+      emissive: new THREE.Color(token('env-light-key')),
+      emissiveIntensity: initialTheme === 'night' ? 0.85 : 0,
       roughness: 0.9,
       metalness: 0,
+      side: THREE.BackSide,
     }),
     pieceRed: createMatteMaterial(token('piece-red'), 0.87),
     pieceRedBorder: createMatteMaterial(token('piece-red-border'), 0.9),
@@ -260,7 +287,11 @@ export function createPlayroomMaterials(initialTheme: ThemeMode = 'day'): Playro
         materials.sky.color.set(nextToken('env-sky'));
       }
       materials.skyCloud.color.set(nextToken('board-surface'));
-      materials.skyCloud.opacity = nextTheme === 'day' ? 0.62 : 0.16;
+      materials.skyCloud.opacity = nextTheme === 'day' ? 0.62 : 0;
+      materials.skyMoon.color.set(nextToken('env-light-key'));
+      materials.skyMoon.opacity = nextTheme === 'night' ? 0.92 : 0;
+      materials.skyStar.color.set(nextToken('text-primary'));
+      materials.skyStar.opacity = nextTheme === 'night' ? 0.65 : 0;
 
       materials.desk.color.set(nextToken('env-desk'));
       materials.deskBorder.color.set(nextToken('env-desk-border'));
@@ -277,7 +308,13 @@ export function createPlayroomMaterials(initialTheme: ThemeMode = 'day'): Playro
         nextTheme === 'night' ? nextToken('env-light-key') : nextToken('slot-recessed'),
       );
       materials.lampDiffuser.emissive.set(nextToken('env-light-key'));
-      materials.lampDiffuser.emissiveIntensity = nextTheme === 'night' ? 1.15 : 0;
+      materials.lampDiffuser.emissiveIntensity = nextTheme === 'night' ? 1.8 : 0;
+
+      materials.lampInnerShade.color.set(
+        nextTheme === 'night' ? nextToken('env-light-key') : nextToken('slot-recessed'),
+      );
+      materials.lampInnerShade.emissive.set(nextToken('env-light-key'));
+      materials.lampInnerShade.emissiveIntensity = nextTheme === 'night' ? 0.85 : 0;
 
       materials.pieceRed.color.set(nextToken('piece-red'));
       materials.pieceRedBorder.color.set(nextToken('piece-red-border'));
@@ -302,6 +339,8 @@ export function createPlayroomMaterials(initialTheme: ThemeMode = 'day'): Playro
         materials.wall,
         materials.sky,
         materials.skyCloud,
+        materials.skyMoon,
+        materials.skyStar,
         materials.desk,
         materials.deskBorder,
         materials.windowFrame,
@@ -313,6 +352,7 @@ export function createPlayroomMaterials(initialTheme: ThemeMode = 'day'): Playro
         materials.placeholderA,
         materials.placeholderB,
         materials.lampDiffuser,
+        materials.lampInnerShade,
         materials.pieceRed,
         materials.pieceRedBorder,
         materials.pieceAmber,

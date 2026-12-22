@@ -9,20 +9,19 @@
 
 ## 当前状态
 
-阶段一纯前端垂直切片已全部完成并经实机体验打磨，达成可部署静态站点形态：主页 `src/playroom/` 书桌窗景低模 3D 场景（含昼夜实时切换与台灯开关、临界阻尼弹簧物件交互、亚像素零抖动标签投影、按需渲染与 2D 降级）、`src/app/` 镜头推近与 2D 纸面重叠阻尼过渡及第 1 款游戏「弗一把」（含局内昼夜切换）均已通过 `npm run check`（8 个测试文件、44 项测试）与多状态实机浏览器核验。
+阶段一纯前端垂直切片已完成多轮实机视觉、物理与光学打磨，达成可部署静态站点形态：主页 `src/playroom/` 书桌窗景低模 3D 场景（含昼夜实时切换、台灯真实聚光灯照明与夜间窗外弯月星点、符合物理支撑的搁板书本与小桌钟、零抖动亚像素标签追踪、临界阻尼弹簧物件手感、按需渲染与 2D 降级）、`src/app/` 缓入缓出重叠过渡及第 1 款游戏「弗一把」均已通过 `npm run check`（8 个测试文件、44 项测试）与多状态实机截图核验。
 
 ## 最近完成
 
-针对实机使用反馈完成四项交互、视觉与昼夜体验专项打磨：
+完成基于实机截图反馈的物理造型、光学逻辑与过渡节奏精修：
 
-- 实时昼夜切换闭环（`src/styles/theme.ts`、`src/playroom/materials.ts`、`src/playroom/sceneBuilder.ts`、`src/playroom/index.ts`、`src/games/cs-guess/ui/CsGuessGame.tsx`）：新增全站昼夜状态与 `vp:theme:v1` 本地持久化；主页点击 3D 桌面台灯或右上角日月图标按钮、以及「弗一把」顶栏左侧日月图标按钮均可实时切换「暖阳木桌 ⇄ 暖灯胡桃夜」并跨视图同步，3D 场景原地更新材质色值、天色渐变、接触阴影色调与方向光/暖色点光源（不重建 WebGL 上下文）。
-- 零抖动亚像素标签追踪（`src/playroom/sceneBuilder.ts`、`src/playroom/index.ts`、`src/playroom/playroom.module.css`）：改为预计算手账本静止局部 8 角点与独立固定标签锚点，移除 `Math.round` 整像素取整与每帧 `Box3.setFromObject` 动态重算，以原子化浮点 `translate3d(..., 0)` 同步 GPU 合成，并收柔鼠标微倾幅度和阻尼；实机 17 点水平扫动验证 `maxWidthDiff = 0`、位移增量平滑单调零来回跳动。
-- 物件交互手感升级（`src/playroom/sceneBuilder.ts`、`src/playroom/index.ts`）：为所有可点 3D 物件补充悬停 `pointer` 手型光标、悬停微反馈与 `pointerdown` 按压阻尼；将僵硬的单轴正弦抖动替换为临界阻尼弹簧驱动：台灯灯罩按下回弹并切换昼夜、盆栽轻压微扁后 7 片叶片分层自然轻摇、搁板书本与器皿绕各自底边贴板轻晃、手账本悬停与按压时双页微幅舒展呼应。
-- 重叠丝滑过渡（`src/playroom/index.ts`、`src/app/App.tsx`、`src/app/App.module.css`）：用确定性零回弹 `easeOutCalm` 曲线替代拖尾指数衰减，进入游戏时镜头 `340ms` 顺滑推进并在 `44%` 处无停顿衔接 2D 纸面微缩放淡入；返回主页时 2D 淡出与 `320ms` 镜头拉远并行、手账标签延后至 `56%` 处柔和淡回；同步更新 `REQUIREMENTS.md`、`DECISIONS.md`、`docs/style-guide.md` 与 `docs/architecture.md`。
+- 搁板造型与物理支撑修正（`src/playroom/sceneBuilder.ts`）：搁板左侧改为两本直立书加一本向左倚靠、底角贴板且顶边紧贴直立书的斜靠书（修复原先反方向悬空倾斜问题）；右侧难以辨认的倒置圆台替换为带双脚、表圈、表盘与 `10:10` 指针的哑光圆桌钟。
+- 台灯朝向与夜间真实光学重构（`src/styles/tokens.ts`、`src/playroom/materials.ts`、`src/playroom/sceneBuilder.ts`）：修正台灯底座朝向与灯罩俯仰角，使灯臂与灯罩开口正对手账本中心并增加夜间内罩暖光自发光；移除原先悬于右下角引发红光溢色的虚拟点光，改为由台灯灯罩口真实向下投射的 `SpotLight` 暖光聚光灯精确照亮中央手账本与铅笔（配合克制的深冷靛灰环境补光，消除物体阴影中自发光违和感）；夜间拱窗隐藏日间云朵并呈现哑光弯月与星点。
+- 舒缓丝滑的缓入缓出过渡节奏（`src/playroom/index.ts`、`src/app/App.tsx`、`src/app/App.module.css`）：3D 镜头推进（`560ms`）与复位拉远（`540ms`）改用零初速突兀感的 `easeInOutCalm` S 曲线，分别与 `320ms` / `300ms` 的柔和 2D 纸面淡入淡出重叠衔接，修复原先起步过猛与过快切入导致的别扭感；同步更新 `docs/style-guide.md` 与 `tests/playroom.test.ts` 并通过 `npm run check` 及日/夜桌面与竖屏实机截图核验。
 
 ## 下一步
 
-与用户讨论并确认静态托管部署方案（及是否推送至远端），或按 `REQUIREMENTS.md` 规划下一阶段扩展（如第 2 款小游戏）。
+与用户讨论并确认静态托管部署方案（及是否推送至远端），或按 `REQUIREMENTS.md` 规划下一阶段扩展。
 
 未验证：实体手机系统软键盘真实弹出下的 `visualViewport` 贴合表现（代码已监听并忽略双指缩放，待真机实测）。
 

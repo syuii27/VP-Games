@@ -70,11 +70,11 @@ interface CameraTransition {
 const TAP_DRAG_THRESHOLD_PX = 10;
 const SETTLE_EPSILON = 0.0005;
 const MIN_OVERLAY_TOUCH_PX = 48;
-const FOCUS_GLIDE_DURATION_SEC = 0.34;
+const FOCUS_GLIDE_DURATION_SEC = 0.56;
 const FOCUS_HANDOFF_PROGRESS = 0.44;
-const RETURN_GLIDE_DURATION_SEC = 0.32;
-const RETURN_OVERLAY_REVEAL_PROGRESS = 0.56;
-const FOCUS_SAFETY_TIMEOUT_MS = 380;
+const RETURN_GLIDE_DURATION_SEC = 0.54;
+const RETURN_OVERLAY_REVEAL_PROGRESS = 0.64;
+const FOCUS_SAFETY_TIMEOUT_MS = 650;
 
 // Critically-damped spring constants for smooth clay-toy prop feel (zero harsh bounce).
 const PROP_SPRING_STIFFNESS = 140;
@@ -86,10 +86,13 @@ function cls(...names: ReadonlyArray<string | undefined>): string {
   return names.filter(Boolean).join(' ');
 }
 
-/** Calm zero-overshoot ease-out matching CSS cubic-bezier(0.22, 1, 0.36, 1). */
-function easeOutCalm(t: number): number {
-  const clamped = THREE.MathUtils.clamp(t, 0, 1);
-  return 1 - Math.pow(1 - clamped, 3.2);
+/**
+ * Smooth ease-in-out S-curve (zero initial velocity snap, velvety cushioned landing)
+ * so full-screen 3D camera glides feel unhurried and natural rather than rushed.
+ */
+function easeInOutCalm(t: number): number {
+  const x = THREE.MathUtils.clamp(t, 0, 1);
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 }
 
 /** Advances a damped spring; returns true if still in motion. */
@@ -517,11 +520,11 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   const applyPlaceholderTransforms = (rig: PlayroomPlaceholderRig): void => {
     const impulse = rig.spring.value;
     if (rig.kind === 'lamp') {
-      // Hover lifts shade slightly; press dips shade down like a tactile switch; click nods smoothly.
-      const headDip = -rig.pressAmount * 0.14 + rig.hoverAmount * 0.035 + impulse * 0.24;
-      rig.headGroup.rotation.z = rig.restHeadRotZ + headDip;
-      rig.headGroup.rotation.x = rig.restHeadRotX - rig.pressAmount * 0.05 + impulse * 0.08;
-      rig.upperGroup.rotation.z = -rig.pressAmount * 0.045 + impulse * 0.07;
+      // Hover lifts shade gently upward; press dips shade down toward the book; click nods smoothly.
+      const headMotion = rig.pressAmount * 0.13 - rig.hoverAmount * 0.035 - impulse * 0.22;
+      rig.headGroup.rotation.z = rig.restHeadRotZ + headMotion;
+      rig.headGroup.rotation.x = rig.restHeadRotX;
+      rig.upperGroup.rotation.z = rig.pressAmount * 0.04 - impulse * 0.055;
       return;
     }
 
@@ -541,14 +544,14 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
       return;
     }
 
-    // Shelf keepsakes rock cleanly around their grounded base pivots on the plank.
-    rig.leanBookPivot.rotation.z =
-      rig.restLeanRotZ - rig.pressAmount * 0.045 + rig.hoverAmount * 0.02 + impulse * 0.12;
-    rig.tallBookPivot.rotation.z = -rig.pressAmount * 0.015 + impulse * 0.04;
-    const cupSquashY = 1 - rig.pressAmount * 0.04 + impulse * 0.025;
-    const cupSquashXZ = 1 + rig.pressAmount * 0.02 - impulse * 0.012;
-    rig.vesselPivot.scale.set(cupSquashXZ, cupSquashY, cupSquashXZ);
-    rig.vesselPivot.rotation.z = -impulse * 0.05;
+    // Shelf books rock subtly without penetrating their neighbor; desk clock gives a grounded settle.
+    const leanRock = Math.max(-0.08, -rig.pressAmount * 0.035 - rig.hoverAmount * 0.018 - Math.abs(impulse) * 0.09);
+    rig.leanBookPivot.rotation.z = rig.restLeanRotZ + leanRock;
+    rig.tallBookPivot.rotation.z = rig.pressAmount * 0.01 + impulse * 0.025;
+    const clockSquashY = 1 - rig.pressAmount * 0.045 + impulse * 0.025;
+    const clockSquashXZ = 1 + rig.pressAmount * 0.022 - impulse * 0.012;
+    rig.clockPivot.scale.set(clockSquashXZ, clockSquashY, clockSquashXZ);
+    rig.clockPivot.rotation.z = -impulse * 0.055;
   };
 
   const stepAndRender = (dt: number, snap: boolean): boolean => {
@@ -571,7 +574,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
       } else {
         activeTransition.elapsedSec += dt;
         const rawProgress = Math.min(1, activeTransition.elapsedSec / activeTransition.durationSec);
-        const eased = easeOutCalm(rawProgress);
+        const eased = easeInOutCalm(rawProgress);
 
         currentCamPos.lerpVectors(activeTransition.fromPos, activeTransition.toPos, eased);
         currentCamTarget.lerpVectors(

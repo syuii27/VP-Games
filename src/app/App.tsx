@@ -18,9 +18,11 @@ import {
 import type { PlayroomController } from '../playroom';
 import { prefersReducedMotion } from '../styles/motion';
 import { getTheme } from '../styles/theme';
-import { MOTION_TOKENS } from '../styles/tokens';
 import styles from './App.module.css';
 import { formatHashRoute, parseHashRoute, type AppRoute } from './router';
+
+const GAME_ENTER_DISSOLVE_MS = 320;
+const GAME_EXIT_DISSOLVE_MS = 300;
 
 type GameModule = { default: ComponentType<GameComponentProps> };
 type GameLayerPhase = 'hidden' | 'entering' | 'open' | 'exiting';
@@ -185,7 +187,7 @@ export function App() {
         setPlayroomHidden(true);
         controllerRef.current?.pause();
         transitioningRef.current = false;
-      }, MOTION_TOKENS.transitionMs);
+      }, GAME_ENTER_DISSOLVE_MS);
     },
     [clearTransitionTimers, playroomHidden, scheduleTimer, syncHash],
   );
@@ -223,7 +225,7 @@ export function App() {
         setGamePhase('hidden');
         setDisplayedGameId(null);
         transitioningRef.current = false;
-      }, MOTION_TOKENS.transitionMs);
+      }, GAME_EXIT_DISSOLVE_MS);
     },
     [clearTransitionTimers, displayedGameId, scheduleTimer, syncHash],
   );

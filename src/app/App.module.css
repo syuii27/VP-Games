@@ -43,12 +43,12 @@
 }
 
 .gameLayerEntering {
-  animation: gameLayerIn var(--motion-transition) var(--motion-easing) both;
+  animation: gameLayerIn 320ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
 }
 
 .gameLayerExiting {
   pointer-events: none;
-  animation: gameLayerOut var(--motion-transition) var(--motion-easing) both;
+  animation: gameLayerOut 300ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
 }
 
 .loadingSurface {
@@ -57,11 +57,11 @@
   background-color: var(--env-backdrop);
 }
 
-/* Subtle zoom-in / zoom-out scale aligns with the overlapping 3D camera glide. */
+/* Gentle unhurried dissolve synchronized with the ease-in-out 3D camera glide. */
 @keyframes gameLayerIn {
   from {
     opacity: 0;
-    transform: scale(0.962);
+    transform: scale(0.986);
   }
   to {
     opacity: 1;
@@ -76,7 +76,7 @@
   }
   to {
     opacity: 0;
-    transform: scale(0.962);
+    transform: scale(0.986);
   }
 }
 
@@ -85,4 +85,9 @@
   .gameLayerExiting {
     animation: none;
   }
+}
+
+:global([data-reduced-motion='true']) .gameLayerEntering,
+:global([data-reduced-motion='true']) .gameLayerExiting {
+  animation: none;
 }
