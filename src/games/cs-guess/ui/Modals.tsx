@@ -24,10 +24,12 @@ const FOCUSABLE_SELECTOR =
 
 function ModalShell({ ariaLabel, title, onClose, children }: ModalShellProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const closedByKeyboardRef = useRef(false);
 
   useEffect(() => {
     const previouslyFocused =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const openedByKeyboard = previouslyFocused?.matches(':focus-visible') ?? false;
     const card = cardRef.current;
     // Focus the dialog container itself so pointer opens do not flash a focus ring on the close button;
     // keyboard Tab still enters the first focusable control and stays trapped inside the dialog.
@@ -36,6 +38,7 @@ function ModalShell({ ariaLabel, title, onClose, children }: ModalShellProps) {
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
         event.preventDefault();
+        closedByKeyboardRef.current = true;
         onClose();
         return;
       }
@@ -62,7 +65,9 @@ function ModalShell({ ariaLabel, title, onClose, children }: ModalShellProps) {
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
-      previouslyFocused?.focus();
+      if (openedByKeyboard || closedByKeyboardRef.current) {
+        previouslyFocused?.focus();
+      }
     };
   }, [onClose]);
 
@@ -89,7 +94,12 @@ function ModalShell({ ariaLabel, title, onClose, children }: ModalShellProps) {
           <button
             type="button"
             className={styles.closeButton}
-            onClick={onClose}
+            onClick={(event) => {
+              if (event.detail === 0) {
+                closedByKeyboardRef.current = true;
+              }
+              onClose();
+            }}
             aria-label="关闭"
           >
             <IconClose />

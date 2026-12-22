@@ -14,11 +14,11 @@
 .dataRow {
   display: grid;
   grid-template-columns:
-    minmax(0, 20fr)
-    minmax(0, 16fr)
-    minmax(0, 13fr)
+    minmax(0, 21fr)
+    minmax(0, 15.5fr)
+    minmax(0, 12fr)
     minmax(0, 10fr)
-    minmax(0, 12.5fr)
+    minmax(0, 13.5fr)
     minmax(0, 8.5fr)
     minmax(0, 10fr)
     minmax(0, 9.5fr);
@@ -60,41 +60,37 @@
   padding-top: 8px;
 }
 
-/* Fixed 8-row tactile board slots */
-.emptySlotRow {
+/* Calm 0-guess onboarding area (replaces redundant empty bars; bottom 8-segment track already shows remaining chances) */
+.emptyBoard {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0 10px;
-  border-radius: var(--radius-tile);
-  background-color: color-mix(in srgb, var(--slot-recessed) 36%, transparent);
-  border: 1px dashed var(--border-subtle);
+  padding: 28px 8px 16px;
 }
 
-.emptySlotActive {
-  background-color: color-mix(in srgb, var(--slot-recessed) 58%, transparent);
-  border: 1px solid var(--board-frame);
+.emptyIntro {
+  text-align: center;
+  margin-bottom: 16px;
 }
 
-.slotIndex {
-  flex: 0 0 auto;
-  font-size: 11px;
-  font-weight: 600;
+.emptyTitle {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.emptySubtitle {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
   color: var(--text-muted);
-  opacity: 0.72;
-  font-variant-numeric: tabular-nums;
 }
 
-.emptySlotActive .slotIndex {
-  color: var(--board-frame);
-  opacity: 1;
-}
-
-.slotInvite {
-  font-size: 12px;
-  line-height: 1.35;
-  color: var(--text-muted);
+.emptyLegendWrap {
+  width: 100%;
+  max-width: 440px;
 }
 
 .dataRow {
@@ -132,7 +128,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Archival notebook row label for nickname (separates identity from clue boxes) */
+/* Archival notebook row label for nickname: prominent hero tier (13px mobile / 15px desktop) */
 .nicknameLabel,
 .nicknameReveal {
   position: relative;
@@ -143,6 +139,7 @@
   background-color: transparent;
   border: none;
   color: var(--text-primary);
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -163,6 +160,7 @@
   justify-content: flex-start;
   text-align: left;
   padding: 4px 4px 4px 7px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -178,6 +176,13 @@
 
 .teamCell {
   padding-inline: 3px;
+}
+
+.roleCell {
+  padding-inline: 1px;
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
 }
 
 /* Strict right-aligned digits + fixed arrow slot for vertical alignment */
@@ -327,9 +332,8 @@
     padding-top: 10px;
   }
 
-  .emptySlotRow {
-    min-height: 48px;
-    padding: 0 12px;
+  .emptyBoard {
+    padding: 40px 16px 24px;
   }
 
   .cell {
@@ -343,6 +347,7 @@
   .nicknameReveal,
   .nicknameCellWin {
     padding-left: 10px;
+    font-size: 15px;
   }
 
   .numericCell {
