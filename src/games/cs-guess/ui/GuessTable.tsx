@@ -188,12 +188,11 @@ export function GuessTable({
                     aria-label={`年龄 ${row.age.value} 岁，${statusAriaLabel(row.age.status)}${directionAriaLabel(row.age.direction)}`}
                   >
                     <span className={styles.numDigits}>{row.age.value}</span>
-                    <span
-                      className={`${styles.arrowSlot} ${!row.age.direction ? styles.arrowHidden : ''}`}
-                      aria-hidden="true"
-                    >
-                      {formatArrow(row.age.direction) || '↑'}
-                    </span>
+                    {row.age.direction && (
+                      <span className={styles.arrowSlot} aria-hidden="true">
+                        {formatArrow(row.age.direction)}
+                      </span>
+                    )}
                   </div>
 
                   <div
@@ -212,12 +211,11 @@ export function GuessTable({
                     aria-label={`Major 夺冠 ${row.majorChampionships.value} 次，${statusAriaLabel(row.majorChampionships.status)}${directionAriaLabel(row.majorChampionships.direction)}`}
                   >
                     <span className={styles.numDigits}>{row.majorChampionships.value}</span>
-                    <span
-                      className={`${styles.arrowSlot} ${!row.majorChampionships.direction ? styles.arrowHidden : ''}`}
-                      aria-hidden="true"
-                    >
-                      {formatArrow(row.majorChampionships.direction) || '↑'}
-                    </span>
+                    {row.majorChampionships.direction && (
+                      <span className={styles.arrowSlot} aria-hidden="true">
+                        {formatArrow(row.majorChampionships.direction)}
+                      </span>
+                    )}
                   </div>
 
                   <div
@@ -227,12 +225,11 @@ export function GuessTable({
                     aria-label={`Major 参赛 ${row.majorAppearances.value} 届，${statusAriaLabel(row.majorAppearances.status)}${directionAriaLabel(row.majorAppearances.direction)}`}
                   >
                     <span className={styles.numDigits}>{row.majorAppearances.value}</span>
-                    <span
-                      className={`${styles.arrowSlot} ${!row.majorAppearances.direction ? styles.arrowHidden : ''}`}
-                      aria-hidden="true"
-                    >
-                      {formatArrow(row.majorAppearances.direction) || '↑'}
-                    </span>
+                    {row.majorAppearances.direction && (
+                      <span className={styles.arrowSlot} aria-hidden="true">
+                        {formatArrow(row.majorAppearances.direction)}
+                      </span>
+                    )}
                   </div>
 
                   <div
@@ -295,9 +292,6 @@ export function GuessTable({
                     aria-label={`年龄 ${targetSummary.age} 岁`}
                   >
                     <span className={styles.numDigits}>{targetSummary.age}</span>
-                    <span className={`${styles.arrowSlot} ${styles.arrowHidden}`} aria-hidden="true">
-                      ↑
-                    </span>
                   </div>
                   <div
                     className={`${styles.cell} ${styles.roleCell} ${styles.cellReveal}`}
@@ -312,9 +306,6 @@ export function GuessTable({
                     aria-label={`Major 夺冠 ${targetSummary.majorChampionships} 次`}
                   >
                     <span className={styles.numDigits}>{targetSummary.majorChampionships}</span>
-                    <span className={`${styles.arrowSlot} ${styles.arrowHidden}`} aria-hidden="true">
-                      ↑
-                    </span>
                   </div>
                   <div
                     className={`${styles.cell} ${styles.numericCell} ${styles.cellReveal}`}
@@ -322,9 +313,6 @@ export function GuessTable({
                     aria-label={`Major 参赛 ${targetSummary.majorAppearances} 届`}
                   >
                     <span className={styles.numDigits}>{targetSummary.majorAppearances}</span>
-                    <span className={`${styles.arrowSlot} ${styles.arrowHidden}`} aria-hidden="true">
-                      ↑
-                    </span>
                   </div>
                   <div
                     className={`${styles.cell} ${styles.cellReveal}`}

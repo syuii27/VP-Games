@@ -185,37 +185,35 @@
   overflow-wrap: normal;
 }
 
-/* Strict right-aligned digits + fixed arrow slot for vertical alignment */
+/* Optically centered numeric tile: no invisible arrow spacer pushing exact matches off-center */
 .numericCell {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   font-size: var(--text-caption);
-  gap: 1px;
+  line-height: 1;
+  gap: 2px;
   word-break: normal;
   overflow-wrap: normal;
   white-space: nowrap;
 }
 
 .numDigits {
-  text-align: right;
+  display: inline-block;
 }
 
 .arrowSlot {
   display: inline-block;
-  width: 0.78em;
-  text-align: left;
   font-weight: 700;
   font-size: var(--text-micro);
   line-height: 1;
 }
 
-.arrowHidden {
-  visibility: hidden;
-}
-
 .cellText {
   display: block;
+  width: 100%;
   max-width: 100%;
+  text-align: center;
+  text-wrap: balance;
 }
 
 /* Unified flat matte tile language: identical 1px border weight across all clue states, zero fake bevel or drop shadows */
@@ -243,12 +241,10 @@
   border: 1px solid var(--board-frame);
 }
 
-.labelFull {
-  display: none;
-}
-
-.labelShort {
-  display: inline;
+@media (max-width: 767px) {
+  .labelFull {
+    display: none;
+  }
 }
 
 .revealBlock {
@@ -356,10 +352,6 @@
 
   .arrowSlot {
     font-size: var(--text-sub);
-  }
-
-  .labelFull {
-    display: inline;
   }
 
   .labelShort {
