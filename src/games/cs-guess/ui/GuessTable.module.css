@@ -40,7 +40,7 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: 11px;
+  font-size: var(--text-micro);
   font-weight: 500;
   line-height: 1.25;
   letter-spacing: 0.02em;
@@ -75,7 +75,7 @@
 
 .emptyTitle {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--text-heading);
   line-height: 1.4;
   font-weight: 700;
   color: var(--text-primary);
@@ -83,7 +83,7 @@
 
 .emptySubtitle {
   margin: 6px 0 0;
-  font-size: 13px;
+  font-size: var(--text-sub);
   line-height: 1.5;
   color: var(--text-muted);
 }
@@ -121,7 +121,7 @@
   min-height: 44px;
   padding: 4px 2px;
   border-radius: var(--radius-tile);
-  font-size: 11px;
+  font-size: var(--text-micro);
   line-height: 1.25;
   font-weight: 500;
   word-break: break-word;
@@ -139,7 +139,7 @@
   background-color: transparent;
   border: none;
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: var(--text-sub);
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -160,7 +160,7 @@
   justify-content: flex-start;
   text-align: left;
   padding: 4px 4px 4px 7px;
-  font-size: 13px;
+  font-size: var(--text-sub);
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -189,7 +189,7 @@
 .numericCell {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-  font-size: 12px;
+  font-size: var(--text-caption);
   gap: 1px;
   word-break: normal;
   overflow-wrap: normal;
@@ -205,7 +205,7 @@
   width: 0.78em;
   text-align: left;
   font-weight: 700;
-  font-size: 11px;
+  font-size: var(--text-micro);
   line-height: 1;
 }
 
@@ -259,7 +259,7 @@
 
 .revealTag {
   margin: 0 0 8px;
-  font-size: 12px;
+  font-size: var(--text-caption);
   font-weight: 600;
   letter-spacing: 0.03em;
   color: var(--board-frame);
@@ -318,7 +318,7 @@
   }
 
   .headerCell {
-    font-size: 12px;
+    font-size: var(--text-caption);
     line-height: 1.4;
     padding: 4px;
   }
@@ -339,7 +339,7 @@
   .cell {
     min-height: 48px;
     padding: 6px 8px;
-    font-size: 13px;
+    font-size: var(--text-sub);
     line-height: 1.35;
   }
 
@@ -347,15 +347,15 @@
   .nicknameReveal,
   .nicknameCellWin {
     padding-left: 10px;
-    font-size: 15px;
+    font-size: var(--text-heading);
   }
 
   .numericCell {
-    font-size: 14px;
+    font-size: var(--text-body);
   }
 
   .arrowSlot {
-    font-size: 13px;
+    font-size: var(--text-sub);
   }
 
   .labelFull {

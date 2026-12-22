@@ -59,7 +59,7 @@
   background-color: transparent;
   color: var(--text-muted);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--text-sub);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -85,7 +85,7 @@
 .title {
   margin: 0;
   justify-self: center;
-  font-size: 16px;
+  font-size: var(--text-title);
   line-height: 1.25;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -152,7 +152,7 @@
 }
 
 .restartBannerText {
-  font-size: 12px;
+  font-size: var(--text-caption);
   line-height: 1.4;
   color: var(--text-primary);
   font-weight: 500;
@@ -174,7 +174,7 @@
   background-color: transparent;
   color: var(--text-muted);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--text-caption);
   font-weight: 500;
   cursor: pointer;
   transition: color var(--motion-press) var(--motion-easing);
@@ -193,7 +193,7 @@
   background-color: var(--piece-red);
   color: var(--piece-red-text);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--text-caption);
   font-weight: 600;
   cursor: pointer;
   box-shadow: 0 1px 2px color-mix(in srgb, var(--piece-red-border) 28%, transparent);
@@ -272,7 +272,7 @@
 
 .progressText {
   flex: 0 0 auto;
-  font-size: 12px;
+  font-size: var(--text-caption);
   font-weight: 600;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
@@ -320,7 +320,7 @@
   }
 
   .title {
-    font-size: 18px;
+    font-size: var(--text-kpi);
   }
 
   .restartBanner {

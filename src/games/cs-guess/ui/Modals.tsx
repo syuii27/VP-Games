@@ -328,7 +328,7 @@ export function RulesModal({
     <ModalShell ariaLabel="玩法说明" title="玩法说明" onClose={onClose}>
       <div className={styles.rulesList}>
         <p className={styles.rulesParagraph}>
-          每局随机抽一位 CS 职业选手或教练，你有 {maxGuesses} 次机会。每猜一人，8 项资料都会和答案比对并标色。
+          {maxGuesses} 次内按线索猜出一位 CS 职业选手或教练。
         </p>
 
         <h3 className={styles.sectionTitle}>线索含义</h3>
@@ -337,27 +337,27 @@ export function RulesModal({
         <h3 className={styles.sectionTitle}>细则</h3>
         <ul className={styles.bulletList}>
           <li>
-            位置分 Rifler（步枪手）、AWPer（狙击手）、Coach（教练）；下放、无签约与在任/待业教练均归「现役」。
+            位置分 Rifler、AWPer、Coach；下放、无签约与在任/待业教练均归「现役」。
           </li>
           <li>
-            Major 夺冠与参赛统计 2013 起全部 Valve 官方 Major 正赛（选手与教练经历合并，不含 RMR 和预选赛）。
+            Major 统计 2013 起 Valve 官方正赛，合并选手与教练经历（不含 RMR 与预选赛）。
           </li>
           <li>
-            中途重开或返回主页不算输，连胜保留；用完 {maxGuesses} 次或点击「看答案」算输并清零连胜。
+            中途重开或返主页不算输、保留连胜；用完 {maxGuesses} 次或看答案算输并清零连胜。
           </li>
         </ul>
 
         <p className={styles.attribution}>
-          当前名录截止 {dataAsOfName}，共 {activePoolSize} 人（涵盖 {subpool1Teams} 支现役强队首发与主教练，以及历届 Major 冠军、HLTV Top 20 与老将）。选手资料来自{' '}
+          截止 {dataAsOfName}（{activePoolSize} 人，含 {subpool1Teams} 支现役强队与荣誉老将），源自{' '}
           <a
             className={styles.extLink}
             href="https://liquipedia.net/counterstrike/"
             target="_blank"
             rel="noreferrer"
           >
-            Liquipedia Counter-Strike
+            Liquipedia
           </a>
-          ，按{' '}
+          （
           <a
             className={styles.extLink}
             href="https://creativecommons.org/licenses/by-sa/3.0/"
@@ -365,8 +365,8 @@ export function RulesModal({
             rel="noreferrer"
           >
             CC BY-SA 3.0
-          </a>{' '}
-          许可使用。
+          </a>
+          ）。
         </p>
       </div>
     </ModalShell>

@@ -19,7 +19,7 @@
 }
 
 .compactText {
-  font-size: 12px;
+  font-size: var(--text-caption);
   line-height: 1.35;
   color: var(--text-muted);
 }
@@ -27,8 +27,8 @@
 .detailedRoot {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px;
+  gap: 8px;
+  padding: 10px 12px;
   border-radius: var(--radius-control);
   border: 1px solid var(--border-subtle);
   background-color: color-mix(in srgb, var(--slot-recessed) 32%, var(--board-surface));
@@ -41,22 +41,22 @@
 }
 
 .detailedRow + .detailedRow {
-  padding-top: 10px;
+  padding-top: 8px;
   border-top: 1px solid color-mix(in srgb, var(--border-subtle) 70%, transparent);
 }
 
 .detailedText {
   padding-top: 3px;
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: var(--text-sub);
+  line-height: 1.45;
   color: var(--text-primary);
 }
 
 .closeBreakdown {
   margin: 0;
   padding: 3px 0 0 16px;
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: var(--text-sub);
+  line-height: 1.45;
   color: var(--text-primary);
 }
 
@@ -72,7 +72,7 @@
   justify-content: center;
   height: 26px;
   border-radius: var(--radius-tile);
-  font-size: 11px;
+  font-size: var(--text-micro);
   font-weight: 600;
   line-height: 1;
 }

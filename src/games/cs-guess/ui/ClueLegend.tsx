@@ -40,29 +40,27 @@ export function ClueLegend({ variant }: ClueLegendProps) {
     <div className={styles.detailedRoot} aria-label="线索含义">
       <div className={styles.detailedRow}>
         <span className={`${styles.swatch} ${styles.swatchExact}`}>一致</span>
-        <span className={styles.detailedText}>
-          与答案完全相同（两人均「无队伍」也算一致）。
-        </span>
+        <span className={styles.detailedText}>与答案相同（同为无队伍也算一致）</span>
       </div>
       <div className={styles.detailedRow}>
         <span className={`${styles.swatch} ${styles.swatchClose}`}>接近</span>
         <ul className={styles.closeBreakdown}>
-          <li>队伍：你猜的人当前所在俱乐部，答案曾正式效力过（单向判断）。</li>
-          <li>地区：与答案同属 BLAST.tv 7 大赛区之一。</li>
-          <li>年龄：相差 3 岁以内。</li>
-          <li>Major 夺冠 / 参赛：相差 1 次以内。</li>
+          <li>队伍：答案曾效力该队（单向）</li>
+          <li>地区：同属 BLAST.tv 7 大赛区</li>
+          <li>年龄：相差 3 岁以内</li>
+          <li>Major 夺冠 / 参赛：相差 1 次以内</li>
         </ul>
       </div>
       <div className={styles.detailedRow}>
         <span className={`${styles.swatch} ${styles.swatchMiss}`}>不符</span>
-        <span className={styles.detailedText}>其余不匹配情况。</span>
+        <span className={styles.detailedText}>其余不匹配情况</span>
       </div>
       <div className={styles.detailedRow}>
         <span className={`${styles.swatch} ${styles.swatchMiss} ${styles.tabular}`}>
           29↑
         </span>
         <span className={styles.detailedText}>
-          数值未猜中时，↑ 表示答案更大，↓ 表示答案更小（黄格与灰格都会显示）。
+          ↑ 答案更大，↓ 更小（黄/灰格均显示）
         </span>
       </div>
     </div>

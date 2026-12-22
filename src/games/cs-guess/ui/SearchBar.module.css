@@ -34,7 +34,7 @@
   background-color: transparent;
   color: var(--text-primary);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--text-body);
   text-align: left;
   cursor: pointer;
   transition: background-color var(--motion-press) var(--motion-easing);
@@ -59,7 +59,7 @@
 }
 
 .optionEnter {
-  font-size: 13px;
+  font-size: var(--text-caption);
   color: var(--text-muted);
 }
 
@@ -72,7 +72,7 @@
 .emptyOption,
 .truncatedNote {
   padding: 12px;
-  font-size: 12px;
+  font-size: var(--text-caption);
   color: var(--text-muted);
   text-align: center;
 }
@@ -87,7 +87,7 @@
 .confirmHint {
   margin: 0 0 6px;
   padding-left: 2px;
-  font-size: 12px;
+  font-size: var(--text-caption);
   line-height: 1.4;
   color: var(--piece-red-border);
   font-weight: 500;
@@ -134,7 +134,7 @@
   color: var(--text-muted);
 }
 
-/* 16px on mobile prevents iOS Safari auto-zoom on focus */
+/* Unified interactive control font tier (14px) matching adjacent buttons */
 .input {
   width: 100%;
   min-height: 44px;
@@ -144,7 +144,7 @@
   background-color: transparent;
   color: var(--text-primary);
   font: inherit;
-  font-size: 16px;
+  font-size: var(--text-body);
   line-height: 1.4;
 }
 
@@ -162,16 +162,16 @@
   position: relative;
   overflow: hidden;
   flex: 0 0 auto;
-  min-width: 96px;
+  min-width: 100px;
   min-height: 44px;
-  padding: 0 10px;
+  padding: 0 12px;
   border: 1px solid var(--slot-border);
   border-radius: var(--radius-control);
   background-color: var(--board-surface);
   color: var(--text-primary);
   box-shadow: 0 1px 2px color-mix(in srgb, var(--env-desk-border) 16%, transparent);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-body);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -230,7 +230,7 @@
 }
 
 .finishedLabel {
-  font-size: 14px;
+  font-size: var(--text-sub);
   font-weight: 600;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
@@ -248,7 +248,7 @@
   padding: 0 16px;
   border-radius: var(--radius-control);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-body);
   font-weight: 600;
   cursor: pointer;
   transition:
@@ -284,12 +284,6 @@
 .primaryButton:active {
   transform: translateY(1px);
   box-shadow: none;
-}
-
-@media (min-width: 768px) {
-  .input {
-    font-size: 14px;
-  }
 }
 
 @keyframes dropdownEnter {
