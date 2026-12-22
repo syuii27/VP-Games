@@ -1,0 +1,242 @@
+.root {
+  position: relative;
+  width: 100%;
+}
+
+.dropdown {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 20;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: var(--board-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 4px;
+  box-shadow: 0 -8px 20px color-mix(in srgb, var(--text-primary) 12%, transparent);
+  animation: dropdownEnter var(--motion-transition) var(--motion-easing) both;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background-color: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-press) var(--motion-easing),
+    border-color var(--motion-press) var(--motion-easing);
+}
+
+.option:hover,
+.optionActive {
+  background-color: var(--slot-recessed);
+  border-color: var(--slot-border);
+}
+
+.option:active {
+  transform: translateY(1px);
+}
+
+.optionLabel {
+  font-weight: 500;
+}
+
+.optionHint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.emptyOption {
+  padding: 12px;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.invalidHint {
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--piece-red-border);
+  font-weight: 500;
+}
+
+.inputRow {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.inputWrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 1.5px solid var(--slot-border);
+  border-radius: 9px;
+  background-color: var(--board-surface);
+  transition: border-color var(--motion-transition) var(--motion-easing);
+}
+
+.inputWrap:focus-within {
+  border-color: var(--focus-ring);
+}
+
+.inputInvalid {
+  border-color: var(--piece-red-border);
+}
+
+.shaking {
+  animation: invalidNudge var(--motion-invalid) var(--motion-easing);
+}
+
+.input {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background-color: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.input:focus-visible {
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.revealButton {
+  flex: 0 0 auto;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--slot-border);
+  border-radius: 9px;
+  background-color: var(--slot-recessed);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-press) var(--motion-easing),
+    border-color var(--motion-press) var(--motion-easing),
+    color var(--motion-press) var(--motion-easing),
+    transform var(--motion-press) var(--motion-easing);
+}
+
+.revealButton:hover {
+  border-color: var(--board-frame);
+}
+
+.revealButton:active {
+  transform: translateY(1px);
+}
+
+.revealConfirming {
+  background-color: var(--piece-red);
+  color: var(--piece-red-text);
+  border-color: var(--piece-red-border);
+  font-weight: 600;
+}
+
+.finishedBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.finishedLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.finishedActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.secondaryButton,
+.primaryButton {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform var(--motion-press) var(--motion-easing),
+    background-color var(--motion-press) var(--motion-easing),
+    border-color var(--motion-press) var(--motion-easing);
+}
+
+.secondaryButton {
+  background-color: var(--slot-recessed);
+  color: var(--text-primary);
+  border: 1px solid var(--slot-border);
+}
+
+.primaryButton {
+  background-color: var(--piece-green);
+  color: var(--piece-green-text);
+  border: 1.5px solid var(--piece-green-border);
+}
+
+.secondaryButton:active,
+.primaryButton:active {
+  transform: translateY(1px);
+}
+
+@keyframes dropdownEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes invalidNudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  55% {
+    transform: translateX(4px);
+  }
+  80% {
+    transform: translateX(-2px);
+  }
+}
+
+:global([data-reduced-motion='true']) .dropdown,
+:global([data-reduced-motion='true']) .shaking {
+  animation: none;
+}

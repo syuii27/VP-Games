@@ -9,17 +9,17 @@
 
 ## 当前状态
 
-第 1 款游戏「弗一把」的数据源同步工具、截止 `singapore-2026`（PGL Major Singapore 2026）的正式名录 JSON、完整 Zod schema 与纯逻辑引擎均已就绪并通过 `npm run check`。当前正式默认池共 320 人（子池 1：34 支现役头部战队 194 人；子池 2：126 名冠军/Top 20/老将），覆盖 25 届官方 Major、86 个国家/地区映射与 1,146 支被引用俱乐部。2D 纸面界面、本地存储适配与主页 Three.js 场景尚未实现。
+第 1 款游戏「弗一把」纯前端完整垂直闭环（Liquipedia 离线同步工具、截止 `singapore-2026` 的 320 人正式名录、Zod schema、纯逻辑引擎、本地存储适配与 2D 纸面界面）已完成并通过 `npm run check` 及真实浏览器多端核验。主页 Three.js 书桌窗景 3D 场景、按需渲染、WebGL 2D 降级与主页到游戏的过渡编排尚未实现。
 
 ## 最近完成
 
-敲定 Liquipedia MediaWiki API 作为第 1 款游戏唯一数据源（代码保持 MIT，名录 JSON 遵循 CC-BY-SA 3.0 署名），同步更新 `DECISIONS.md`、`docs/game-cs-guess.md`、`docs/architecture.md` 与 `README.md`；新建可复现离线同步工具 `tools/cs-guess-sync/`（限速批拉、`tmp/liquipedia-cache/` 缓存、重定向归一化与模板解析）及 `npm run sync:data`；生成 `src/games/cs-guess/data/`（截止 `singapore-2026`）并接入 `tests/data/official-dataset.test.ts`，全量通过 `npm run check`。
+实现 `src/games/cs-guess/storage.ts`（`vp:cs-guess:stats:v1` / `vp:cs-guess:save:v1` 容错与内存降级）与 `src/games/cs-guess/ui/` 全部 2D 纸面组件（`GuessTable`、`SearchBar`、`Modals`、`useVisualViewport`、`CsGuessGame`），严格复用语义 CSS 变量、非纯色冗余三态边框/箭头、安静阻尼动效与 `prefers-reduced-motion`；补齐 `tests/cs-guess-storage.test.ts`，通过 `npm run check`（6 文件 32 项测试），并在预览服务中实测 `1280x800`、`375x812`（8 列免横滑）与 `320x640`（横滑并左冻结昵称列）的完整交互与刷新续存闭环。
 
 ## 下一步
 
-实现「弗一把」2D 纸面界面（`src/games/cs-guess/ui/`）与本地存储适配（`vp:cs-guess:stats:v1`、`vp:cs-guess:save:v1`），打通开局、搜索上弹、8 列判定、`375px` 竖屏单表与 `< 360px` 横滑冻结、`visualViewport` 软键盘适配、查看答案、结算统计与刷新续存闭环；随后实现主页 Three.js 书桌窗景场景与 WebGL 2D 降级。
+实现主页 `src/playroom/` 交互式书桌窗景低模 3D 场景（暖阳木桌、内凹拱窗、摊开的手账本主入口、台灯/搁板/盆栽占位物件、单方向光阴影与伪 AO、按需渲染、透明 DOM 焦点按钮、WebGL 不可用同色板静态 2D 降级），并在 `src/app/` 接入镜头推近/退场过渡与游戏块空闲预取，完成阶段一全部验收标准。
 
-未验证：真实浏览器交互渲染、`375px`/`320px` 竖屏布局、WebGL 按需渲染与 2D 降级待界面与 3D 场景实现后验证；320 人名录除抽检项外的全部个体字段仍以 Liquipedia 词条为准，paiN 新人 `Rkzinho` 因尚无 Liquipedia 词条与公开出生日期暂未收录（待词条建立后随 `npm run sync:data` 自动补入）。
+未验证：真机移动浏览器软键盘实际弹出下的 `visualViewport` 贴合表现（已在代码实现监听，尚未在实体手机系统软键盘下实测）；主页 3D 场景与 WebGL 按需渲染/降级（待下一步实现）。
 
 ## 阻塞项
 

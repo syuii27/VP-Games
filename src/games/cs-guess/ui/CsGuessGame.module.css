@@ -1,34 +1,231 @@
-.page {
-  min-height: 100%;
-  padding: 16px;
-  background-color: var(--board-surface);
+.backdrop {
+  height: 100dvh;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  background-color: var(--env-backdrop);
   color: var(--text-primary);
+  overflow: hidden;
+}
+
+.notebook {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--board-surface);
+  overflow: hidden;
+}
+
+.spineTrim {
+  flex: 0 0 4px;
+  background-color: var(--board-frame);
 }
 
 .header {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding-bottom: 12px;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 10px 8px;
   border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--board-surface);
 }
 
-.backButton {
-  padding: 6px 12px;
+.navButton,
+.toolButton {
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
   border: 1px solid var(--slot-border);
-  border-radius: 6px;
   background-color: var(--slot-recessed);
   color: var(--text-primary);
   font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
+  transition:
+    background-color var(--motion-press) var(--motion-easing),
+    border-color var(--motion-press) var(--motion-easing),
+    transform var(--motion-press) var(--motion-easing);
+}
+
+.navButton:hover,
+.toolButton:hover {
+  border-color: var(--board-frame);
+}
+
+.navButton:active,
+.toolButton:active {
+  transform: translateY(1px);
+}
+
+.toolConfirming {
+  background-color: var(--piece-amber);
+  color: var(--piece-amber-text);
+  border-color: var(--piece-amber-border);
+  font-weight: 600;
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
 }
 
 .title {
   margin: 0;
   font-size: 16px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
-.hint {
-  margin: 16px 0 0;
+.subtitle {
+  font-size: 11px;
+  line-height: 1.25;
   color: var(--text-muted);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.desktopProgress {
+  display: none;
+}
+
+.mobileProgress {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.progressBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  transition:
+    background-color var(--motion-transition) var(--motion-easing),
+    border-color var(--motion-transition) var(--motion-easing),
+    transform var(--motion-transition) var(--motion-easing);
+}
+
+.dotEmpty {
+  background-color: var(--slot-recessed);
+  border: 1.5px solid var(--slot-border);
+}
+
+.dotCurrent {
+  background-color: var(--board-surface);
+  border: 2px solid var(--board-frame);
+  transform: scale(1.15);
+}
+
+.dotUsed {
+  background-color: var(--text-muted);
+  border: 1.5px solid var(--text-primary);
+}
+
+.dotWon {
+  background-color: var(--piece-green);
+  border: 1.5px solid var(--piece-green-border);
+  transform: scale(1.15);
+}
+
+.progressText {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.bottomDock {
+  flex: 0 0 auto;
+  padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border-subtle);
+  background-color: var(--board-surface);
+}
+
+@media (max-width: 359px) {
+  .header {
+    padding: 8px 6px;
+    gap: 4px;
+  }
+
+  .navButton,
+  .toolButton {
+    padding: 0 7px;
+    font-size: 11px;
+  }
+
+  .headerActions {
+    gap: 4px;
+  }
+}
+
+@media (min-width: 768px) {
+  .backdrop {
+    padding: 20px 24px;
+  }
+
+  .notebook {
+    max-width: 940px;
+    border-radius: 14px;
+    border: 1px solid var(--border-subtle);
+    box-shadow: 0 12px 32px color-mix(in srgb, var(--text-primary) 8%, transparent);
+  }
+
+  .header {
+    padding: 14px 20px;
+  }
+
+  .navButton,
+  .toolButton {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  .title {
+    font-size: 18px;
+  }
+
+  .subtitle {
+    font-size: 12px;
+  }
+
+  .desktopProgress {
+    display: block;
+    flex: 0 0 auto;
+    padding: 10px 20px 6px;
+    border-bottom: 1px solid var(--border-subtle);
+    background-color: var(--board-surface);
+  }
+
+  .mobileProgress {
+    display: none;
+  }
+
+  .bottomDock {
+    padding: 12px 20px 14px;
+  }
 }

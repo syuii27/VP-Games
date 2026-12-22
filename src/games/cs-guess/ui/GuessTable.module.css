@@ -1,0 +1,310 @@
+.section {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 6px 8px;
+}
+
+.tableInner {
+  width: 100%;
+}
+
+.headerRow,
+.dataRow {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 18.5fr)
+    minmax(0, 14.5fr)
+    minmax(0, 13.5fr)
+    minmax(0, 10.5fr)
+    minmax(0, 12.5fr)
+    minmax(0, 9.5fr)
+    minmax(0, 10.5fr)
+    minmax(0, 10.5fr);
+  gap: 3px;
+  align-items: stretch;
+}
+
+.headerRow {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  padding: 8px 0 6px;
+  background-color: var(--board-surface);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.headerCell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text-muted);
+  padding: 2px 1px;
+}
+
+.bodyRows {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 6px;
+}
+
+.dataRow {
+  position: relative;
+  animation: rowEnter var(--motion-transition) var(--motion-easing) both;
+}
+
+.winningRow::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 10px;
+  border: 2px solid var(--piece-green-border);
+  pointer-events: none;
+  opacity: 0;
+  animation: settleRing 520ms var(--motion-easing) forwards;
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 40px;
+  padding: 4px 2px;
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 500;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  transition:
+    background-color var(--motion-transition) var(--motion-easing),
+    border-color var(--motion-transition) var(--motion-easing);
+}
+
+.nicknameCell {
+  font-weight: 600;
+  justify-content: center;
+}
+
+.numericCell {
+  font-variant-numeric: tabular-nums;
+  gap: 1px;
+  word-break: normal;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+.cellText {
+  display: block;
+  max-width: 100%;
+}
+
+.arrow {
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.cellExact {
+  background-color: var(--piece-green);
+  color: var(--piece-green-text);
+  border: 1.5px solid var(--piece-green-border);
+}
+
+.cellClose {
+  background-color: var(--piece-amber);
+  color: var(--piece-amber-text);
+  border: 1.5px dashed var(--piece-amber-border);
+}
+
+.cellMiss {
+  background-color: var(--slot-recessed);
+  color: var(--text-primary);
+  border: 1px solid var(--slot-border);
+}
+
+.cellReveal {
+  background-color: var(--board-surface);
+  color: var(--text-primary);
+  border: 1.5px solid var(--board-frame);
+}
+
+.labelFull {
+  display: none;
+}
+
+.labelShort {
+  display: inline;
+}
+
+.emptyCard {
+  margin: 14px 4px 8px;
+  padding: 16px 14px;
+  border-radius: 10px;
+  background-color: var(--slot-recessed);
+  border: 1px solid var(--border-subtle);
+}
+
+.emptyLead {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.legendRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.legendPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 500;
+}
+
+.revealBlock {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.revealTag {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--board-frame);
+}
+
+.sentinel {
+  height: 1px;
+}
+
+/* Ultra-narrow screens (< 360px, e.g. 320px): graceful horizontal scroll with sticky Nickname column */
+@media (max-width: 359px) {
+  .section {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tableInner {
+    min-width: 452px;
+  }
+
+  .stickyCol {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    box-shadow: 2px 0 0 var(--board-surface);
+  }
+
+  .headerRow .stickyCol {
+    z-index: 5;
+    background-color: var(--board-surface);
+  }
+}
+
+/* Desktop & tablet (>= 768px): full names, relaxed padding and wider typography */
+@media (min-width: 768px) {
+  .section {
+    padding: 0 20px 12px;
+  }
+
+  .headerRow,
+  .dataRow {
+    grid-template-columns:
+      minmax(0, 1.5fr)
+      minmax(0, 1.6fr)
+      minmax(0, 1.35fr)
+      minmax(0, 0.85fr)
+      minmax(0, 1fr)
+      minmax(0, 0.95fr)
+      minmax(0, 0.95fr)
+      minmax(0, 0.85fr);
+    gap: 8px;
+  }
+
+  .headerCell {
+    font-size: 12px;
+    line-height: 1.4;
+    padding: 4px 4px;
+  }
+
+  .bodyRows {
+    gap: 8px;
+    padding-top: 10px;
+  }
+
+  .cell {
+    min-height: 46px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .arrow {
+    font-size: 13px;
+    margin-left: 2px;
+  }
+
+  .labelFull {
+    display: inline;
+  }
+
+  .labelShort {
+    display: none;
+  }
+
+  .emptyCard {
+    margin: 20px 0 8px;
+    padding: 20px;
+  }
+
+  .emptyLead {
+    font-size: 14px;
+  }
+}
+
+@keyframes rowEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes settleRing {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.99);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.015);
+  }
+}
+
+:global([data-reduced-motion='true']) .dataRow {
+  animation: none;
+}
+
+:global([data-reduced-motion='true']) .winningRow::after {
+  animation: none;
+  opacity: 0;
+}
