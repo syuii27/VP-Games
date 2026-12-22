@@ -9,20 +9,20 @@
 
 ## 当前状态
 
-阶段一纯前端垂直切片已全部完成，并达成可部署静态站点形态：主页 `src/playroom/` 书桌窗景低模 3D 场景（按需渲染、透明 DOM 焦点叠加、占位轻反馈、WebGL 不可用与运行中 `webglcontextlost`/`restored` 2D 降级）、`src/app/` 持久 canvas 暂停/恢复、镜头推近与 2D 纸面阻尼过渡、空闲预取及第 1 款游戏「弗一把」全部通过 `npm run check`（8 个测试文件、44 项测试）与实机浏览器多维度核验（含日间、预留夜间色板与灯光、黑白灰度、`prefers-reduced-motion` 及拆包隔离）。
+阶段一纯前端垂直切片已全部完成并经实机体验打磨，达成可部署静态站点形态：主页 `src/playroom/` 书桌窗景低模 3D 场景（含昼夜实时切换与台灯开关、临界阻尼弹簧物件交互、亚像素零抖动标签投影、按需渲染与 2D 降级）、`src/app/` 镜头推近与 2D 纸面重叠阻尼过渡及第 1 款游戏「弗一把」（含局内昼夜切换）均已通过 `npm run check`（8 个测试文件、44 项测试）与多状态实机浏览器核验。
 
 ## 最近完成
 
-完成阶段一第 2 步（壳层过渡编排、夜间模式校验与全量验收）：
+针对实机使用反馈完成四项交互、视觉与昼夜体验专项打磨：
 
-- 壳层过渡与性能拆包（`src/app/App.tsx`、`src/app/App.module.css`）：进入游戏时并行触发 `playroom.focusOn(entryId)` 镜头推近与游戏块加载，通过模块与已解析组件缓存消除 `Suspense` 微任务闪烁；2D 纸面以 `250ms` 阻尼淡入并调用 `playroom.pause()` 保留 WebGL canvas；返回主页时同步执行 2D 阻尼淡出与 `playroom.resume()` 镜头复位；主页首帧就绪后利用浏览器空闲时间预取 `cs-guess` chunk；直达或刷新 `#/cs-guess` 仍保持零 Three.js 加载。
-- 夜间视觉校准与渲染器边界加固（`src/playroom/materials.ts`、`src/playroom/sceneBuilder.ts`、`src/playroom/renderer.ts`、`src/playroom/index.ts`）：修复夜间模式下接触阴影/伪 AO 误用浅色 `text-primary` 导致的泛白问题，改为锚定深色结构 Token；校准夜间冷靛灰环境漫反射、暖色台灯局部点光源与灯罩内发光柔光球；为单例 `WebGLRenderer` 增加租约回收通知与离屏/零尺寸 `ResizeObserver` 防护，并补充单例 canvas 重挂载后的首帧合成保障。
-- 上线元数据与对比度守卫（`index.html`、`src/styles/tokens.ts`、`tests/tokens-contrast.test.ts`、`tests/playroom.test.ts`）：补齐内联 SVG favicon、页面描述、`viewport-fit=cover` 与随主题同步的 `<meta name="theme-color">`；新增昼夜两套语义 Token 的 WCAG AA 数学对比度测试（正文/次要字与四组功能色均 `>= 4.5:1`，`focus-ring` 非文本对比度 `>= 3:1`）及夜间 3D 点光场景单测。
-- 全量实机核验：通过 `npm run check` 并在无头 Chromium/Edge 实机核验直达 `#/cs-guess` 零 `playroom` 加载、主页 1200ms 静止零重绘与 `CsGuessGame` 空闲预取、进出游戏复用同一 canvas、实时 `WEBGL_lose_context` 降级与恢复、`prefers-reduced-motion` 即时切换、黑白灰度下主页与游戏盘面层级，以及夜间模式下 3D 桌面/竖屏、2D 降级与「弗一把」对局截图。
+- 实时昼夜切换闭环（`src/styles/theme.ts`、`src/playroom/materials.ts`、`src/playroom/sceneBuilder.ts`、`src/playroom/index.ts`、`src/games/cs-guess/ui/CsGuessGame.tsx`）：新增全站昼夜状态与 `vp:theme:v1` 本地持久化；主页点击 3D 桌面台灯或右上角日月图标按钮、以及「弗一把」顶栏左侧日月图标按钮均可实时切换「暖阳木桌 ⇄ 暖灯胡桃夜」并跨视图同步，3D 场景原地更新材质色值、天色渐变、接触阴影色调与方向光/暖色点光源（不重建 WebGL 上下文）。
+- 零抖动亚像素标签追踪（`src/playroom/sceneBuilder.ts`、`src/playroom/index.ts`、`src/playroom/playroom.module.css`）：改为预计算手账本静止局部 8 角点与独立固定标签锚点，移除 `Math.round` 整像素取整与每帧 `Box3.setFromObject` 动态重算，以原子化浮点 `translate3d(..., 0)` 同步 GPU 合成，并收柔鼠标微倾幅度和阻尼；实机 17 点水平扫动验证 `maxWidthDiff = 0`、位移增量平滑单调零来回跳动。
+- 物件交互手感升级（`src/playroom/sceneBuilder.ts`、`src/playroom/index.ts`）：为所有可点 3D 物件补充悬停 `pointer` 手型光标、悬停微反馈与 `pointerdown` 按压阻尼；将僵硬的单轴正弦抖动替换为临界阻尼弹簧驱动：台灯灯罩按下回弹并切换昼夜、盆栽轻压微扁后 7 片叶片分层自然轻摇、搁板书本与器皿绕各自底边贴板轻晃、手账本悬停与按压时双页微幅舒展呼应。
+- 重叠丝滑过渡（`src/playroom/index.ts`、`src/app/App.tsx`、`src/app/App.module.css`）：用确定性零回弹 `easeOutCalm` 曲线替代拖尾指数衰减，进入游戏时镜头 `340ms` 顺滑推进并在 `44%` 处无停顿衔接 2D 纸面微缩放淡入；返回主页时 2D 淡出与 `320ms` 镜头拉远并行、手账标签延后至 `56%` 处柔和淡回；同步更新 `REQUIREMENTS.md`、`DECISIONS.md`、`docs/style-guide.md` 与 `docs/architecture.md`。
 
 ## 下一步
 
-与用户讨论并确认静态托管部署方案（及是否推送至远端），或按 `REQUIREMENTS.md` 规划下一阶段扩展（如开启昼夜切换交互、扩充第 2 款小游戏）。
+与用户讨论并确认静态托管部署方案（及是否推送至远端），或按 `REQUIREMENTS.md` 规划下一阶段扩展（如第 2 款小游戏）。
 
 未验证：实体手机系统软键盘真实弹出下的 `visualViewport` 贴合表现（代码已监听并忽略双指缩放，待真机实测）。
 

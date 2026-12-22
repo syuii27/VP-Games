@@ -17,7 +17,7 @@
 
 - `docs/`：专题规范文档。
 - `src/app/`：入口、Hash 视图切换、共用顶栏与主页和游戏之间的过渡编排。
-- `src/styles/`：`tokens.ts`（语义 Token、动效与灯光的单一来源）与全局样式。
+- `src/styles/`：`tokens.ts`（语义 Token、动效与灯光的单一来源）、`theme.ts`（昼夜状态管理、持久化与订阅）、`motion.ts`（减少动效订阅）与全局样式。
 - `src/playroom/`：主页 Three.js 场景，包括程序化几何、灯光、拾取、入口物件与占位物件。
 - `src/games/registry.ts`：游戏登记表。
 - `src/games/cs-guess/`：`engine/`（纯逻辑）、`data/`（名录 JSON）、`schema.ts`（Zod schema 与导出类型）、`poolConfig.ts`（双池可调参数）、`ui/`（2D 纸面界面）。
@@ -32,7 +32,7 @@
 - 游戏模块不 import playroom。
 - engine 为纯函数，当前日期 `now` 与随机源 `rng` 由调用方注入，不接触 React、DOM 与 `localStorage`。
 - registry 每项只含：`id`、展示名、主页入口物件标识、`load: () => import(...)`；`load` 返回的默认导出为 React 组件，接收 `onExit` 回调。
-- playroom 对外暴露挂载、暂停、恢复、`focusOn(entryId): Promise<void>`，并通过 `onEnter(gameId)` 通知入口被触发；app 负责编排镜头推近、切入 2D 纸面与返回主页的过渡。
+- playroom 对外暴露挂载、暂停、恢复、`focusOn(entryId): Promise<void>`、`setTheme(theme)` 与卸载，并通过 `onEnter(gameId)` 通知入口被触发；app 负责编排镜头推近、切入 2D 纸面与返回主页的重叠阻尼过渡。
 - 后续多人接缝只留不建：engine 状态可序列化，操作只用 id，`rng` 可注入种子；阶段一不建传输层抽象，registry 不加多人字段。
 
 ## Token 与动效单一来源
@@ -66,7 +66,7 @@
 
 ## 本地存储
 
-- 键名带命名空间与 schema 版本：`vp:cs-guess:stats:v1` 存战绩统计与防重题队列（人员 id），`vp:cs-guess:save:v1` 存残局；统计项含义见 `docs/game-cs-guess.md`。
+- 键名带命名空间与 schema 版本：`vp:theme:v1` 存整站昼夜偏好（`day` / `night`），`vp:cs-guess:stats:v1` 存战绩统计与防重题队列（人员 id），`vp:cs-guess:save:v1` 存残局；统计项含义见 `docs/game-cs-guess.md`。
 - 残局只存 `targetId`、`guessIds`、`startDate` 与 `dataAsOf`，读取时用当前名录重算每格结果；年龄以 `startDate` 为基准计算。
 - 读取失败、schema 版本不符、`dataAsOf` 不符或目标与已猜人员不在当前池中时，只丢弃残局，保留统计。
 - 所有读写包在 try/catch 中，存储不可用时退回内存，本次会话仍可游玩。

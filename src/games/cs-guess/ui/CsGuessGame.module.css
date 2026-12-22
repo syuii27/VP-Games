@@ -6,6 +6,7 @@
   background-color: var(--env-backdrop);
   color: var(--text-primary);
   overflow: hidden;
+  transition: background-color var(--motion-transition) var(--motion-easing);
 }
 
 .notebook {
@@ -16,6 +17,7 @@
   flex-direction: column;
   background-color: var(--board-surface);
   overflow: hidden;
+  transition: background-color var(--motion-transition) var(--motion-easing);
 }
 
 /* Subtle alpha-only paper grain on the carrier surface; opaque cells naturally shield text */
@@ -47,8 +49,14 @@
   background-color: var(--board-surface);
 }
 
-.backButton {
+.headerLeft {
   justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.backButton {
   display: inline-flex;
   align-items: center;
   gap: 4px;

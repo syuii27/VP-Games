@@ -174,3 +174,45 @@ export function IconRevealMark({ className }: IconProps) {
     </svg>
   );
 }
+
+export function IconSun({ className }: IconProps) {
+  return (
+    <svg
+      className={className}
+      width="17"
+      height="17"
+      viewBox="0 0 18 18"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle cx="9" cy="9" r="3.2" stroke="currentColor" strokeWidth="1.6" />
+      <path
+        d="M9 2.2V3.8M9 14.2V15.8M3.9 3.9L5.05 5.05M12.95 12.95L14.1 14.1M2.2 9H3.8M14.2 9H15.8M3.9 14.1L5.05 12.95M12.95 5.05L14.1 3.9"
+        stroke="currentColor"
+        strokeWidth="1.55"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function IconMoon({ className }: IconProps) {
+  return (
+    <svg
+      className={className}
+      width="17"
+      height="17"
+      viewBox="0 0 18 18"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M14.8 10.9A6.1 6.1 0 0 1 7.1 3.2A6.2 6.2 0 1 0 14.8 10.9Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}

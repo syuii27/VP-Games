@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { prefersReducedMotion } from '../../../styles/motion';
+import { getTheme, subscribeTheme, toggleTheme } from '../../../styles/theme';
+import type { ThemeMode } from '../../../styles/tokens';
 import type { GameComponentProps } from '../../registry';
 import { CS_GUESS_DATASET } from '../data';
 import {
@@ -19,7 +21,7 @@ import { DEFAULT_POOL_CONFIG } from '../poolConfig';
 import { createCsGuessStorage } from '../storage';
 import styles from './CsGuessGame.module.css';
 import { GuessTable } from './GuessTable';
-import { IconBack, IconRestart, IconRules, IconStats } from './Icons';
+import { IconBack, IconMoon, IconRestart, IconRules, IconStats, IconSun } from './Icons';
 import { RulesModal, SettlementModal, StatsModal } from './Modals';
 import { SearchBar } from './SearchBar';
 import { useVisualViewport } from './useVisualViewport';
@@ -116,6 +118,9 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
   const [cancelRevealSignal, setCancelRevealSignal] = useState(0);
   const [lastWinStep, setLastWinStep] = useState<number | null>(null);
   const [lastSubmittedIndex, setLastSubmittedIndex] = useState<number | null>(null);
+  const [theme, setThemeState] = useState<ThemeMode>(() => getTheme());
+
+  useEffect(() => subscribeTheme(setThemeState), []);
 
   const modalTimerRef = useRef<number | null>(null);
   const { viewportHeight, keyboardOffset } = useVisualViewport();
@@ -279,15 +284,26 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
     <div className={styles.backdrop}>
       <div className={styles.notebook}>
         <header className={styles.header}>
-          <button
-            type="button"
-            className={styles.backButton}
-            onClick={onExit}
-            aria-label="返回主页"
-          >
-            <IconBack className={styles.backIcon} />
-            <span>主页</span>
-          </button>
+          <div className={styles.headerLeft}>
+            <button
+              type="button"
+              className={styles.backButton}
+              onClick={onExit}
+              aria-label="返回主页"
+            >
+              <IconBack className={styles.backIcon} />
+              <span>主页</span>
+            </button>
+            <button
+              type="button"
+              className={styles.iconButton}
+              onClick={() => toggleTheme()}
+              aria-label={theme === 'night' ? '切换日间模式' : '切换夜间模式'}
+              title={theme === 'night' ? '切换日间模式' : '切换夜间模式'}
+            >
+              {theme === 'night' ? <IconSun /> : <IconMoon />}
+            </button>
+          </div>
 
           <h1 className={styles.title}>弗一把</h1>
 

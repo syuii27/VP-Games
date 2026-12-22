@@ -17,7 +17,8 @@ import {
 } from '../games/registry';
 import type { PlayroomController } from '../playroom';
 import { prefersReducedMotion } from '../styles/motion';
-import { MOTION_TOKENS, type ThemeMode } from '../styles/tokens';
+import { getTheme } from '../styles/theme';
+import { MOTION_TOKENS } from '../styles/tokens';
 import styles from './App.module.css';
 import { formatHashRoute, parseHashRoute, type AppRoute } from './router';
 
@@ -76,10 +77,6 @@ function scheduleIdleWork(task: () => void): () => void {
   return () => {
     window.clearTimeout(timer);
   };
-}
-
-function readActiveTheme(): ThemeMode {
-  return document.documentElement.dataset.theme === 'night' ? 'night' : 'day';
 }
 
 export function App() {
@@ -256,7 +253,7 @@ export function App() {
       const controller = mountPlayroom({
         container,
         entries: GAME_REGISTRY,
-        theme: readActiveTheme(),
+        theme: getTheme(),
         onEnter: (gameId) => {
           void enterGameRef.current(gameId, true);
         },

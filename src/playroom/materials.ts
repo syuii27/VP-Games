@@ -27,6 +27,7 @@ export interface PlayroomMaterials {
   readonly aoStrip: THREE.MeshBasicMaterial;
   readonly skyColor: THREE.Color;
   readonly backdropColor: THREE.Color;
+  applyTheme(theme: ThemeMode): void;
   dispose(): void;
 }
 
@@ -76,7 +77,6 @@ function createRoundedRectShadowTexture(): THREE.CanvasTexture | null {
     return null;
   }
 
-  // Build soft pillow-shaped falloff for rectangular objects like the open notebook.
   const img = ctx.createImageData(size, size);
   const data = img.data;
   const edge = 0.24;
@@ -125,62 +125,72 @@ function createLinearAoTexture(): THREE.CanvasTexture | null {
   return texture;
 }
 
+function paintSkyGradient(
+  canvas: HTMLCanvasElement,
+  skyHex: string,
+  backdropHex: string,
+): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    return;
+  }
+  const topColor = new THREE.Color(skyHex);
+  const horizonColor = new THREE.Color(skyHex).lerp(new THREE.Color(backdropHex), 0.42);
+  const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  grad.addColorStop(0, topColor.getStyle());
+  grad.addColorStop(0.75, horizonColor.getStyle());
+  grad.addColorStop(1, horizonColor.getStyle());
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
 function createSkyGradientTexture(
   skyHex: string,
   backdropHex: string,
-): THREE.CanvasTexture | null {
+): { canvas: HTMLCanvasElement; texture: THREE.CanvasTexture } | null {
   if (typeof document === 'undefined') {
     return null;
   }
   const canvas = document.createElement('canvas');
   canvas.width = 16;
   canvas.height = 128;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    return null;
-  }
-  const topColor = new THREE.Color(skyHex);
-  const horizonColor = new THREE.Color(skyHex).lerp(new THREE.Color(backdropHex), 0.42);
-  const grad = ctx.createLinearGradient(0, 0, 0, 128);
-  grad.addColorStop(0, topColor.getStyle());
-  grad.addColorStop(0.75, horizonColor.getStyle());
-  grad.addColorStop(1, horizonColor.getStyle());
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 16, 128);
+  paintSkyGradient(canvas, skyHex, backdropHex);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.needsUpdate = true;
-  return texture;
+  return { canvas, texture };
 }
 
-export function createPlayroomMaterials(theme: ThemeMode = 'day'): PlayroomMaterials {
-  const palette = THEME_PALETTES[theme];
+function computeShadowTint(theme: ThemeMode, token: (name: TokenName) => string): THREE.Color {
+  // Always anchor contact shadow & AO tint to dark structural tokens in both day and night
+  // (never text-primary in night mode, where text-primary inverts to light cream).
+  return theme === 'day'
+    ? new THREE.Color(token('text-primary')).lerp(new THREE.Color(token('env-desk-border')), 0.45)
+    : new THREE.Color(token('env-sky')).lerp(new THREE.Color(token('env-desk-border')), 0.45);
+}
+
+export function createPlayroomMaterials(initialTheme: ThemeMode = 'day'): PlayroomMaterials {
+  const palette = THEME_PALETTES[initialTheme];
   const token = (name: TokenName): string => palette[name];
 
   const radialShadowTex = createRadialShadowTexture();
   const rectShadowTex = createRoundedRectShadowTexture();
   const aoStripTex = createLinearAoTexture();
-  const skyGradTex = createSkyGradientTexture(token('env-sky'), token('env-backdrop'));
-
-  // Always anchor contact shadow & AO tint to dark structural tokens in both day and night
-  // (never text-primary in night mode, where text-primary inverts to light cream).
-  const shadowTint =
-    theme === 'day'
-      ? new THREE.Color(token('text-primary')).lerp(new THREE.Color(token('env-desk-border')), 0.45)
-      : new THREE.Color(token('env-sky')).lerp(new THREE.Color(token('env-desk-border')), 0.45);
+  const skyGrad = createSkyGradientTexture(token('env-sky'), token('env-backdrop'));
+  const shadowTint = computeShadowTint(initialTheme, token);
 
   const materials: PlayroomMaterials = {
     wall: createMatteMaterial(token('env-backdrop'), 0.96),
     sky: new THREE.MeshBasicMaterial({
-      color: skyGradTex ? new THREE.Color(1, 1, 1) : new THREE.Color(token('env-sky')),
-      map: skyGradTex,
+      color: skyGrad ? new THREE.Color(1, 1, 1) : new THREE.Color(token('env-sky')),
+      map: skyGrad?.texture ?? null,
       toneMapped: false,
     }),
     skyCloud: new THREE.MeshBasicMaterial({
       color: new THREE.Color(token('board-surface')),
       transparent: true,
-      opacity: theme === 'day' ? 0.62 : 0.14,
+      opacity: initialTheme === 'day' ? 0.62 : 0.16,
       depthWrite: false,
       toneMapped: false,
     }),
@@ -195,9 +205,11 @@ export function createPlayroomMaterials(theme: ThemeMode = 'day'): PlayroomMater
     placeholderA: createMatteMaterial(token('placeholder-a'), 0.93),
     placeholderB: createMatteMaterial(token('placeholder-b'), 0.93),
     lampDiffuser: new THREE.MeshStandardMaterial({
-      color: new THREE.Color(theme === 'night' ? token('env-light-key') : token('slot-recessed')),
+      color: new THREE.Color(
+        initialTheme === 'night' ? token('env-light-key') : token('slot-recessed'),
+      ),
       emissive: new THREE.Color(token('env-light-key')),
-      emissiveIntensity: theme === 'night' ? 1.15 : 0,
+      emissiveIntensity: initialTheme === 'night' ? 1.15 : 0,
       roughness: 0.9,
       metalness: 0,
     }),
@@ -208,34 +220,83 @@ export function createPlayroomMaterials(theme: ThemeMode = 'day'): PlayroomMater
     pieceBlue: createMatteMaterial(token('piece-blue'), 0.88),
     textPrimary: createMatteMaterial(token('text-primary'), 0.94),
     contactShadowRadial: new THREE.MeshBasicMaterial({
-      color: shadowTint,
+      color: shadowTint.clone(),
       map: radialShadowTex,
       transparent: true,
-      opacity: theme === 'day' ? 0.18 : 0.38,
+      opacity: initialTheme === 'day' ? 0.18 : 0.38,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -1,
     }),
     contactShadowRect: new THREE.MeshBasicMaterial({
-      color: shadowTint,
+      color: shadowTint.clone(),
       map: rectShadowTex,
       transparent: true,
-      opacity: theme === 'day' ? 0.22 : 0.42,
+      opacity: initialTheme === 'day' ? 0.22 : 0.42,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -1,
     }),
     aoStrip: new THREE.MeshBasicMaterial({
-      color: shadowTint,
+      color: shadowTint.clone(),
       map: aoStripTex,
       transparent: true,
-      opacity: theme === 'day' ? 0.11 : 0.3,
+      opacity: initialTheme === 'day' ? 0.11 : 0.3,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -1,
     }),
     skyColor: new THREE.Color(token('env-sky')),
     backdropColor: new THREE.Color(token('env-backdrop')),
+    applyTheme(nextTheme: ThemeMode) {
+      const nextPalette = THEME_PALETTES[nextTheme];
+      const nextToken = (name: TokenName): string => nextPalette[name];
+
+      materials.wall.color.set(nextToken('env-backdrop'));
+      if (skyGrad) {
+        paintSkyGradient(skyGrad.canvas, nextToken('env-sky'), nextToken('env-backdrop'));
+        skyGrad.texture.needsUpdate = true;
+      } else {
+        materials.sky.color.set(nextToken('env-sky'));
+      }
+      materials.skyCloud.color.set(nextToken('board-surface'));
+      materials.skyCloud.opacity = nextTheme === 'day' ? 0.62 : 0.16;
+
+      materials.desk.color.set(nextToken('env-desk'));
+      materials.deskBorder.color.set(nextToken('env-desk-border'));
+      materials.windowFrame.color.set(nextToken('board-surface'));
+      materials.boardFrame.color.set(nextToken('board-frame'));
+      materials.boardSurface.color.set(nextToken('board-surface'));
+      materials.slotRecessed.color.set(nextToken('slot-recessed'));
+      materials.slotBorder.color.set(nextToken('slot-border'));
+      materials.borderSubtle.color.set(nextToken('border-subtle'));
+      materials.placeholderA.color.set(nextToken('placeholder-a'));
+      materials.placeholderB.color.set(nextToken('placeholder-b'));
+
+      materials.lampDiffuser.color.set(
+        nextTheme === 'night' ? nextToken('env-light-key') : nextToken('slot-recessed'),
+      );
+      materials.lampDiffuser.emissive.set(nextToken('env-light-key'));
+      materials.lampDiffuser.emissiveIntensity = nextTheme === 'night' ? 1.15 : 0;
+
+      materials.pieceRed.color.set(nextToken('piece-red'));
+      materials.pieceRedBorder.color.set(nextToken('piece-red-border'));
+      materials.pieceAmber.color.set(nextToken('piece-amber'));
+      materials.pieceGreen.color.set(nextToken('piece-green'));
+      materials.pieceBlue.color.set(nextToken('piece-blue'));
+      materials.textPrimary.color.set(nextToken('text-primary'));
+
+      const nextShadowTint = computeShadowTint(nextTheme, nextToken);
+      materials.contactShadowRadial.color.copy(nextShadowTint);
+      materials.contactShadowRadial.opacity = nextTheme === 'day' ? 0.18 : 0.38;
+      materials.contactShadowRect.color.copy(nextShadowTint);
+      materials.contactShadowRect.opacity = nextTheme === 'day' ? 0.22 : 0.42;
+      materials.aoStrip.color.copy(nextShadowTint);
+      materials.aoStrip.opacity = nextTheme === 'day' ? 0.11 : 0.3;
+
+      materials.skyColor.set(nextToken('env-sky'));
+      materials.backdropColor.set(nextToken('env-backdrop'));
+    },
     dispose() {
       const disposableMaterials: THREE.Material[] = [
         materials.wall,
@@ -268,7 +329,7 @@ export function createPlayroomMaterials(theme: ThemeMode = 'day'): PlayroomMater
       radialShadowTex?.dispose();
       rectShadowTex?.dispose();
       aoStripTex?.dispose();
-      skyGradTex?.dispose();
+      skyGrad?.texture.dispose();
     },
   };
 

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { GameRegistryEntry } from '../games/registry';
 import { prefersReducedMotion, subscribeReducedMotion } from '../styles/motion';
+import { getTheme, subscribeTheme, toggleTheme } from '../styles/theme';
 import { MOTION_TOKENS, type ThemeMode } from '../styles/tokens';
 import {
   applyMicroTilt,
@@ -19,6 +20,7 @@ import {
   buildPlayroomScene,
   type PlayroomEntryRig,
   type PlayroomPlaceholderRig,
+  type SpringState,
 } from './sceneBuilder';
 
 export interface PlayroomMountOptions {
@@ -32,6 +34,7 @@ export interface PlayroomController {
   pause(): void;
   resume(): void;
   focusOn(entryId: string): Promise<void>;
+  setTheme(theme: ThemeMode): void;
   dispose(): void;
 }
 
@@ -39,6 +42,7 @@ interface OverlayBinding {
   readonly entry: GameRegistryEntry;
   readonly rig: PlayroomEntryRig;
   readonly button: HTMLButtonElement;
+  readonly tagAnchor: HTMLSpanElement;
   hovered: boolean;
   focused: boolean;
   pressed: boolean;
@@ -46,19 +50,59 @@ interface OverlayBinding {
   lastTop: number;
   lastWidth: number;
   lastHeight: number;
+  lastTagRelX: number;
+  lastTagRelY: number;
+}
+
+interface CameraTransition {
+  readonly fromPos: THREE.Vector3;
+  readonly fromTarget: THREE.Vector3;
+  readonly toPos: THREE.Vector3;
+  readonly toTarget: THREE.Vector3;
+  readonly durationSec: number;
+  readonly handoffProgress: number;
+  readonly revealOverlayProgress: number | null;
+  elapsedSec: number;
+  handoffFired: boolean;
+  overlayRevealed: boolean;
 }
 
 const TAP_DRAG_THRESHOLD_PX = 10;
-const SETTLE_EPSILON = 0.0006;
-const FOCUS_SETTLE_DISTANCE = 0.04;
-const FOCUS_SAFETY_TIMEOUT_MS = 450;
+const SETTLE_EPSILON = 0.0005;
 const MIN_OVERLAY_TOUCH_PX = 48;
+const FOCUS_GLIDE_DURATION_SEC = 0.34;
+const FOCUS_HANDOFF_PROGRESS = 0.44;
+const RETURN_GLIDE_DURATION_SEC = 0.32;
+const RETURN_OVERLAY_REVEAL_PROGRESS = 0.56;
+const FOCUS_SAFETY_TIMEOUT_MS = 380;
 
-const CORNER_TEMP = new THREE.Vector3();
-const BOX_TEMP = new THREE.Box3();
+// Critically-damped spring constants for smooth clay-toy prop feel (zero harsh bounce).
+const PROP_SPRING_STIFFNESS = 140;
+const PROP_SPRING_DAMPING = 22;
+
+const POINT_TEMP = new THREE.Vector3();
 
 function cls(...names: ReadonlyArray<string | undefined>): string {
   return names.filter(Boolean).join(' ');
+}
+
+/** Calm zero-overshoot ease-out matching CSS cubic-bezier(0.22, 1, 0.36, 1). */
+function easeOutCalm(t: number): number {
+  const clamped = THREE.MathUtils.clamp(t, 0, 1);
+  return 1 - Math.pow(1 - clamped, 3.2);
+}
+
+/** Advances a damped spring; returns true if still in motion. */
+function stepSpring(spring: SpringState, dt: number): boolean {
+  const force = -PROP_SPRING_STIFFNESS * spring.value - PROP_SPRING_DAMPING * spring.velocity;
+  spring.velocity += force * dt;
+  spring.value += spring.velocity * dt;
+  if (Math.abs(spring.value) < 0.0006 && Math.abs(spring.velocity) < 0.002) {
+    spring.value = 0;
+    spring.velocity = 0;
+    return false;
+  }
+  return true;
 }
 
 function buildBrandMark(): HTMLElement {
@@ -78,42 +122,79 @@ function buildBrandMark(): HTMLElement {
   return header;
 }
 
-function projectRigBoundsToViewport(
+function renderThemeIconSvg(theme: ThemeMode): string {
+  if (theme === 'night') {
+    // Sun icon indicates switching back to day mode.
+    return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>';
+  }
+  // Crescent moon icon indicates switching to warm lamp night mode.
+  return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 14.8A8.4 8.4 0 0 1 9.2 3.6a8.5 8.5 0 1 0 11.2 11.2Z"/></svg>';
+}
+
+function buildThemeToggleButton(
+  initialTheme: ThemeMode,
+  onClick: () => void,
+): { button: HTMLButtonElement; sync: (theme: ThemeMode) => void } {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = cls(styles.themeToggleButton);
+  button.dataset.themeToggle = 'true';
+
+  const sync = (theme: ThemeMode): void => {
+    const label = theme === 'night' ? '切换日间模式' : '切换夜间模式';
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    button.innerHTML = renderThemeIconSvg(theme);
+  };
+
+  sync(initialTheme);
+  button.addEventListener('click', onClick);
+  return { button, sync };
+}
+
+interface ProjectedOverlay {
+  readonly left: number;
+  readonly top: number;
+  readonly boxW: number;
+  readonly boxH: number;
+  readonly tagRelX: number;
+  readonly tagRelY: number;
+}
+
+/**
+ * Projects fixed local-space notebook corners and a single fixed desk anchor
+ * using continuous subpixel coordinates so pointer micro-tilt never induces
+ * integer pixel snapping or AABB oscillation on the label pill.
+ */
+function projectRigOverlaySubpixel(
   rig: PlayroomEntryRig,
   camera: THREE.PerspectiveCamera,
   width: number,
   height: number,
-): { left: number; top: number; boxW: number; boxH: number } | null {
-  rig.root.updateWorldMatrix(true, true);
-  BOX_TEMP.setFromObject(rig.boundsTarget);
-  if (BOX_TEMP.isEmpty()) {
-    return null;
-  }
+): ProjectedOverlay | null {
+  rig.root.updateWorldMatrix(true, false);
+  const matrix = rig.root.matrixWorld;
 
-  const { min, max } = BOX_TEMP;
   let minX = Number.POSITIVE_INFINITY;
   let minY = Number.POSITIVE_INFINITY;
   let maxX = Number.NEGATIVE_INFINITY;
   let maxY = Number.NEGATIVE_INFINITY;
 
-  for (let ix = 0; ix < 2; ix++) {
-    const x = ix === 0 ? min.x : max.x;
-    for (let iy = 0; iy < 2; iy++) {
-      const y = iy === 0 ? min.y : max.y;
-      for (let iz = 0; iz < 2; iz++) {
-        const z = iz === 0 ? min.z : max.z;
-        CORNER_TEMP.set(x, y, z).project(camera);
-        const sx = (CORNER_TEMP.x * 0.5 + 0.5) * width;
-        const sy = (-CORNER_TEMP.y * 0.5 + 0.5) * height;
-        if (sx < minX) minX = sx;
-        if (sx > maxX) maxX = sx;
-        if (sy < minY) minY = sy;
-        if (sy > maxY) maxY = sy;
-      }
-    }
+  for (const corner of rig.localBoundsCorners) {
+    POINT_TEMP.copy(corner).applyMatrix4(matrix).project(camera);
+    const sx = (POINT_TEMP.x * 0.5 + 0.5) * width;
+    const sy = (-POINT_TEMP.y * 0.5 + 0.5) * height;
+    if (sx < minX) minX = sx;
+    if (sx > maxX) maxX = sx;
+    if (sy < minY) minY = sy;
+    if (sy > maxY) maxY = sy;
   }
 
-  if (!Number.isFinite(minX) || !Number.isFinite(minY)) {
+  POINT_TEMP.copy(rig.labelAnchorLocal).applyMatrix4(matrix).project(camera);
+  const anchorX = (POINT_TEMP.x * 0.5 + 0.5) * width;
+  const anchorY = (-POINT_TEMP.y * 0.5 + 0.5) * height;
+
+  if (!Number.isFinite(minX) || !Number.isFinite(anchorX)) {
     return null;
   }
 
@@ -126,18 +207,24 @@ function projectRigBoundsToViewport(
   const clampedW = Math.min(rawW, Math.max(MIN_OVERLAY_TOUCH_PX, width - 16));
   const clampedH = Math.min(rawH, Math.max(MIN_OVERLAY_TOUCH_PX, height - 16));
   const left = THREE.MathUtils.clamp(rawLeft, 8, Math.max(8, width - clampedW - 8));
-  const top = THREE.MathUtils.clamp(rawTop, 8, Math.max(8, height - clampedH - 34));
+  const top = THREE.MathUtils.clamp(rawTop, 8, Math.max(8, height - clampedH - 36));
+
+  const clampedAnchorX = THREE.MathUtils.clamp(anchorX, 44, Math.max(44, width - 44));
+  const clampedAnchorY = THREE.MathUtils.clamp(anchorY + 6, 16, Math.max(16, height - 38));
 
   return {
-    left: Math.round(left),
-    top: Math.round(top),
-    boxW: Math.round(clampedW),
-    boxH: Math.round(clampedH),
+    left,
+    top,
+    boxW: clampedW,
+    boxH: clampedH,
+    tagRelX: clampedAnchorX - left,
+    tagRelY: clampedAnchorY - top,
   };
 }
 
 export function mountPlayroom(options: PlayroomMountOptions): PlayroomController {
-  const { container, entries, onEnter, theme = 'day' } = options;
+  const { container, entries, onEnter } = options;
+  let activeTheme: ThemeMode = options.theme ?? getTheme();
   container.replaceChildren();
 
   const stage = document.createElement('div');
@@ -145,7 +232,11 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   stage.dataset.playroomStage = 'true';
 
   const brandMark = buildBrandMark();
-  stage.appendChild(brandMark);
+  const themeToggle = buildThemeToggleButton(activeTheme, () => {
+    toggleTheme();
+  });
+
+  stage.append(brandMark, themeToggle.button);
   container.appendChild(stage);
 
   let fallbackEl: HTMLElement | null = null;
@@ -196,19 +287,28 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   const acquired = acquirePlayroomRenderer(leaseCallbacks);
   if (!acquired) {
     showFallback('unavailable');
+    const unsubFallbackTheme = subscribeTheme((next) => {
+      activeTheme = next;
+      themeToggle.sync(next);
+    });
     return {
       pause() {},
       resume() {},
       async focusOn() {},
+      setTheme(next: ThemeMode) {
+        activeTheme = next;
+        themeToggle.sync(next);
+      },
       dispose() {
         disposed = true;
+        unsubFallbackTheme();
         container.replaceChildren();
       },
     };
   }
 
   const { renderer } = acquired;
-  const built = buildPlayroomScene(theme);
+  const built = buildPlayroomScene(activeTheme);
 
   const canvasLayer = document.createElement('div');
   canvasLayer.className = cls(styles.canvasLayer);
@@ -250,12 +350,25 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   let currentTiltX = 0;
   let currentTiltY = 0;
   let focusedEntryId: string | null = null;
+  let activeTransition: CameraTransition | null = null;
   let pendingFocusResolvers: Array<() => void> = [];
   let focusSafetyTimer: number | null = null;
 
   let rafId: number | null = null;
   let lastFrameTime = 0;
   let renderedFrames = 0;
+
+  const setOverlayVisible = (visible: boolean): void => {
+    const hiddenCls = styles.overlayLayerHidden;
+    if (!hiddenCls) {
+      return;
+    }
+    if (visible) {
+      overlayLayer.classList.remove(hiddenCls);
+    } else {
+      overlayLayer.classList.add(hiddenCls);
+    }
+  };
 
   const resolvePendingFocus = (): void => {
     if (focusSafetyTimer !== null) {
@@ -288,9 +401,12 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     button.dataset.entryId = entry.entryId;
     button.setAttribute('aria-label', `进入游戏：${entry.name}`);
 
+    const tagAnchor = document.createElement('span');
+    tagAnchor.className = cls(styles.entryTagAnchor);
+    tagAnchor.setAttribute('aria-hidden', 'true');
+
     const tag = document.createElement('span');
     tag.className = cls(styles.entryTag);
-    tag.setAttribute('aria-hidden', 'true');
 
     const dot = document.createElement('span');
     dot.className = cls(styles.entryDot);
@@ -304,20 +420,24 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     chevron.textContent = '›';
 
     tag.append(dot, label, chevron);
-    button.appendChild(tag);
+    tagAnchor.appendChild(tag);
+    button.appendChild(tagAnchor);
     overlayLayer.appendChild(button);
 
     const binding: OverlayBinding = {
       entry,
       rig,
       button,
+      tagAnchor,
       hovered: false,
       focused: false,
       pressed: false,
-      lastLeft: -1,
-      lastTop: -1,
-      lastWidth: -1,
-      lastHeight: -1,
+      lastLeft: Number.NaN,
+      lastTop: Number.NaN,
+      lastWidth: Number.NaN,
+      lastHeight: Number.NaN,
+      lastTagRelX: Number.NaN,
+      lastTagRelY: Number.NaN,
     };
     overlayBindings.push(binding);
     overlayByEntryId.set(entry.entryId, binding);
@@ -326,7 +446,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   const syncOverlayBoxes = (): void => {
     camera.updateMatrixWorld();
     for (const binding of overlayBindings) {
-      const box = projectRigBoundsToViewport(
+      const box = projectRigOverlaySubpixel(
         binding.rig,
         camera,
         viewportWidth,
@@ -335,55 +455,51 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
       if (!box) {
         continue;
       }
-      if (
-        box.left !== binding.lastLeft ||
-        box.top !== binding.lastTop ||
-        box.boxW !== binding.lastWidth ||
-        box.boxH !== binding.lastHeight
-      ) {
+      const moved =
+        Number.isNaN(binding.lastLeft) ||
+        Math.abs(box.left - binding.lastLeft) > 0.004 ||
+        Math.abs(box.top - binding.lastTop) > 0.004 ||
+        Math.abs(box.tagRelX - binding.lastTagRelX) > 0.004 ||
+        Math.abs(box.tagRelY - binding.lastTagRelY) > 0.004;
+
+      if (moved) {
         binding.lastLeft = box.left;
         binding.lastTop = box.top;
+        binding.lastTagRelX = box.tagRelX;
+        binding.lastTagRelY = box.tagRelY;
+        binding.button.style.transform = `translate3d(${box.left.toFixed(3)}px, ${box.top.toFixed(3)}px, 0)`;
+        binding.tagAnchor.style.transform = `translate3d(${box.tagRelX.toFixed(3)}px, ${box.tagRelY.toFixed(3)}px, 0)`;
+      }
+      if (
+        Number.isNaN(binding.lastWidth) ||
+        Math.abs(box.boxW - binding.lastWidth) > 0.5 ||
+        Math.abs(box.boxH - binding.lastHeight) > 0.5
+      ) {
         binding.lastWidth = box.boxW;
         binding.lastHeight = box.boxH;
-        binding.button.style.transform = `translate3d(${box.left}px, ${box.top}px, 0)`;
-        binding.button.style.width = `${box.boxW}px`;
-        binding.button.style.height = `${box.boxH}px`;
+        binding.button.style.width = `${box.boxW.toFixed(2)}px`;
+        binding.button.style.height = `${box.boxH.toFixed(2)}px`;
       }
     }
   };
 
-  const getDesiredCameraPose = (): CameraPose => {
-    if (focusedEntryId) {
-      const rig = built.entries.get(focusedEntryId);
-      if (rig) {
-        return computeFocusCameraPose(
-          rig.focusTarget,
-          rig.focusCameraOffset,
-          viewportWidth,
-          viewportHeight,
-        );
-      }
-    }
-    if (reducedMotion) {
-      return restingPose;
-    }
-    return applyMicroTilt(restingPose, { x: currentTiltX, y: currentTiltY });
-  };
-
-  const applyRigTransforms = (rig: PlayroomEntryRig): void => {
-    const netLift = rig.hoverAmount * 0.085 - rig.pressAmount * 0.032;
-    const netTiltX = rig.hoverAmount * 0.048 - rig.pressAmount * 0.015;
-    const scale = 1 - rig.pressAmount * 0.014;
+  const applyEntryRigTransforms = (rig: PlayroomEntryRig): void => {
+    const netLift = rig.hoverAmount * 0.095 - rig.pressAmount * 0.03;
+    const netTiltX = rig.hoverAmount * 0.048 - rig.pressAmount * 0.016;
+    const scale = 1 - rig.pressAmount * 0.016;
 
     rig.liftGroup.position.y = netLift;
     rig.liftGroup.rotation.x = netTiltX;
     rig.liftGroup.scale.setScalar(scale);
 
-    // Subtle bookmark ribbon response paired with lift.
-    rig.ribbonMesh.rotation.x = -rig.hoverAmount * 0.08 + rig.pressAmount * 0.04;
+    // Subtle open-page breathing response when hovering or pressing the notebook.
+    const pageSpread = rig.hoverAmount * 0.02 - rig.pressAmount * 0.012;
+    rig.leftPageGroup.rotation.z = -0.028 - pageSpread;
+    rig.rightPageGroup.rotation.z = 0.028 + pageSpread;
 
-    // Contact shadow softens & widens on lift, tightens & deepens on press.
-    const shadowScale = 1 + rig.hoverAmount * 0.045 - rig.pressAmount * 0.03;
+    rig.ribbonMesh.rotation.x = -rig.hoverAmount * 0.09 + rig.pressAmount * 0.045;
+
+    const shadowScale = 1 + rig.hoverAmount * 0.05 - rig.pressAmount * 0.032;
     rig.contactShadow.scale.set(
       rig.baseShadowScaleX * shadowScale,
       rig.baseShadowScaleZ * shadowScale,
@@ -391,82 +507,163 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     );
     if (rig.contactShadow.material instanceof THREE.MeshBasicMaterial) {
       rig.contactShadow.material.opacity = THREE.MathUtils.clamp(
-        rig.baseShadowOpacity * (1 - rig.hoverAmount * 0.22 + rig.pressAmount * 0.18),
+        rig.baseShadowOpacity * (1 - rig.hoverAmount * 0.24 + rig.pressAmount * 0.2),
         0.08,
         0.55,
       );
     }
   };
 
-  const applyPlaceholderTransform = (rig: PlayroomPlaceholderRig): void => {
-    // Single calm-damped nod/sway arc (zero rebound/overshoot).
-    const offset = Math.sin(rig.nudgePhase * Math.PI) * rig.amplitude;
-    if (rig.axis === 'x') {
-      rig.animatedGroup.rotation.x = rig.restRotationX + offset;
-    } else {
-      rig.animatedGroup.rotation.z = rig.restRotationZ + offset;
+  const applyPlaceholderTransforms = (rig: PlayroomPlaceholderRig): void => {
+    const impulse = rig.spring.value;
+    if (rig.kind === 'lamp') {
+      // Hover lifts shade slightly; press dips shade down like a tactile switch; click nods smoothly.
+      const headDip = -rig.pressAmount * 0.14 + rig.hoverAmount * 0.035 + impulse * 0.24;
+      rig.headGroup.rotation.z = rig.restHeadRotZ + headDip;
+      rig.headGroup.rotation.x = rig.restHeadRotX - rig.pressAmount * 0.05 + impulse * 0.08;
+      rig.upperGroup.rotation.z = -rig.pressAmount * 0.045 + impulse * 0.07;
+      return;
     }
+
+    if (rig.kind === 'plant') {
+      // Soft matte-clay squash on press + organic staggered leaf rustle on release.
+      const squashY = 1 - rig.pressAmount * 0.065 + rig.hoverAmount * 0.015 + impulse * 0.035;
+      const squashXZ = 1 + rig.pressAmount * 0.032 - rig.hoverAmount * 0.006 - impulse * 0.016;
+      rig.scaleGroup.scale.set(squashXZ, squashY, squashXZ);
+      rig.foliageGroup.rotation.z = impulse * 0.11;
+      for (const leaf of rig.leaves) {
+        leaf.mesh.rotation.x =
+          leaf.restTiltX +
+          rig.pressAmount * 0.06 * leaf.phaseBias -
+          rig.hoverAmount * 0.03 * leaf.phaseBias +
+          impulse * 0.14 * leaf.phaseBias;
+      }
+      return;
+    }
+
+    // Shelf keepsakes rock cleanly around their grounded base pivots on the plank.
+    rig.leanBookPivot.rotation.z =
+      rig.restLeanRotZ - rig.pressAmount * 0.045 + rig.hoverAmount * 0.02 + impulse * 0.12;
+    rig.tallBookPivot.rotation.z = -rig.pressAmount * 0.015 + impulse * 0.04;
+    const cupSquashY = 1 - rig.pressAmount * 0.04 + impulse * 0.025;
+    const cupSquashXZ = 1 + rig.pressAmount * 0.02 - impulse * 0.012;
+    rig.vesselPivot.scale.set(cupSquashXZ, cupSquashY, cupSquashXZ);
+    rig.vesselPivot.rotation.z = -impulse * 0.05;
   };
 
   const stepAndRender = (dt: number, snap: boolean): boolean => {
     let needsMoreFrames = false;
 
-    // 1. Update subtle micro-tilt state.
-    const effectiveTiltX = reducedMotion || focusedEntryId ? 0 : targetTiltX;
-    const effectiveTiltY = reducedMotion || focusedEntryId ? 0 : targetTiltY;
-    if (snap) {
-      currentTiltX = effectiveTiltX;
-      currentTiltY = effectiveTiltY;
-    } else {
-      currentTiltX = THREE.MathUtils.damp(currentTiltX, effectiveTiltX, 7.5, dt);
-      currentTiltY = THREE.MathUtils.damp(currentTiltY, effectiveTiltY, 7.5, dt);
-      if (
-        Math.abs(currentTiltX - effectiveTiltX) > SETTLE_EPSILON ||
-        Math.abs(currentTiltY - effectiveTiltY) > SETTLE_EPSILON
-      ) {
-        needsMoreFrames = true;
+    // 1. Update camera: either deterministic smooth transition glide or damped micro-tilt.
+    if (activeTransition) {
+      if (snap || reducedMotion) {
+        currentCamPos.copy(activeTransition.toPos);
+        currentCamTarget.copy(activeTransition.toTarget);
+        if (!activeTransition.handoffFired) {
+          activeTransition.handoffFired = true;
+          resolvePendingFocus();
+        }
+        if (activeTransition.revealOverlayProgress !== null && !activeTransition.overlayRevealed) {
+          activeTransition.overlayRevealed = true;
+          setOverlayVisible(true);
+        }
+        activeTransition = null;
       } else {
+        activeTransition.elapsedSec += dt;
+        const rawProgress = Math.min(1, activeTransition.elapsedSec / activeTransition.durationSec);
+        const eased = easeOutCalm(rawProgress);
+
+        currentCamPos.lerpVectors(activeTransition.fromPos, activeTransition.toPos, eased);
+        currentCamTarget.lerpVectors(
+          activeTransition.fromTarget,
+          activeTransition.toTarget,
+          eased,
+        );
+
+        if (!activeTransition.handoffFired && rawProgress >= activeTransition.handoffProgress) {
+          activeTransition.handoffFired = true;
+          resolvePendingFocus();
+        }
+        if (
+          activeTransition.revealOverlayProgress !== null &&
+          !activeTransition.overlayRevealed &&
+          rawProgress >= activeTransition.revealOverlayProgress
+        ) {
+          activeTransition.overlayRevealed = true;
+          setOverlayVisible(true);
+        }
+
+        if (rawProgress < 1) {
+          needsMoreFrames = true;
+        } else {
+          currentCamPos.copy(activeTransition.toPos);
+          currentCamTarget.copy(activeTransition.toTarget);
+          activeTransition = null;
+        }
+      }
+    } else {
+      const effectiveTiltX = reducedMotion || focusedEntryId ? 0 : targetTiltX;
+      const effectiveTiltY = reducedMotion || focusedEntryId ? 0 : targetTiltY;
+      if (snap) {
         currentTiltX = effectiveTiltX;
         currentTiltY = effectiveTiltY;
-      }
-    }
-
-    // 2. Damp camera position & look target.
-    const desiredPose = getDesiredCameraPose();
-    const camLambda = MOTION_TOKENS.dampLambda;
-    if (snap) {
-      currentCamPos.copy(desiredPose.position);
-      currentCamTarget.copy(desiredPose.target);
-    } else {
-      currentCamPos.x = THREE.MathUtils.damp(currentCamPos.x, desiredPose.position.x, camLambda, dt);
-      currentCamPos.y = THREE.MathUtils.damp(currentCamPos.y, desiredPose.position.y, camLambda, dt);
-      currentCamPos.z = THREE.MathUtils.damp(currentCamPos.z, desiredPose.position.z, camLambda, dt);
-      currentCamTarget.x = THREE.MathUtils.damp(currentCamTarget.x, desiredPose.target.x, camLambda, dt);
-      currentCamTarget.y = THREE.MathUtils.damp(currentCamTarget.y, desiredPose.target.y, camLambda, dt);
-      currentCamTarget.z = THREE.MathUtils.damp(currentCamTarget.z, desiredPose.target.z, camLambda, dt);
-
-      const posDist = currentCamPos.distanceTo(desiredPose.position);
-      const targetDist = currentCamTarget.distanceTo(desiredPose.target);
-      if (posDist > SETTLE_EPSILON || targetDist > SETTLE_EPSILON) {
-        needsMoreFrames = true;
       } else {
+        currentTiltX = THREE.MathUtils.damp(currentTiltX, effectiveTiltX, 6.0, dt);
+        currentTiltY = THREE.MathUtils.damp(currentTiltY, effectiveTiltY, 6.0, dt);
+        if (
+          Math.abs(currentTiltX - effectiveTiltX) > SETTLE_EPSILON ||
+          Math.abs(currentTiltY - effectiveTiltY) > SETTLE_EPSILON
+        ) {
+          needsMoreFrames = true;
+        } else {
+          currentTiltX = effectiveTiltX;
+          currentTiltY = effectiveTiltY;
+        }
+      }
+
+      const desiredPose = focusedEntryId
+        ? (() => {
+            const rig = built.entries.get(focusedEntryId);
+            return rig
+              ? computeFocusCameraPose(
+                  rig.focusTarget,
+                  rig.focusCameraOffset,
+                  viewportWidth,
+                  viewportHeight,
+                )
+              : restingPose;
+          })()
+        : reducedMotion
+          ? restingPose
+          : applyMicroTilt(restingPose, { x: currentTiltX, y: currentTiltY });
+
+      if (snap) {
         currentCamPos.copy(desiredPose.position);
         currentCamTarget.copy(desiredPose.target);
-      }
+      } else {
+        currentCamPos.x = THREE.MathUtils.damp(currentCamPos.x, desiredPose.position.x, 10, dt);
+        currentCamPos.y = THREE.MathUtils.damp(currentCamPos.y, desiredPose.position.y, 10, dt);
+        currentCamPos.z = THREE.MathUtils.damp(currentCamPos.z, desiredPose.position.z, 10, dt);
+        currentCamTarget.x = THREE.MathUtils.damp(currentCamTarget.x, desiredPose.target.x, 10, dt);
+        currentCamTarget.y = THREE.MathUtils.damp(currentCamTarget.y, desiredPose.target.y, 10, dt);
+        currentCamTarget.z = THREE.MathUtils.damp(currentCamTarget.z, desiredPose.target.z, 10, dt);
 
-      if (
-        focusedEntryId &&
-        posDist <= FOCUS_SETTLE_DISTANCE &&
-        targetDist <= FOCUS_SETTLE_DISTANCE
-      ) {
-        resolvePendingFocus();
+        if (
+          currentCamPos.distanceTo(desiredPose.position) > SETTLE_EPSILON ||
+          currentCamTarget.distanceTo(desiredPose.target) > SETTLE_EPSILON
+        ) {
+          needsMoreFrames = true;
+        } else {
+          currentCamPos.copy(desiredPose.position);
+          currentCamTarget.copy(desiredPose.target);
+        }
       }
     }
 
     camera.position.copy(currentCamPos);
     camera.lookAt(currentCamTarget);
 
-    // 3. Damp interactive entry rigs (hover / focus / press).
+    // 2. Damp interactive entry rigs (hover / focus / press).
     for (const binding of overlayBindings) {
       const { rig } = binding;
       const targetHover = focusedEntryId ? 0 : binding.hovered || binding.focused ? 1 : 0;
@@ -482,7 +679,6 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
           MOTION_TOKENS.dampLambda,
           dt,
         );
-        // Faster lambda (~24) matches 80-100ms tactile press timing.
         rig.pressAmount = THREE.MathUtils.damp(rig.pressAmount, targetPress, 24, dt);
 
         if (
@@ -495,24 +691,36 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
           rig.pressAmount = targetPress;
         }
       }
-      applyRigTransforms(rig);
+      applyEntryRigTransforms(rig);
     }
 
-    // 4. Damp placeholder tap nudges.
-    for (const placeholder of built.placeholders) {
-      if (placeholder.nudgePhase > 0) {
-        if (snap || reducedMotion) {
-          placeholder.nudgePhase = 0;
+    // 3. Step tactile spring & hover/press states on desk lamp, potted plant, and shelf props.
+    for (const prop of built.placeholders) {
+      const targetHover = focusedEntryId || reducedMotion ? 0 : prop.hovered ? 1 : 0;
+      const targetPress = focusedEntryId || reducedMotion ? 0 : prop.pressed ? 1 : 0;
+
+      if (snap || reducedMotion) {
+        prop.hoverAmount = targetHover;
+        prop.pressAmount = targetPress;
+        prop.spring.value = 0;
+        prop.spring.velocity = 0;
+      } else {
+        prop.hoverAmount = THREE.MathUtils.damp(prop.hoverAmount, targetHover, 14, dt);
+        prop.pressAmount = THREE.MathUtils.damp(prop.pressAmount, targetPress, 26, dt);
+
+        const springActive = stepSpring(prop.spring, dt);
+        if (
+          springActive ||
+          Math.abs(prop.hoverAmount - targetHover) > SETTLE_EPSILON ||
+          Math.abs(prop.pressAmount - targetPress) > SETTLE_EPSILON
+        ) {
+          needsMoreFrames = true;
         } else {
-          placeholder.nudgePhase = THREE.MathUtils.damp(placeholder.nudgePhase, 0, 7.2, dt);
-          if (placeholder.nudgePhase > SETTLE_EPSILON) {
-            needsMoreFrames = true;
-          } else {
-            placeholder.nudgePhase = 0;
-          }
+          prop.hoverAmount = targetHover;
+          prop.pressAmount = targetPress;
         }
-        applyPlaceholderTransform(placeholder);
       }
+      applyPlaceholderTransforms(prop);
     }
 
     renderer.render(built.scene, camera);
@@ -520,10 +728,6 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
 
     if (!focusedEntryId) {
       syncOverlayBoxes();
-    }
-
-    if (snap && focusedEntryId) {
-      resolvePendingFocus();
     }
 
     return needsMoreFrames;
@@ -576,6 +780,16 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     }
   };
 
+  const applyPlayroomTheme = (next: ThemeMode): void => {
+    activeTheme = next;
+    themeToggle.sync(next);
+    built.applyTheme(next);
+    if (!disposed && !paused && !contextLost) {
+      renderImmediate(false);
+      scheduleFrame();
+    }
+  };
+
   onContextLostHandler = () => {
     stopLoop();
     resolvePendingFocus();
@@ -589,7 +803,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     }
   };
 
-  // Wire transparent DOM overlay button interactions (hover, focus, press, drag guard).
+  // Wire transparent DOM overlay button interactions.
   const overlayCleanups: Array<() => void> = [];
   for (const binding of overlayBindings) {
     const { button, entry } = binding;
@@ -637,7 +851,6 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
       scheduleFrame();
     };
     const onClick = (e: MouseEvent): void => {
-      // Allow keyboard activation (detail === 0) unconditionally; guard touch/mouse drags.
       if (e.detail !== 0 && suppressNextClick) {
         suppressNextClick = false;
         e.preventDefault();
@@ -670,7 +883,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     });
   }
 
-  // Raycast helper for canvas picking (placeholder nudges + backup entry silhouette hits).
+  // Raycast helper for canvas picking (hover cursor, prop press/release, backup entry hit).
   const raycaster = new THREE.Raycaster();
   const pointerNdc = new THREE.Vector2();
   const allPickables: THREE.Object3D[] = [];
@@ -720,14 +933,29 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     return null;
   };
 
-  // Stage-level subtle micro-tilt on desktop pointer move + restrained touch drag tilt.
   let activeDragPointerId: number | null = null;
   let canvasDownX = 0;
   let canvasDownY = 0;
   let canvasDownHit: ReturnType<typeof pickAtClientPoint> = null;
+  let hoveredPlaceholder: PlayroomPlaceholderRig | null = null;
+
+  const setHoveredPlaceholder = (next: PlayroomPlaceholderRig | null): void => {
+    if (hoveredPlaceholder === next) {
+      return;
+    }
+    if (hoveredPlaceholder) {
+      hoveredPlaceholder.hovered = false;
+    }
+    hoveredPlaceholder = next;
+    if (hoveredPlaceholder) {
+      hoveredPlaceholder.hovered = true;
+    }
+    renderer.domElement.style.cursor = next ? 'pointer' : 'default';
+    scheduleFrame();
+  };
 
   const updateTiltFromClientPoint = (clientX: number, clientY: number): void => {
-    if (reducedMotion || focusedEntryId) {
+    if (reducedMotion || focusedEntryId || activeTransition) {
       return;
     }
     const rect = stage.getBoundingClientRect();
@@ -744,6 +972,12 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   const onStagePointerMove = (e: PointerEvent): void => {
     if (e.pointerType === 'mouse') {
       updateTiltFromClientPoint(e.clientX, e.clientY);
+      if (!focusedEntryId && e.target === renderer.domElement) {
+        const hit = pickAtClientPoint(e.clientX, e.clientY);
+        setHoveredPlaceholder(hit?.kind === 'placeholder' ? hit.rig : null);
+      } else {
+        setHoveredPlaceholder(null);
+      }
     } else if (activeDragPointerId === e.pointerId) {
       const dx = (e.clientX - canvasDownX) / Math.max(120, viewportWidth * 0.45);
       const dy = (e.clientY - canvasDownY) / Math.max(120, viewportHeight * 0.45);
@@ -754,6 +988,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   };
 
   const onStagePointerLeave = (): void => {
+    setHoveredPlaceholder(null);
     if (targetTiltX !== 0 || targetTiltY !== 0) {
       targetTiltX = 0;
       targetTiltY = 0;
@@ -772,6 +1007,9 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     if (canvasDownHit?.kind === 'entry') {
       canvasDownHit.binding.pressed = true;
       scheduleFrame();
+    } else if (canvasDownHit?.kind === 'placeholder') {
+      canvasDownHit.rig.pressed = true;
+      scheduleFrame();
     }
   };
 
@@ -789,6 +1027,9 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     if (downHit?.kind === 'entry') {
       downHit.binding.pressed = false;
       scheduleFrame();
+    } else if (downHit?.kind === 'placeholder') {
+      downHit.rig.pressed = false;
+      scheduleFrame();
     }
     if (!downHit || focusedEntryId) {
       return;
@@ -799,9 +1040,15 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     }
     if (downHit.kind === 'entry') {
       onEnter(downHit.binding.entry.id);
-    } else if (downHit.kind === 'placeholder' && !reducedMotion) {
-      downHit.rig.nudgePhase = 1;
-      scheduleFrame();
+    } else if (downHit.kind === 'placeholder') {
+      if (!reducedMotion) {
+        // Launch smooth critically-damped release velocity from the pressed detent.
+        downHit.rig.spring.velocity = downHit.rig.kind === 'lamp' ? -5.8 : 6.4;
+        scheduleFrame();
+      }
+      if (downHit.rig.action === 'toggle-theme') {
+        toggleTheme();
+      }
     }
   };
 
@@ -809,8 +1056,11 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     activeDragPointerId = null;
     if (canvasDownHit?.kind === 'entry') {
       canvasDownHit.binding.pressed = false;
+    } else if (canvasDownHit?.kind === 'placeholder') {
+      canvasDownHit.rig.pressed = false;
     }
     canvasDownHit = null;
+    setHoveredPlaceholder(null);
     targetTiltX = 0;
     targetTiltY = 0;
     scheduleFrame();
@@ -822,7 +1072,6 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   renderer.domElement.addEventListener('pointerup', onCanvasPointerUp);
   renderer.domElement.addEventListener('pointercancel', onCanvasPointerCancel);
 
-  // Responsive viewport resize handling.
   const handleResize = (): void => {
     if (disposed || !stage.isConnected) {
       return;
@@ -864,12 +1113,16 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     }
   });
 
+  const unsubscribeTheme = subscribeTheme((nextTheme) => {
+    if (nextTheme !== activeTheme) {
+      applyPlayroomTheme(nextTheme);
+    }
+  });
+
   if (acquired.isContextLost()) {
     contextLost = true;
     showFallback('context-lost');
   } else {
-    // Render initial settled frame synchronously and schedule one post-attach paint
-    // so singleton canvas re-attachment always composites freshly before settling idle.
     renderImmediate(true);
     scheduleFrame();
   }
@@ -883,6 +1136,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     stopLoop();
     resolvePendingFocus();
     unsubscribeMotion();
+    unsubscribeTheme();
     resizeObserver?.disconnect();
     window.removeEventListener('resize', handleResize);
     stage.removeEventListener('pointermove', onStagePointerMove);
@@ -890,6 +1144,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     renderer.domElement.removeEventListener('pointerdown', onCanvasPointerDown);
     renderer.domElement.removeEventListener('pointerup', onCanvasPointerUp);
     renderer.domElement.removeEventListener('pointercancel', onCanvasPointerCancel);
+    renderer.domElement.style.cursor = 'default';
     for (const cleanup of overlayCleanups) {
       cleanup();
     }
@@ -907,6 +1162,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   return {
     pause() {
       paused = true;
+      activeTransition = null;
       stopLoop();
       resolvePendingFocus();
     },
@@ -917,35 +1173,52 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
       paused = false;
       const wasFocused = focusedEntryId !== null;
       focusedEntryId = null;
-      const hiddenCls = styles.overlayLayerHidden;
-      if (hiddenCls) {
-        overlayLayer.classList.remove(hiddenCls);
-      }
+      targetTiltX = 0;
+      targetTiltY = 0;
+      currentTiltX = 0;
+      currentTiltY = 0;
       for (const binding of overlayBindings) {
         binding.hovered = false;
         binding.pressed = false;
       }
       handleResize();
-      if (!contextLost) {
-        if (wasFocused && !reducedMotion) {
-          scheduleFrame();
-        } else {
-          renderImmediate(true);
-        }
+      if (contextLost) {
+        setOverlayVisible(true);
+        return;
+      }
+      if (wasFocused && !reducedMotion) {
+        // Hold overlay tag briefly while pulling back, then reveal softly as book settles.
+        setOverlayVisible(false);
+        activeTransition = {
+          fromPos: currentCamPos.clone(),
+          fromTarget: currentCamTarget.clone(),
+          toPos: restingPose.position.clone(),
+          toTarget: restingPose.target.clone(),
+          durationSec: RETURN_GLIDE_DURATION_SEC,
+          handoffProgress: 1,
+          revealOverlayProgress: RETURN_OVERLAY_REVEAL_PROGRESS,
+          elapsedSec: 0,
+          handoffFired: true,
+          overlayRevealed: false,
+        };
+        scheduleFrame();
+      } else {
+        activeTransition = null;
+        setOverlayVisible(true);
+        renderImmediate(true);
       }
     },
     focusOn(entryId: string): Promise<void> {
       if (disposed || paused || contextLost) {
         return Promise.resolve();
       }
-      if (!built.entries.has(entryId)) {
+      const rig = built.entries.get(entryId);
+      if (!rig) {
         return Promise.resolve();
       }
       focusedEntryId = entryId;
-      const hiddenCls = styles.overlayLayerHidden;
-      if (hiddenCls) {
-        overlayLayer.classList.add(hiddenCls);
-      }
+      setOverlayVisible(false);
+      setHoveredPlaceholder(null);
 
       const binding = overlayByEntryId.get(entryId);
       if (binding) {
@@ -953,10 +1226,33 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
         binding.pressed = false;
       }
 
+      const focusPose = computeFocusCameraPose(
+        rig.focusTarget,
+        rig.focusCameraOffset,
+        viewportWidth,
+        viewportHeight,
+      );
+
       if (reducedMotion) {
+        activeTransition = null;
+        currentCamPos.copy(focusPose.position);
+        currentCamTarget.copy(focusPose.target);
         renderImmediate(true);
         return Promise.resolve();
       }
+
+      activeTransition = {
+        fromPos: currentCamPos.clone(),
+        fromTarget: currentCamTarget.clone(),
+        toPos: focusPose.position.clone(),
+        toTarget: focusPose.target.clone(),
+        durationSec: FOCUS_GLIDE_DURATION_SEC,
+        handoffProgress: FOCUS_HANDOFF_PROGRESS,
+        revealOverlayProgress: null,
+        elapsedSec: 0,
+        handoffFired: false,
+        overlayRevealed: false,
+      };
 
       return new Promise<void>((resolve) => {
         pendingFocusResolvers.push(resolve);
@@ -968,6 +1264,9 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
         }, FOCUS_SAFETY_TIMEOUT_MS);
         scheduleFrame();
       });
+    },
+    setTheme(nextTheme: ThemeMode) {
+      applyPlayroomTheme(nextTheme);
     },
     dispose() {
       disposeSession(true);

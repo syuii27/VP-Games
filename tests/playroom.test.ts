@@ -69,16 +69,25 @@ describe('playroom 3D scene builder', () => {
     }
   });
 
-  it('builds the same scene structure with warm point key light in night mode', () => {
+  it('builds the same scene structure with warm point key light in night mode and switches themes live', () => {
     const built = buildPlayroomScene('night');
     try {
       for (const entry of GAME_REGISTRY) {
         expect(built.entries.get(entry.entryId)).toBeDefined();
       }
-      const lights = built.scene.children.filter((obj) => obj instanceof THREE.Light);
+      let lights = built.scene.children.filter((obj) => obj instanceof THREE.Light);
       expect(lights.some((l) => l instanceof THREE.PointLight)).toBe(true);
       expect(lights.some((l) => l instanceof THREE.HemisphereLight)).toBe(true);
       expect(lights.some((l) => l instanceof THREE.DirectionalLight)).toBe(false);
+
+      built.applyTheme('day');
+      lights = built.scene.children.filter((obj) => obj instanceof THREE.Light);
+      expect(lights.some((l) => l instanceof THREE.DirectionalLight)).toBe(true);
+      expect(lights.some((l) => l instanceof THREE.PointLight)).toBe(false);
+
+      built.applyTheme('night');
+      lights = built.scene.children.filter((obj) => obj instanceof THREE.Light);
+      expect(lights.some((l) => l instanceof THREE.PointLight)).toBe(true);
     } finally {
       built.dispose();
     }

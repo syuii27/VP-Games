@@ -1,11 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { syncReducedMotionAttr } from '../styles/motion';
-import { applyThemeTokens } from '../styles/tokens';
+import { initTheme } from '../styles/theme';
 import '../styles/global.css';
 import { App } from './App';
 
-applyThemeTokens('day');
+initTheme();
 syncReducedMotionAttr();
 
 const rootElement = document.getElementById('root');
