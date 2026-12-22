@@ -99,19 +99,16 @@
   gap: 8px;
 }
 
-/* z-1 recessed input tray */
+/* Clean matte input tray */
 .inputWrap {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
   align-items: center;
   padding-left: 12px;
-  border: 1.5px solid var(--slot-border);
+  border: 1px solid var(--slot-border);
   border-radius: var(--radius-control);
   background-color: var(--slot-recessed);
-  box-shadow:
-    inset 0 2px 0 color-mix(in srgb, var(--env-desk-border) 13%, transparent),
-    inset 0 -1px 0 color-mix(in srgb, var(--board-surface) 60%, transparent);
   transition:
     background-color var(--motion-transition) var(--motion-easing),
     border-color var(--motion-transition) var(--motion-easing),
@@ -121,7 +118,7 @@
 .inputWrap:focus-within {
   background-color: var(--board-surface);
   border-color: var(--focus-ring);
-  box-shadow: none;
+  box-shadow: 0 0 0 1px var(--focus-ring);
 }
 
 .inputInvalid {
@@ -160,7 +157,7 @@
   opacity: 1;
 }
 
-/* z+1 tactile secondary button with fixed min-width (no layout jump on confirm) */
+/* Unified 1px tactile secondary button with fixed min-width (no layout jump on confirm) */
 .revealButton {
   position: relative;
   overflow: hidden;
@@ -168,13 +165,11 @@
   min-width: 96px;
   min-height: 44px;
   padding: 0 10px;
-  border: 1.5px solid var(--slot-border);
+  border: 1px solid var(--slot-border);
   border-radius: var(--radius-control);
   background-color: var(--board-surface);
   color: var(--text-primary);
-  box-shadow:
-    inset 0 1px 0 var(--env-light-key),
-    0 2px 0 color-mix(in srgb, var(--slot-border) 62%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--env-desk-border) 16%, transparent);
   font: inherit;
   font-size: 13px;
   font-weight: 500;
@@ -193,8 +188,8 @@
 }
 
 .revealButton:active {
-  transform: translateY(2px);
-  box-shadow: inset 0 1px 0 var(--env-light-key);
+  transform: translateY(1px);
+  box-shadow: none;
 }
 
 .revealConfirming {
@@ -202,9 +197,7 @@
   color: var(--piece-red-text);
   border-color: var(--piece-red-border);
   font-weight: 600;
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--board-surface) 25%, transparent),
-    0 2px 0 color-mix(in srgb, var(--piece-red-border) 55%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--piece-red-border) 28%, transparent);
 }
 
 .revealConfirming:hover {
@@ -213,8 +206,8 @@
 }
 
 .revealConfirming:active {
-  transform: translateY(2px);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--board-surface) 25%, transparent);
+  transform: translateY(1px);
+  box-shadow: none;
 }
 
 .countdownBar {
@@ -267,10 +260,8 @@
 .secondaryButton {
   background-color: var(--board-surface);
   color: var(--text-primary);
-  border: 1.5px solid var(--slot-border);
-  box-shadow:
-    inset 0 1px 0 var(--env-light-key),
-    0 2px 0 color-mix(in srgb, var(--slot-border) 62%, transparent);
+  border: 1px solid var(--slot-border);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--env-desk-border) 16%, transparent);
 }
 
 .secondaryButton:hover {
@@ -278,23 +269,21 @@
 }
 
 .secondaryButton:active {
-  transform: translateY(2px);
-  box-shadow: inset 0 1px 0 var(--env-light-key);
+  transform: translateY(1px);
+  box-shadow: none;
 }
 
 /* Primary CTA uses inverted warm ink (12.96:1 day / 9.51:1 night), distinct from green clue tiles */
 .primaryButton {
   background-color: var(--text-primary);
   color: var(--board-surface);
-  border: 1.5px solid var(--text-primary);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--board-surface) 18%, transparent),
-    0 2px 0 color-mix(in srgb, var(--env-desk-border) 72%, transparent);
+  border: 1px solid var(--text-primary);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--env-desk-border) 28%, transparent);
 }
 
 .primaryButton:active {
-  transform: translateY(2px);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--board-surface) 18%, transparent);
+  transform: translateY(1px);
+  box-shadow: none;
 }
 
 @media (min-width: 768px) {

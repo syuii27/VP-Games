@@ -29,15 +29,9 @@ function ModalShell({ ariaLabel, title, onClose, children }: ModalShellProps) {
     const previouslyFocused =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const card = cardRef.current;
-    const focusables = card
-      ? Array.from(card.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
-      : [];
-    const first = focusables[0];
-    if (first) {
-      first.focus();
-    } else {
-      card?.focus();
-    }
+    // Focus the dialog container itself so pointer opens do not flash a focus ring on the close button;
+    // keyboard Tab still enters the first focusable control and stays trapped inside the dialog.
+    card?.focus();
 
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
@@ -51,10 +45,14 @@ function ModalShell({ ariaLabel, title, onClose, children }: ModalShellProps) {
         const firstItem = items[0];
         const lastItem = items[items.length - 1];
         if (!firstItem || !lastItem) return;
-        if (event.shiftKey && document.activeElement === firstItem) {
+        const active = document.activeElement;
+        if (active === card || !(active instanceof Node) || !card.contains(active)) {
+          event.preventDefault();
+          (event.shiftKey ? lastItem : firstItem).focus();
+        } else if (event.shiftKey && active === firstItem) {
           event.preventDefault();
           lastItem.focus();
-        } else if (!event.shiftKey && document.activeElement === lastItem) {
+        } else if (!event.shiftKey && active === lastItem) {
           event.preventDefault();
           firstItem.focus();
         }

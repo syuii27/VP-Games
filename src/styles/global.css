@@ -32,6 +32,30 @@ body {
   outline-offset: 2px;
 }
 
+/* Subtle matte scrollbars matching the paper palette across desktop browsers */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-subtle) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--border-subtle);
+  border-radius: 99px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--slot-border);
+}
+
 [data-reduced-motion='true'] {
   --motion-press: 0ms;
   --motion-transition: 0ms;

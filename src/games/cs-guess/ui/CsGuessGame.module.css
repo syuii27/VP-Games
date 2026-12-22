@@ -108,7 +108,7 @@
   height: 40px;
   padding: 0;
   border-radius: var(--radius-control);
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   background-color: transparent;
   color: var(--text-muted);
   cursor: pointer;
@@ -146,7 +146,7 @@
   padding: 8px 12px;
   border-radius: var(--radius-control);
   background-color: var(--slot-recessed);
-  border: 1.5px solid var(--piece-red-border);
+  border: 1px solid var(--piece-red-border);
   overflow: hidden;
   animation: bannerEnter var(--motion-transition) var(--motion-easing) both;
 }
@@ -189,21 +189,21 @@
   min-height: 30px;
   padding: 0 12px;
   border-radius: var(--radius-tile);
-  border: 1.5px solid var(--piece-red-border);
+  border: 1px solid var(--piece-red-border);
   background-color: var(--piece-red);
   color: var(--piece-red-text);
   font: inherit;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 2px 0 color-mix(in srgb, var(--piece-red-border) 50%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--piece-red-border) 28%, transparent);
   transition:
     transform var(--motion-press) var(--motion-easing),
     box-shadow var(--motion-press) var(--motion-easing);
 }
 
 .restartBannerAction:active {
-  transform: translateY(2px);
+  transform: translateY(1px);
   box-shadow: none;
 }
 
@@ -252,13 +252,12 @@
 
 .segEmpty {
   background-color: var(--slot-recessed);
-  border: 1px solid color-mix(in srgb, var(--slot-border) 55%, transparent);
-  box-shadow: inset 0 1px 1px color-mix(in srgb, var(--env-desk-border) 12%, transparent);
+  border: 1px solid var(--border-subtle);
 }
 
 .segCurrent {
-  background-color: var(--board-surface);
-  border: 1.5px solid var(--board-frame);
+  background-color: color-mix(in srgb, var(--board-frame) 16%, var(--board-surface));
+  border: 1px solid var(--board-frame);
 }
 
 .segUsed {
@@ -311,9 +310,8 @@
     border-radius: var(--radius-surface);
     border: 1px solid var(--border-subtle);
     box-shadow:
-      inset 0 1px 0 var(--env-light-key),
-      2px 16px 36px -12px color-mix(in srgb, var(--env-desk-border) 22%, transparent),
-      0 2px 0 color-mix(in srgb, var(--env-desk-border) 22%, transparent);
+      0 2px 8px -2px color-mix(in srgb, var(--env-desk-border) 14%, transparent),
+      0 14px 32px -12px color-mix(in srgb, var(--env-desk-border) 22%, transparent);
   }
 
   .header {

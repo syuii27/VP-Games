@@ -68,14 +68,13 @@
   min-height: 44px;
   padding: 0 10px;
   border-radius: var(--radius-tile);
-  background-color: color-mix(in srgb, var(--slot-recessed) 48%, transparent);
-  border: 1px dashed color-mix(in srgb, var(--slot-border) 58%, transparent);
+  background-color: color-mix(in srgb, var(--slot-recessed) 36%, transparent);
+  border: 1px dashed var(--border-subtle);
 }
 
 .emptySlotActive {
-  background-color: color-mix(in srgb, var(--slot-recessed) 72%, transparent);
-  border: 1.5px solid var(--board-frame);
-  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--env-desk-border) 10%, transparent);
+  background-color: color-mix(in srgb, var(--slot-recessed) 58%, transparent);
+  border: 1px solid var(--board-frame);
 }
 
 .slotIndex {
@@ -214,35 +213,29 @@
   max-width: 100%;
 }
 
-/* Z-axis contract: all result tiles are flush (z0 / z-1) with unified 1.5px borders and ZERO outer or bottom-heavy shadows */
+/* Unified flat matte tile language: identical 1px border weight across all clue states, zero fake bevel or drop shadows */
 .cellExact {
   background-color: var(--piece-green);
   color: var(--piece-green-text);
-  border: 1.5px solid var(--piece-green-border);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--board-surface) 22%, transparent);
+  border: 1px solid var(--piece-green-border);
 }
 
 .cellClose {
   background-color: var(--piece-amber);
   color: var(--piece-amber-text);
-  border: 1.5px dashed color-mix(in srgb, var(--piece-amber-border) 72%, var(--piece-amber-text));
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--board-surface) 20%, transparent);
+  border: 1px dashed var(--piece-amber-border);
 }
 
 .cellMiss {
   background-color: var(--slot-recessed);
   color: var(--text-primary);
-  border: 1.5px solid color-mix(in srgb, var(--slot-border) 45%, transparent);
-  box-shadow:
-    inset 0 2px 0 color-mix(in srgb, var(--env-desk-border) 13%, transparent),
-    inset 0 -1px 0 color-mix(in srgb, var(--board-surface) 60%, transparent);
+  border: 1px solid var(--slot-border);
 }
 
 .cellReveal {
   background-color: var(--board-surface);
   color: var(--text-primary);
-  border: 1.5px solid var(--board-frame);
-  box-shadow: inset 0 1px 0 var(--env-light-key);
+  border: 1px solid var(--board-frame);
 }
 
 .labelFull {

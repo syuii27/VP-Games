@@ -2,8 +2,8 @@
   margin-top: 12px;
   padding: 12px;
   border-radius: var(--radius-control);
-  border: 1px dashed var(--border-subtle);
-  background-color: transparent;
+  border: 1px solid var(--border-subtle);
+  background-color: color-mix(in srgb, var(--slot-recessed) 32%, var(--board-surface));
 }
 
 .compactGrid {
@@ -31,8 +31,8 @@
   gap: 10px;
   padding: 12px;
   border-radius: var(--radius-control);
-  border: 1px dashed var(--border-subtle);
-  background-color: transparent;
+  border: 1px solid var(--border-subtle);
+  background-color: color-mix(in srgb, var(--slot-recessed) 32%, var(--board-surface));
 }
 
 .detailedRow {
@@ -41,7 +41,13 @@
   gap: 10px;
 }
 
+.detailedRow + .detailedRow {
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--border-subtle) 70%, transparent);
+}
+
 .detailedText {
+  padding-top: 3px;
   font-size: 13px;
   line-height: 1.5;
   color: var(--text-primary);
@@ -49,7 +55,7 @@
 
 .closeBreakdown {
   margin: 0;
-  padding-left: 16px;
+  padding: 3px 0 0 16px;
   font-size: 12px;
   line-height: 1.5;
   color: var(--text-primary);
@@ -59,7 +65,7 @@
   margin-top: 2px;
 }
 
-/* Exact same z0 / z-1 flush materiality as GuessTable cells — zero outer drop shadows */
+/* Unified flat matte tile language matching GuessTable: same 1px border weight, zero inner/outer bevels */
 .swatch {
   flex: 0 0 46px;
   display: inline-flex;
@@ -79,24 +85,19 @@
 .swatchExact {
   background-color: var(--piece-green);
   color: var(--piece-green-text);
-  border: 1.5px solid var(--piece-green-border);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--board-surface) 22%, transparent);
+  border: 1px solid var(--piece-green-border);
 }
 
 .swatchClose {
   background-color: var(--piece-amber);
   color: var(--piece-amber-text);
-  border: 1.5px dashed color-mix(in srgb, var(--piece-amber-border) 72%, var(--piece-amber-text));
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--board-surface) 20%, transparent);
+  border: 1px dashed var(--piece-amber-border);
 }
 
 .swatchMiss {
   background-color: var(--slot-recessed);
   color: var(--text-primary);
-  border: 1.5px solid color-mix(in srgb, var(--slot-border) 45%, transparent);
-  box-shadow:
-    inset 0 2px 0 color-mix(in srgb, var(--env-desk-border) 13%, transparent),
-    inset 0 -1px 0 color-mix(in srgb, var(--board-surface) 60%, transparent);
+  border: 1px solid var(--slot-border);
 }
 
 @media (max-width: 479px) {
