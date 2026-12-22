@@ -9,17 +9,17 @@
 
 ## 当前状态
 
-`VP`（Virtual Playroom，`VP-Games`）开发前规格已全部就绪：项目范围与阶段验收（`REQUIREMENTS.md`）、整站视觉与交互规范（`docs/style-guide.md`）、第 1 款游戏「弗一把」规则与名录规格（`docs/game-cs-guess.md`）、前端技术栈与模块边界（`docs/architecture.md`）。工程骨架尚未搭建，仓库内还没有代码。
+阶段一工程骨架已搭建并通过 `npm run check`：Vite、TypeScript（`strict`、`noUncheckedIndexedAccess`、`verbatimModuleSyntax`）、React、Three.js（锁定 `0.188.x`）、Vitest 与 Zod 已配置就绪，语义 Token 单一来源、Hash 视图切换、三块拆包与静态守卫已建立。主页 3D 场景与第 1 款游戏「弗一把」的完整引擎、名录与界面尚未实现。
 
 ## 最近完成
 
-敲定前端技术栈与模块边界，新建 `docs/architecture.md` 并在 `AGENTS.md` 登记；`README.md` 补上安装、运行与验证命令；`DECISIONS.md` 新增技术与工程取舍；`REQUIREMENTS.md` 删去待定项，验收补上 `npm run check`、主页按需渲染与 WebGL 降级。同时按审查结论补齐 `docs/style-guide.md` 与 `docs/game-cs-guess.md` 的规格缺口。
+按 `docs/architecture.md` 初始化阶段一工程骨架（`package.json`、`package-lock.json`、`tsconfig.json`、`vite.config.ts`、`vitest.config.ts`、`index.html`），更新 `.gitignore` 忽略 `node_modules/`、`dist/`、`coverage/`，实现 `src/styles/tokens.ts`、`src/styles/motion.ts`、Hash 路由与最小模块占位，补齐静态守卫、路由单测与 `tests/data/` schema 骨架校验；验证 `npm run check`、`npm run dev` 与 `npm run preview`，并更新 `README.md` 移除骨架待搭说明。
 
 ## 下一步
 
-阶段一工程骨架：按 `docs/architecture.md` 初始化 Vite、TypeScript、React、Three.js、Vitest 与 Zod，`.gitignore` 补上 `node_modules/`、`dist/`、`coverage/`，建好 `README.md` 列出的 npm scripts，并让 `npm run check` 在空骨架上跑通。
+推进第 1 款游戏「弗一把」核心模块（完整 Zod schema、`poolConfig`、双池筛选与 8 列判定纯逻辑引擎及单元测试），随后编录正式名录、实现 2D 纸面界面与主页 Three.js 场景。
 
-未验证：`README.md` 中的命令要等骨架搭好后实际运行核对。
+未验证：真实浏览器交互渲染、`375px` 竖屏布局、WebGL 按需渲染与 2D 降级待对应功能实现后验证；正式名录的 `dataAsOf` 截止届次待编录全量名录前确认。
 
 ## 阻塞项
 

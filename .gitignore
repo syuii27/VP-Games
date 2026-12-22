@@ -1,5 +1,8 @@
 # Regenerable outputs
 tmp/
+node_modules/
+dist/
+coverage/
 
 # Credentials and local environment
 .env
