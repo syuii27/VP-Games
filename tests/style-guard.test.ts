@@ -84,4 +84,27 @@ describe('style and architecture static guards', () => {
     }
     expect(violations).toEqual([]);
   });
+
+  it('keeps game engine modules pure (no React, DOM, localStorage, or implicit clock/rng)', () => {
+    const engineDir = resolve(SRC_ROOT, 'games', 'cs-guess', 'engine');
+    const violations: string[] = [];
+    const forbidden = [
+      { label: 'react import', pattern: /from\s+['"]react/ },
+      { label: 'window/document/localStorage', pattern: /\b(?:window|document|localStorage)\b/ },
+      { label: 'Math.random', pattern: /\bMath\.random\s*\(/ },
+      { label: 'Date.now', pattern: /\bDate\.now\s*\(/ },
+    ];
+
+    for (const filePath of walkFiles(engineDir)) {
+      const rel = relative(SRC_ROOT, filePath).replaceAll('\\', '/');
+      const content = readFileSync(filePath, 'utf8');
+      for (const rule of forbidden) {
+        if (rule.pattern.test(content)) {
+          violations.push(`${rel}: forbidden ${rule.label}`);
+        }
+      }
+    }
+
+    expect(violations).toEqual([]);
+  });
 });

@@ -9,17 +9,17 @@
 
 ## 当前状态
 
-阶段一工程骨架已搭建并通过 `npm run check`：Vite、TypeScript（`strict`、`noUncheckedIndexedAccess`、`verbatimModuleSyntax`）、React、Three.js（锁定 `0.188.x`）、Vitest 与 Zod 已配置就绪，语义 Token 单一来源、Hash 视图切换、三块拆包与静态守卫已建立。主页 3D 场景与第 1 款游戏「弗一把」的完整引擎、名录与界面尚未实现。
+阶段一工程骨架与第 1 款游戏「弗一把」纯逻辑核心（完整 Zod schema、`poolConfig`、双池筛选、日期与年龄计算、8 列判定、搜索消歧、对局状态机与残局恢复）已完成并通过 `npm run check`。正式名录 JSON、2D 纸面界面与主页 Three.js 场景尚未实现。
 
 ## 最近完成
 
-按 `docs/architecture.md` 初始化阶段一工程骨架（`package.json`、`package-lock.json`、`tsconfig.json`、`vite.config.ts`、`vitest.config.ts`、`index.html`），更新 `.gitignore` 忽略 `node_modules/`、`dist/`、`coverage/`，实现 `src/styles/tokens.ts`、`src/styles/motion.ts`、Hash 路由与最小模块占位，补齐静态守卫、路由单测与 `tests/data/` schema 骨架校验；验证 `npm run check`、`npm run dev` 与 `npm run preview`，并更新 `README.md` 移除骨架待搭说明。
+按 `docs/game-cs-guess.md` 与 `docs/architecture.md` 实现 `src/games/cs-guess/poolConfig.ts`、`src/games/cs-guess/schema.ts`（含字段约束、跨字段不变量、引用完整性、消歧冲突与池规模校验）与 `src/games/cs-guess/engine/`（纯函数日期与闰日年龄、双池参数化筛选、8 列判定、NFKD 搜索与多级消歧、防重题对局与残局恢复）；补齐合成夹具下的全规则单测、`tests/data/schema.test.ts` 非法样例校验与引擎纯函数静态守卫，并通过 `npm run check`。
 
 ## 下一步
 
-推进第 1 款游戏「弗一把」核心模块（完整 Zod schema、`poolConfig`、双池筛选与 8 列判定纯逻辑引擎及单元测试），随后编录正式名录、实现 2D 纸面界面与主页 Three.js 场景。
+按需推进两条独立模块：（1）敲定首版 `dataAsOf` 截止 Major 届次后编录 `src/games/cs-guess/data/` 正式名录 JSON 并接入 `tests/data/`，随后实现「弗一把」2D 纸面界面与本地存储适配；（2）实现主页 Three.js 书桌窗景微缩场景、按需渲染、透明 DOM 无障碍按钮与 WebGL 2D 降级。
 
-未验证：真实浏览器交互渲染、`375px` 竖屏布局、WebGL 按需渲染与 2D 降级待对应功能实现后验证；正式名录的 `dataAsOf` 截止届次待编录全量名录前确认。
+未验证：正式名录 JSON 数据准确性与默认参数下的实际池规模（待编录）；真实浏览器交互渲染、`375px` 竖屏布局、WebGL 按需渲染与 2D 降级（待界面与 3D 场景实现后验证）。
 
 ## 阻塞项
 
