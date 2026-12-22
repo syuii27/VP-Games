@@ -4,28 +4,17 @@
   color: var(--text-primary);
 }
 
-.stage {
-  min-height: 100%;
-  padding: 24px 16px;
-}
-
-.heading {
-  margin: 0 0 12px;
-  font-size: var(--text-heading);
+.playroomStage {
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--env-backdrop);
 }
 
 .playroomHost {
-  min-height: 240px;
-}
-
-.playroomHost button {
-  padding: 8px 14px;
-  border: 1px solid var(--piece-red-border);
-  border-radius: 8px;
-  background-color: var(--piece-red);
-  color: var(--piece-red-text);
-  font: inherit;
-  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  background-color: var(--env-backdrop);
 }
 
 .loading {

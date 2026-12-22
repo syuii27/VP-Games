@@ -1,0 +1,67 @@
+import * as THREE from 'three';
+import { describe, expect, it } from 'vitest';
+import { GAME_REGISTRY } from '../src/games/registry';
+import {
+  applyMicroTilt,
+  computeFocusCameraPose,
+  computeRestingCameraPose,
+} from '../src/playroom/cameraFraming';
+import { buildPlayroomScene } from '../src/playroom/sceneBuilder';
+
+describe('playroom camera framing', () => {
+  it('pulls camera further back in portrait to keep core desk width visible', () => {
+    const portrait = computeRestingCameraPose(375, 812);
+    const desktop = computeRestingCameraPose(1280, 800);
+
+    const portraitDist = portrait.position.distanceTo(portrait.target);
+    const desktopDist = desktop.position.distanceTo(desktop.target);
+
+    expect(portraitDist).toBeGreaterThan(desktopDist);
+    expect(portrait.target.y).toBeGreaterThan(desktop.target.y);
+  });
+
+  it('clamps micro-tilt to restrained angles even for extreme inputs', () => {
+    const base = computeRestingCameraPose(1280, 800);
+    const tilted = applyMicroTilt(base, { x: 10, y: -10 });
+    const clamped = applyMicroTilt(base, { x: 1, y: -1 });
+
+    expect(tilted.position.distanceTo(clamped.position)).toBeLessThan(1e-6);
+
+    const baseDir = base.position.clone().sub(base.target).normalize();
+    const tiltDir = tilted.position.clone().sub(tilted.target).normalize();
+    const angleDeg = THREE.MathUtils.radToDeg(baseDir.angleTo(tiltDir));
+    expect(angleDeg).toBeGreaterThan(0.5);
+    expect(angleDeg).toBeLessThan(3.5);
+  });
+
+  it('computes a closer focus pose over the target entry', () => {
+    const rest = computeRestingCameraPose(1280, 800);
+    const entryTarget = new THREE.Vector3(-0.06, 0.1, 0.62);
+    const offset = new THREE.Vector3(0.08, 2.35, 1.85);
+
+    const focused = computeFocusCameraPose(entryTarget, offset, 1280, 800);
+    expect(focused.position.distanceTo(focused.target)).toBeLessThan(
+      rest.position.distanceTo(rest.target),
+    );
+    expect(focused.target.equals(entryTarget)).toBe(true);
+  });
+});
+
+describe('playroom 3D scene builder', () => {
+  it('builds registered entry rigs and placeholder rigs cleanly in node environment', () => {
+    const built = buildPlayroomScene('day');
+    try {
+      for (const entry of GAME_REGISTRY) {
+        const rig = built.entries.get(entry.entryId);
+        expect(rig).toBeDefined();
+        expect(rig?.pickTargets.length).toBeGreaterThan(0);
+      }
+      expect(built.placeholders.length).toBeGreaterThanOrEqual(3);
+      for (const prop of built.placeholders) {
+        expect(prop.pickTargets.length).toBeGreaterThan(0);
+      }
+    } finally {
+      built.dispose();
+    }
+  });
+});

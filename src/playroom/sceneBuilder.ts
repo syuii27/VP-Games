@@ -1,0 +1,936 @@
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { LIGHT_PRESETS, type ThemeMode } from '../styles/tokens';
+import { createPlayroomMaterials, type PlayroomMaterials } from './materials';
+
+export interface PlayroomEntryRig {
+  readonly entryId: string;
+  readonly root: THREE.Group;
+  readonly liftGroup: THREE.Group;
+  readonly ribbonMesh: THREE.Mesh;
+  readonly contactShadow: THREE.Mesh;
+  readonly boundsTarget: THREE.Object3D;
+  readonly pickTargets: readonly THREE.Object3D[];
+  readonly focusTarget: THREE.Vector3;
+  readonly focusCameraOffset: THREE.Vector3;
+  readonly baseShadowScaleX: number;
+  readonly baseShadowScaleZ: number;
+  readonly baseShadowOpacity: number;
+  hoverAmount: number;
+  pressAmount: number;
+}
+
+export interface PlayroomPlaceholderRig {
+  readonly id: string;
+  readonly animatedGroup: THREE.Object3D;
+  readonly pickTargets: readonly THREE.Object3D[];
+  readonly restRotationX: number;
+  readonly restRotationZ: number;
+  readonly axis: 'x' | 'z';
+  readonly amplitude: number;
+  nudgePhase: number;
+}
+
+export interface BuiltPlayroomScene {
+  readonly scene: THREE.Scene;
+  readonly entries: ReadonlyMap<string, PlayroomEntryRig>;
+  readonly placeholders: readonly PlayroomPlaceholderRig[];
+  dispose(): void;
+}
+
+class GeometryTracker {
+  private readonly items: THREE.BufferGeometry[] = [];
+
+  track<T extends THREE.BufferGeometry>(geometry: T): T {
+    this.items.push(geometry);
+    return geometry;
+  }
+
+  dispose(): void {
+    for (const geometry of this.items) {
+      geometry.dispose();
+    }
+    this.items.length = 0;
+  }
+}
+
+function enableShadows(object: THREE.Object3D, cast = true, receive = true): void {
+  object.traverse((node) => {
+    if (node instanceof THREE.Mesh) {
+      node.castShadow = cast;
+      node.receiveShadow = receive;
+    }
+  });
+}
+
+function buildWallAndArchedWindow(
+  scene: THREE.Scene,
+  materials: PlayroomMaterials,
+  geos: GeometryTracker,
+): void {
+  const wallGroup = new THREE.Group();
+  wallGroup.name = 'architecture-wall';
+
+  const wallWidth = 28;
+  const wallBottom = -3.8;
+  const wallTop = 12.0;
+  const wallDepth = 0.56;
+  const wallFrontZ = -2.2;
+
+  // Recessed arched window dimensions (upper-left-center zone, paired with shelf on upper-right).
+  const winCenterX = -0.46;
+  const winWidth = 1.94;
+  const winHalfW = winWidth / 2;
+  const winSillY = 1.1;
+  const winSpringY = 2.4;
+  const archRadius = winHalfW;
+
+  const wallShape = new THREE.Shape();
+  wallShape.moveTo(-wallWidth / 2, wallBottom);
+  wallShape.lineTo(wallWidth / 2, wallBottom);
+  wallShape.lineTo(wallWidth / 2, wallTop);
+  wallShape.lineTo(-wallWidth / 2, wallTop);
+  wallShape.closePath();
+
+  const archHole = new THREE.Path();
+  archHole.moveTo(winCenterX - winHalfW, winSillY);
+  archHole.lineTo(winCenterX + winHalfW, winSillY);
+  archHole.lineTo(winCenterX + winHalfW, winSpringY);
+  archHole.absarc(winCenterX, winSpringY, archRadius, 0, Math.PI, false);
+  archHole.lineTo(winCenterX - winHalfW, winSillY);
+  wallShape.holes.push(archHole);
+
+  const wallGeo = geos.track(
+    new THREE.ExtrudeGeometry(wallShape, {
+      depth: wallDepth,
+      bevelEnabled: true,
+      bevelThickness: 0.035,
+      bevelSize: 0.035,
+      bevelSegments: 3,
+      curveSegments: 36,
+    }),
+  );
+  const wallMesh = new THREE.Mesh(wallGeo, materials.wall);
+  wallMesh.position.z = wallFrontZ - wallDepth;
+  wallMesh.castShadow = true;
+  wallMesh.receiveShadow = true;
+  wallGroup.add(wallMesh);
+
+  // Subtle recessed inner alcove frame lining to catch soft architectural shadows.
+  const mullionZ = wallFrontZ - wallDepth + 0.14;
+  const verticalBarGeo = geos.track(new RoundedBoxGeometry(0.065, winSpringY - winSillY + archRadius - 0.04, 0.075, 2, 0.015));
+  const verticalBar = new THREE.Mesh(verticalBarGeo, materials.windowFrame);
+  verticalBar.position.set(winCenterX, winSillY + (winSpringY - winSillY + archRadius) / 2 - 0.02, mullionZ);
+  verticalBar.castShadow = true;
+  verticalBar.receiveShadow = true;
+  wallGroup.add(verticalBar);
+
+  const horizontalBarGeo = geos.track(new RoundedBoxGeometry(winWidth - 0.04, 0.065, 0.075, 2, 0.015));
+  const horizontalBar = new THREE.Mesh(horizontalBarGeo, materials.windowFrame);
+  horizontalBar.position.set(winCenterX, winSpringY - 0.08, mullionZ);
+  horizontalBar.castShadow = true;
+  horizontalBar.receiveShadow = true;
+  wallGroup.add(horizontalBar);
+
+  const lowerBar = new THREE.Mesh(horizontalBarGeo, materials.windowFrame);
+  lowerBar.position.set(winCenterX, winSillY + 0.68, mullionZ);
+  lowerBar.castShadow = true;
+  lowerBar.receiveShadow = true;
+  wallGroup.add(lowerBar);
+
+  // Arched perimeter frame inset inside the recess.
+  const archFrameOuter = new THREE.Shape();
+  archFrameOuter.moveTo(-winHalfW, 0);
+  archFrameOuter.lineTo(winHalfW, 0);
+  archFrameOuter.lineTo(winHalfW, winSpringY - winSillY);
+  archFrameOuter.absarc(0, winSpringY - winSillY, archRadius, 0, Math.PI, false);
+  archFrameOuter.closePath();
+
+  const frameInset = 0.065;
+  const archFrameInner = new THREE.Path();
+  archFrameInner.moveTo(-winHalfW + frameInset, frameInset);
+  archFrameInner.lineTo(winHalfW - frameInset, frameInset);
+  archFrameInner.lineTo(winHalfW - frameInset, winSpringY - winSillY);
+  archFrameInner.absarc(0, winSpringY - winSillY, archRadius - frameInset, 0, Math.PI, false);
+  archFrameInner.closePath();
+  archFrameOuter.holes.push(archFrameInner);
+
+  const archFrameGeo = geos.track(
+    new THREE.ExtrudeGeometry(archFrameOuter, {
+      depth: 0.08,
+      bevelEnabled: true,
+      bevelThickness: 0.01,
+      bevelSize: 0.01,
+      bevelSegments: 2,
+      curveSegments: 32,
+    }),
+  );
+  const archFrameMesh = new THREE.Mesh(archFrameGeo, materials.windowFrame);
+  archFrameMesh.position.set(winCenterX, winSillY, mullionZ - 0.04);
+  archFrameMesh.castShadow = true;
+  archFrameMesh.receiveShadow = true;
+  wallGroup.add(archFrameMesh);
+
+  // Warm beveled oak window sill ledge.
+  const sillGeo = geos.track(new RoundedBoxGeometry(winWidth + 0.32, 0.11, wallDepth + 0.24, 3, 0.025));
+  const sillMesh = new THREE.Mesh(sillGeo, materials.desk);
+  sillMesh.position.set(winCenterX, winSillY - 0.045, wallFrontZ - wallDepth / 2 + 0.08);
+  sillMesh.castShadow = true;
+  sillMesh.receiveShadow = true;
+  wallGroup.add(sillMesh);
+
+  // Subtle AO strip beneath the window sill against the front wall.
+  const sillAoGeo = geos.track(new THREE.PlaneGeometry(winWidth + 0.24, 0.22));
+  const sillAo = new THREE.Mesh(sillAoGeo, materials.aoStrip);
+  sillAo.position.set(winCenterX, winSillY - 0.21, wallFrontZ + 0.041);
+  wallGroup.add(sillAo);
+
+  // Soft sky backdrop plane set behind the recessed opening.
+  const skyGeo = geos.track(new THREE.PlaneGeometry(5.6, 5.6));
+  const skyMesh = new THREE.Mesh(skyGeo, materials.sky);
+  skyMesh.position.set(winCenterX, winSillY + 1.85, wallFrontZ - wallDepth - 0.72);
+  wallGroup.add(skyMesh);
+
+  // Two understated stylized matte cloud pills drifting calmly outside the arch.
+  const cloudGeoA = geos.track(new RoundedBoxGeometry(0.95, 0.24, 0.06, 3, 0.11));
+  const cloudA = new THREE.Mesh(cloudGeoA, materials.skyCloud);
+  cloudA.position.set(winCenterX - 0.34, winSpringY + 0.35, wallFrontZ - wallDepth - 0.52);
+  wallGroup.add(cloudA);
+
+  const cloudGeoB = geos.track(new RoundedBoxGeometry(0.7, 0.19, 0.06, 3, 0.09));
+  const cloudB = new THREE.Mesh(cloudGeoB, materials.skyCloud);
+  cloudB.position.set(winCenterX + 0.44, winSpringY - 0.34, wallFrontZ - wallDepth - 0.5);
+  wallGroup.add(cloudB);
+
+  scene.add(wallGroup);
+}
+
+function buildDesk(
+  scene: THREE.Scene,
+  materials: PlayroomMaterials,
+  geos: GeometryTracker,
+): void {
+  const deskGroup = new THREE.Group();
+  deskGroup.name = 'architecture-desk';
+
+  // Broad warm sunlit oak tabletop extending generously in width and foreground depth
+  // so neither portrait phones nor ultrawide monitors reveal harsh empty edges.
+  const deskWidth = 20;
+  const deskDepth = 9.0;
+  const deskThickness = 0.28;
+  const deskGeo = geos.track(
+    new RoundedBoxGeometry(deskWidth, deskThickness, deskDepth, 3, 0.045),
+  );
+  const deskMesh = new THREE.Mesh(deskGeo, materials.desk);
+  deskMesh.position.set(0, -deskThickness / 2, -2.2 + deskDepth / 2);
+  deskMesh.receiveShadow = true;
+  deskMesh.castShadow = false;
+  deskGroup.add(deskMesh);
+
+  // Subtle recessed underside rail giving grounded thickness on landscape views.
+  const apronGeo = geos.track(new RoundedBoxGeometry(deskWidth - 0.4, 0.24, deskDepth - 0.32, 2, 0.02));
+  const apronMesh = new THREE.Mesh(apronGeo, materials.deskBorder);
+  apronMesh.position.set(0, -deskThickness - 0.11, -2.2 + deskDepth / 2 - 0.08);
+  deskGroup.add(apronMesh);
+
+  // Subtle architectural skirting / wall-desk transition trim along the back edge.
+  const moldingGeo = geos.track(new RoundedBoxGeometry(deskWidth, 0.09, 0.08, 2, 0.02));
+  const moldingMesh = new THREE.Mesh(moldingGeo, materials.slotRecessed);
+  moldingMesh.position.set(0, 0.045, -2.16);
+  moldingMesh.receiveShadow = true;
+  deskGroup.add(moldingMesh);
+
+  // Soft fake AO crease along the wall-desk junction.
+  const deskAoGeo = geos.track(new THREE.PlaneGeometry(deskWidth, 0.36));
+  const deskAo = new THREE.Mesh(deskAoGeo, materials.aoStrip);
+  deskAo.rotation.x = -Math.PI / 2;
+  deskAo.position.set(0, 0.002, -1.96);
+  deskGroup.add(deskAo);
+
+  scene.add(deskGroup);
+}
+
+function buildFloatingShelf(
+  scene: THREE.Scene,
+  materials: PlayroomMaterials,
+  geos: GeometryTracker,
+): PlayroomPlaceholderRig {
+  const shelfGroup = new THREE.Group();
+  shelfGroup.name = 'placeholder-shelf';
+  const shelfX = 1.44;
+  const shelfY = 1.88;
+  const shelfZ = -1.91;
+  const shelfWidth = 1.32;
+  const shelfDepth = 0.46;
+
+  // Floating oak plank.
+  const plankGeo = geos.track(new RoundedBoxGeometry(shelfWidth, 0.1, shelfDepth, 3, 0.025));
+  const plankMesh = new THREE.Mesh(plankGeo, materials.desk);
+  plankMesh.position.set(shelfX, shelfY, shelfZ);
+  plankMesh.castShadow = true;
+  plankMesh.receiveShadow = true;
+  shelfGroup.add(plankMesh);
+
+  // Understated beveled peg brackets.
+  const bracketGeo = geos.track(new RoundedBoxGeometry(0.08, 0.18, 0.24, 2, 0.018));
+  for (const offsetX of [-0.42, 0.42]) {
+    const bracket = new THREE.Mesh(bracketGeo, materials.deskBorder);
+    bracket.position.set(shelfX + offsetX, shelfY - 0.13, shelfZ - 0.08);
+    bracket.castShadow = true;
+    bracket.receiveShadow = true;
+    shelfGroup.add(bracket);
+  }
+
+  // Soft underside AO shadow on back wall.
+  const shelfAoGeo = geos.track(new THREE.PlaneGeometry(shelfWidth + 0.08, 0.24));
+  const shelfAo = new THREE.Mesh(shelfAoGeo, materials.aoStrip);
+  shelfAo.position.set(shelfX, shelfY - 0.17, -2.159);
+  shelfGroup.add(shelfAo);
+
+  // Placeholder keepsakes on the shelf (strictly neutral placeholder-a / placeholder-b).
+  const trinketGroup = new THREE.Group();
+  trinketGroup.position.set(shelfX, shelfY + 0.05, shelfZ + 0.02);
+
+  const bookTallGeo = geos.track(new RoundedBoxGeometry(0.14, 0.48, 0.28, 2, 0.02));
+  const bookTall = new THREE.Mesh(bookTallGeo, materials.placeholderA);
+  bookTall.position.set(-0.34, 0.24, 0);
+  bookTall.castShadow = true;
+  bookTall.receiveShadow = true;
+  trinketGroup.add(bookTall);
+
+  const bookLeanGeo = geos.track(new RoundedBoxGeometry(0.12, 0.42, 0.26, 2, 0.02));
+  const bookLean = new THREE.Mesh(bookLeanGeo, materials.placeholderB);
+  bookLean.position.set(-0.14, 0.205, 0.01);
+  bookLean.rotation.z = -0.18;
+  bookLean.castShadow = true;
+  bookLean.receiveShadow = true;
+  trinketGroup.add(bookLean);
+
+  // Small rounded ceramic vessel placeholder.
+  const vaseGeo = geos.track(new THREE.CylinderGeometry(0.105, 0.13, 0.34, 20));
+  const vase = new THREE.Mesh(vaseGeo, materials.placeholderA);
+  vase.position.set(0.32, 0.17, 0.02);
+  vase.castShadow = true;
+  vase.receiveShadow = true;
+  trinketGroup.add(vase);
+
+  const vaseRimGeo = geos.track(new THREE.TorusGeometry(0.092, 0.022, 10, 20));
+  const vaseRim = new THREE.Mesh(vaseRimGeo, materials.placeholderB);
+  vaseRim.rotation.x = Math.PI / 2;
+  vaseRim.position.set(0.32, 0.34, 0.02);
+  vaseRim.castShadow = true;
+  trinketGroup.add(vaseRim);
+
+  shelfGroup.add(trinketGroup);
+  scene.add(shelfGroup);
+
+  return {
+    id: 'shelf-trinkets',
+    animatedGroup: trinketGroup,
+    pickTargets: [bookTall, bookLean, vase, vaseRim],
+    restRotationX: 0,
+    restRotationZ: 0,
+    axis: 'z',
+    amplitude: 0.05,
+    nudgePhase: 0,
+  };
+}
+
+function buildDeskLampPlaceholder(
+  scene: THREE.Scene,
+  materials: PlayroomMaterials,
+  geos: GeometryTracker,
+): PlayroomPlaceholderRig {
+  const lampRoot = new THREE.Group();
+  lampRoot.name = 'placeholder-lamp';
+  lampRoot.position.set(1.56, 0, -0.84);
+  lampRoot.rotation.y = -0.42;
+
+  // Grounded circular contact shadow.
+  const shadowGeo = geos.track(new THREE.PlaneGeometry(1.12, 1.12));
+  const shadow = new THREE.Mesh(shadowGeo, materials.contactShadowRadial);
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.set(0, 0.004, 0.04);
+  lampRoot.add(shadow);
+
+  // Weighted stepped matte base.
+  const baseGeo = geos.track(new THREE.CylinderGeometry(0.32, 0.37, 0.11, 24));
+  const base = new THREE.Mesh(baseGeo, materials.placeholderA);
+  base.position.y = 0.055;
+  lampRoot.add(base);
+
+  const baseCapGeo = geos.track(new THREE.CylinderGeometry(0.12, 0.16, 0.08, 18));
+  const baseCap = new THREE.Mesh(baseCapGeo, materials.placeholderB);
+  baseCap.position.set(0.06, 0.14, -0.04);
+  lampRoot.add(baseCap);
+
+  // Articulated lower stem.
+  const lowerArmGeo = geos.track(new THREE.CylinderGeometry(0.038, 0.044, 0.86, 14));
+  const lowerArm = new THREE.Mesh(lowerArmGeo, materials.placeholderB);
+  lowerArm.position.set(0.14, 0.54, -0.1);
+  lowerArm.rotation.z = -0.22;
+  lowerArm.rotation.x = -0.14;
+  lampRoot.add(lowerArm);
+
+  // Elbow joint sphere.
+  const jointGeo = geos.track(new THREE.SphereGeometry(0.068, 16, 14));
+  const elbow = new THREE.Mesh(jointGeo, materials.placeholderA);
+  elbow.position.set(0.24, 0.94, -0.16);
+  lampRoot.add(elbow);
+
+  // Upper arm + nod-able shade assembly.
+  const upperGroup = new THREE.Group();
+  upperGroup.position.set(0.24, 0.94, -0.16);
+
+  const upperArmGeo = geos.track(new THREE.CylinderGeometry(0.034, 0.038, 0.68, 14));
+  const upperArm = new THREE.Mesh(upperArmGeo, materials.placeholderB);
+  upperArm.position.set(-0.22, 0.24, 0.12);
+  upperArm.rotation.z = 0.68;
+  upperArm.rotation.x = 0.34;
+  upperGroup.add(upperArm);
+
+  // Lamp head group tilted warmly toward the center notebook.
+  const headGroup = new THREE.Group();
+  headGroup.position.set(-0.46, 0.44, 0.24);
+  headGroup.rotation.z = 0.56;
+  headGroup.rotation.x = 0.32;
+
+  const capGeo = geos.track(new THREE.CylinderGeometry(0.095, 0.14, 0.14, 20));
+  const cap = new THREE.Mesh(capGeo, materials.placeholderB);
+  cap.position.y = 0.14;
+  headGroup.add(cap);
+
+  const shadeGeo = geos.track(new THREE.CylinderGeometry(0.14, 0.36, 0.34, 24));
+  const shade = new THREE.Mesh(shadeGeo, materials.placeholderA);
+  shade.position.y = -0.07;
+  headGroup.add(shade);
+
+  const shadeRimGeo = geos.track(new THREE.TorusGeometry(0.355, 0.022, 10, 28));
+  const shadeRim = new THREE.Mesh(shadeRimGeo, materials.placeholderA);
+  shadeRim.rotation.x = Math.PI / 2;
+  shadeRim.position.y = -0.24;
+  headGroup.add(shadeRim);
+
+  // Soft recessed matte diffuser inside the shade (future night bulb spot).
+  const diffuserGeo = geos.track(new THREE.SphereGeometry(0.11, 16, 12));
+  const diffuser = new THREE.Mesh(diffuserGeo, materials.slotRecessed);
+  diffuser.position.y = -0.16;
+  headGroup.add(diffuser);
+
+  upperGroup.add(headGroup);
+  lampRoot.add(upperGroup);
+  enableShadows(lampRoot, true, true);
+  shadow.castShadow = false;
+  shadow.receiveShadow = false;
+  scene.add(lampRoot);
+
+  return {
+    id: 'desk-lamp',
+    animatedGroup: upperGroup,
+    pickTargets: [base, baseCap, lowerArm, elbow, upperArm, cap, shade, shadeRim, diffuser],
+    restRotationX: 0,
+    restRotationZ: 0,
+    axis: 'z',
+    amplitude: 0.09,
+    nudgePhase: 0,
+  };
+}
+
+function buildPottedPlantPlaceholder(
+  scene: THREE.Scene,
+  materials: PlayroomMaterials,
+  geos: GeometryTracker,
+): PlayroomPlaceholderRig {
+  const plantRoot = new THREE.Group();
+  plantRoot.name = 'placeholder-plant';
+  plantRoot.position.set(-1.56, 0, -0.76);
+
+  // Soft circular contact shadow on oak desk.
+  const shadowGeo = geos.track(new THREE.PlaneGeometry(0.92, 0.92));
+  const shadow = new THREE.Mesh(shadowGeo, materials.contactShadowRadial);
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.set(0, 0.004, 0);
+  plantRoot.add(shadow);
+
+  // Ceramic tapered matte pot in placeholder-a.
+  const potGeo = geos.track(new THREE.CylinderGeometry(0.29, 0.22, 0.44, 22));
+  const pot = new THREE.Mesh(potGeo, materials.placeholderA);
+  pot.position.y = 0.22;
+  plantRoot.add(pot);
+
+  const potRimGeo = geos.track(new THREE.TorusGeometry(0.29, 0.036, 10, 24));
+  const potRim = new THREE.Mesh(potRimGeo, materials.placeholderA);
+  potRim.rotation.x = Math.PI / 2;
+  potRim.position.y = 0.43;
+  plantRoot.add(potRim);
+
+  // Matte soil disk.
+  const soilGeo = geos.track(new THREE.CylinderGeometry(0.255, 0.255, 0.04, 18));
+  const soil = new THREE.Mesh(soilGeo, materials.deskBorder);
+  soil.position.y = 0.41;
+  plantRoot.add(soil);
+
+  // Sculptural chunky stylized foliage cluster in placeholder-b.
+  const foliageGroup = new THREE.Group();
+  foliageGroup.position.set(0, 0.43, 0);
+
+  const leafShape = new THREE.Shape();
+  leafShape.moveTo(0, 0);
+  leafShape.bezierCurveTo(0.15, 0.1, 0.17, 0.38, 0, 0.54);
+  leafShape.bezierCurveTo(-0.17, 0.38, -0.15, 0.1, 0, 0);
+
+  const leafGeo = geos.track(
+    new THREE.ExtrudeGeometry(leafShape, {
+      depth: 0.032,
+      bevelEnabled: true,
+      bevelThickness: 0.012,
+      bevelSize: 0.01,
+      bevelSegments: 2,
+      curveSegments: 14,
+    }),
+  );
+  leafGeo.center();
+  leafGeo.translate(0, 0.26, 0);
+
+  const leafConfigs: ReadonlyArray<{
+    readonly rotY: number;
+    readonly tiltX: number;
+    readonly scale: number;
+    readonly offsetX: number;
+    readonly offsetZ: number;
+  }> = [
+    { rotY: 0.18, tiltX: 0.68, scale: 1.12, offsetX: 0.04, offsetZ: 0.03 },
+    { rotY: 1.24, tiltX: 0.78, scale: 1.04, offsetX: -0.02, offsetZ: 0.04 },
+    { rotY: 2.34, tiltX: 0.72, scale: 1.08, offsetX: -0.04, offsetZ: -0.02 },
+    { rotY: 3.45, tiltX: 0.76, scale: 0.98, offsetX: -0.01, offsetZ: -0.04 },
+    { rotY: 4.58, tiltX: 0.66, scale: 1.02, offsetX: 0.04, offsetZ: -0.02 },
+    { rotY: 5.55, tiltX: 0.54, scale: 0.9, offsetX: 0.03, offsetZ: 0.02 },
+    { rotY: 0.75, tiltX: 0.24, scale: 0.86, offsetX: 0.0, offsetZ: 0.0 },
+  ];
+
+  const pickTargets: THREE.Object3D[] = [pot, potRim, soil];
+  for (const cfg of leafConfigs) {
+    const pivot = new THREE.Group();
+    pivot.position.set(cfg.offsetX, 0, cfg.offsetZ);
+    pivot.rotation.y = cfg.rotY;
+    const leafMesh = new THREE.Mesh(leafGeo, materials.placeholderB);
+    leafMesh.rotation.x = cfg.tiltX;
+    leafMesh.scale.setScalar(cfg.scale);
+    pivot.add(leafMesh);
+    foliageGroup.add(pivot);
+    pickTargets.push(leafMesh);
+  }
+
+  plantRoot.add(foliageGroup);
+  enableShadows(plantRoot, true, true);
+  shadow.castShadow = false;
+  shadow.receiveShadow = false;
+  scene.add(plantRoot);
+
+  return {
+    id: 'potted-plant',
+    animatedGroup: foliageGroup,
+    pickTargets,
+    restRotationX: 0,
+    restRotationZ: 0,
+    axis: 'z',
+    amplitude: 0.085,
+    nudgePhase: 0,
+  };
+}
+
+function buildDesktopSideProps(
+  scene: THREE.Scene,
+  materials: PlayroomMaterials,
+  geos: GeometryTracker,
+): void {
+  // Subtle neutral objects placed outside mobile portrait bounds so desktop wide screens
+  // feel balanced and inhabited without crowding the core thumb-zone composition.
+  const coasterGroup = new THREE.Group();
+  coasterGroup.name = 'placeholder-side-mug';
+  coasterGroup.position.set(-2.95, 0, 0.34);
+
+  const mugShadowGeo = geos.track(new THREE.PlaneGeometry(0.86, 0.86));
+  const mugShadow = new THREE.Mesh(mugShadowGeo, materials.contactShadowRadial);
+  mugShadow.rotation.x = -Math.PI / 2;
+  mugShadow.position.y = 0.004;
+  coasterGroup.add(mugShadow);
+
+  const coasterGeo = geos.track(new THREE.CylinderGeometry(0.32, 0.33, 0.036, 20));
+  const coaster = new THREE.Mesh(coasterGeo, materials.slotRecessed);
+  coaster.position.y = 0.018;
+  coasterGroup.add(coaster);
+
+  const mugBodyGeo = geos.track(new THREE.CylinderGeometry(0.2, 0.19, 0.36, 20));
+  const mugBody = new THREE.Mesh(mugBodyGeo, materials.placeholderA);
+  mugBody.position.y = 0.21;
+  coasterGroup.add(mugBody);
+
+  const mugHandleGeo = geos.track(new THREE.TorusGeometry(0.095, 0.026, 10, 18, Math.PI));
+  const mugHandle = new THREE.Mesh(mugHandleGeo, materials.placeholderA);
+  mugHandle.position.set(0.2, 0.21, 0);
+  mugHandle.rotation.z = -Math.PI / 2;
+  coasterGroup.add(mugHandle);
+
+  enableShadows(coasterGroup, true, true);
+  mugShadow.castShadow = false;
+  mugShadow.receiveShadow = false;
+  scene.add(coasterGroup);
+
+  // Quiet pair of neutral wooden/ceramic blocks on far right wing for desktop symmetry.
+  const rightBlocks = new THREE.Group();
+  rightBlocks.name = 'placeholder-side-blocks';
+  rightBlocks.position.set(2.96, 0, 0.56);
+  rightBlocks.rotation.y = 0.22;
+
+  const blockShadowGeo = geos.track(new THREE.PlaneGeometry(0.95, 0.72));
+  const blockShadow = new THREE.Mesh(blockShadowGeo, materials.contactShadowRect);
+  blockShadow.rotation.x = -Math.PI / 2;
+  blockShadow.position.y = 0.004;
+  rightBlocks.add(blockShadow);
+
+  const lowerBlockGeo = geos.track(new RoundedBoxGeometry(0.62, 0.14, 0.44, 2, 0.025));
+  const lowerBlock = new THREE.Mesh(lowerBlockGeo, materials.placeholderB);
+  lowerBlock.position.y = 0.07;
+  rightBlocks.add(lowerBlock);
+
+  const upperBlockGeo = geos.track(new RoundedBoxGeometry(0.42, 0.12, 0.32, 2, 0.022));
+  const upperBlock = new THREE.Mesh(upperBlockGeo, materials.placeholderA);
+  upperBlock.position.set(-0.04, 0.2, 0.02);
+  upperBlock.rotation.y = -0.18;
+  rightBlocks.add(upperBlock);
+
+  enableShadows(rightBlocks, true, true);
+  blockShadow.castShadow = false;
+  blockShadow.receiveShadow = false;
+  scene.add(rightBlocks);
+}
+
+function buildOpenNotebookEntry(
+  scene: THREE.Scene,
+  materials: PlayroomMaterials,
+  geos: GeometryTracker,
+): PlayroomEntryRig {
+  const root = new THREE.Group();
+  root.name = 'entry-notebook-cs-guess';
+  // Foreground lower-center desk placement tailored for single-hand portrait thumb access.
+  root.position.set(-0.06, 0, 0.58);
+  root.rotation.y = -0.075;
+
+  const shadowWidth = 2.26;
+  const shadowDepth = 1.62;
+  const shadowGeo = geos.track(new THREE.PlaneGeometry(shadowWidth, shadowDepth));
+  const contactShadowMat = materials.contactShadowRect.clone();
+  const contactShadow = new THREE.Mesh(shadowGeo, contactShadowMat);
+  contactShadow.rotation.x = -Math.PI / 2;
+  contactShadow.position.set(0.03, 0.004, 0.03);
+  root.add(contactShadow);
+
+  const liftGroup = new THREE.Group();
+  root.add(liftGroup);
+
+  const pageW = 0.86;
+  const pageD = 1.18;
+  const coverThickness = 0.042;
+  const stackHeight = 0.068;
+
+  // Slate-teal hardcover boards framing the open pages (high grayscale contrast against warm oak).
+  const coverBoardGeo = geos.track(
+    new RoundedBoxGeometry(pageW + 0.09, coverThickness, pageD + 0.1, 3, 0.016),
+  );
+  const leftCover = new THREE.Mesh(coverBoardGeo, materials.boardFrame);
+  leftCover.position.set(-(pageW / 2 + 0.035), coverThickness / 2, 0);
+  liftGroup.add(leftCover);
+
+  const rightCover = new THREE.Mesh(coverBoardGeo, materials.boardFrame);
+  rightCover.position.set(pageW / 2 + 0.035, coverThickness / 2, 0);
+  liftGroup.add(rightCover);
+
+  // Rounded center spine binding.
+  const spineGeo = geos.track(new RoundedBoxGeometry(0.14, 0.056, pageD + 0.1, 3, 0.022));
+  const spine = new THREE.Mesh(spineGeo, materials.boardFrame);
+  spine.position.set(0, 0.028, 0);
+  liftGroup.add(spine);
+
+  // Thick warm page blocks under each spread half.
+  const stackGeo = geos.track(new RoundedBoxGeometry(pageW - 0.01, stackHeight, pageD - 0.01, 2, 0.012));
+  const leftStack = new THREE.Mesh(stackGeo, materials.slotRecessed);
+  leftStack.position.set(-(pageW / 2 + 0.012), coverThickness + stackHeight / 2 - 0.004, 0);
+  liftGroup.add(leftStack);
+
+  const rightStack = new THREE.Mesh(stackGeo, materials.slotRecessed);
+  rightStack.position.set(pageW / 2 + 0.012, coverThickness + stackHeight / 2 - 0.004, 0);
+  liftGroup.add(rightStack);
+
+  // Gently angled top open paper sheets (subtle V-gutter silhouette).
+  const topPageGeo = geos.track(new RoundedBoxGeometry(pageW - 0.02, 0.024, pageD - 0.02, 2, 0.008));
+  const leftPageGroup = new THREE.Group();
+  leftPageGroup.position.set(-0.01, coverThickness + stackHeight, 0);
+  leftPageGroup.rotation.z = -0.028;
+
+  const leftPage = new THREE.Mesh(topPageGeo, materials.boardSurface);
+  leftPage.position.set(-pageW / 2, 0.012, 0);
+  leftPageGroup.add(leftPage);
+
+  // Left page: stylized dossier header + avatar card + attribute summary bars.
+  const headerBarGeo = geos.track(new RoundedBoxGeometry(0.64, 0.014, 0.085, 2, 0.004));
+  const leftHeader = new THREE.Mesh(headerBarGeo, materials.boardFrame);
+  leftHeader.position.set(-pageW / 2, 0.026, -0.39);
+  leftPageGroup.add(leftHeader);
+
+  const avatarFrameGeo = geos.track(new RoundedBoxGeometry(0.28, 0.014, 0.3, 2, 0.005));
+  const avatarCard = new THREE.Mesh(avatarFrameGeo, materials.pieceBlue);
+  avatarCard.position.set(-pageW / 2 - 0.17, 0.026, -0.11);
+  leftPageGroup.add(avatarCard);
+
+  const avatarHeadGeo = geos.track(new THREE.CylinderGeometry(0.05, 0.05, 0.01, 14));
+  const avatarHead = new THREE.Mesh(avatarHeadGeo, materials.boardSurface);
+  avatarHead.position.set(-pageW / 2 - 0.17, 0.036, -0.155);
+  leftPageGroup.add(avatarHead);
+
+  const avatarBodyGeo = geos.track(new RoundedBoxGeometry(0.15, 0.01, 0.09, 2, 0.004));
+  const avatarBody = new THREE.Mesh(avatarBodyGeo, materials.boardSurface);
+  avatarBody.position.set(-pageW / 2 - 0.17, 0.036, -0.045);
+  leftPageGroup.add(avatarBody);
+
+  const shortLineGeo = geos.track(new RoundedBoxGeometry(0.28, 0.012, 0.052, 2, 0.004));
+  for (let i = 0; i < 3; i++) {
+    const line = new THREE.Mesh(
+      shortLineGeo,
+      i === 0 ? materials.pieceRed : materials.slotBorder,
+    );
+    line.position.set(-pageW / 2 + 0.17, 0.026, -0.21 + i * 0.105);
+    leftPageGroup.add(line);
+  }
+
+  const wideLineGeo = geos.track(new RoundedBoxGeometry(0.62, 0.012, 0.055, 2, 0.004));
+  for (let i = 0; i < 3; i++) {
+    const line = new THREE.Mesh(wideLineGeo, materials.slotRecessed);
+    line.position.set(-pageW / 2, 0.026, 0.16 + i * 0.13);
+    leftPageGroup.add(line);
+  }
+  liftGroup.add(leftPageGroup);
+
+  // Right page: tactile miniature clue-grid motif using functional game colors.
+  const rightPageGroup = new THREE.Group();
+  rightPageGroup.position.set(0.01, coverThickness + stackHeight, 0);
+  rightPageGroup.rotation.z = 0.028;
+
+  const rightPage = new THREE.Mesh(topPageGeo, materials.boardSurface);
+  rightPage.position.set(pageW / 2, 0.012, 0);
+  rightPageGroup.add(rightPage);
+
+  const rightHeader = new THREE.Mesh(headerBarGeo, materials.slotRecessed);
+  rightHeader.position.set(pageW / 2, 0.026, -0.39);
+  rightPageGroup.add(rightHeader);
+
+  const tileGeo = geos.track(new RoundedBoxGeometry(0.115, 0.016, 0.125, 2, 0.004));
+  const cluePattern: ReadonlyArray<ReadonlyArray<'miss' | 'near' | 'hit'>> = [
+    ['miss', 'near', 'miss', 'hit', 'miss'],
+    ['near', 'hit', 'miss', 'hit', 'near'],
+    ['hit', 'hit', 'near', 'hit', 'hit'],
+    ['hit', 'hit', 'hit', 'hit', 'hit'],
+  ];
+
+  const colSpacing = 0.132;
+  const rowSpacing = 0.155;
+  const gridStartX = pageW / 2 - ((5 - 1) * colSpacing) / 2;
+  const gridStartZ = -0.18;
+
+  for (let r = 0; r < cluePattern.length; r++) {
+    const row = cluePattern[r];
+    if (!row) continue;
+    for (let c = 0; c < row.length; c++) {
+      const state = row[c];
+      const mat =
+        state === 'hit'
+          ? materials.pieceGreen
+          : state === 'near'
+            ? materials.pieceAmber
+            : materials.slotRecessed;
+      const tile = new THREE.Mesh(tileGeo, mat);
+      tile.position.set(gridStartX + c * colSpacing, 0.027, gridStartZ + r * rowSpacing);
+      rightPageGroup.add(tile);
+    }
+  }
+  liftGroup.add(rightPageGroup);
+
+  // Center gutter crease line.
+  const gutterGeo = geos.track(new RoundedBoxGeometry(0.022, 0.012, pageD - 0.04, 2, 0.004));
+  const gutter = new THREE.Mesh(gutterGeo, materials.borderSubtle);
+  gutter.position.set(0, coverThickness + stackHeight + 0.01, 0);
+  liftGroup.add(gutter);
+
+  // Terracotta protruding bookmark ribbon (primary accent functional color).
+  const ribbonShape = new THREE.Shape();
+  ribbonShape.moveTo(-0.075, 0);
+  ribbonShape.lineTo(0.075, 0);
+  ribbonShape.lineTo(0.075, 0.34);
+  ribbonShape.lineTo(0, 0.26);
+  ribbonShape.lineTo(-0.075, 0.34);
+  ribbonShape.closePath();
+
+  const ribbonGeo = geos.track(
+    new THREE.ExtrudeGeometry(ribbonShape, {
+      depth: 0.016,
+      bevelEnabled: true,
+      bevelThickness: 0.004,
+      bevelSize: 0.004,
+      bevelSegments: 2,
+    }),
+  );
+  ribbonGeo.rotateX(Math.PI / 2);
+  const ribbonMesh = new THREE.Mesh(ribbonGeo, materials.pieceRed);
+  ribbonMesh.position.set(0.02, coverThickness + 0.02, pageD / 2 - 0.02);
+  ribbonMesh.rotation.y = 0.06;
+  liftGroup.add(ribbonMesh);
+
+  // Small top index tab on the right cover edge in terracotta for unmistakable clickable silhouette.
+  const tabGeo = geos.track(new RoundedBoxGeometry(0.075, 0.022, 0.22, 2, 0.006));
+  const indexTab = new THREE.Mesh(tabGeo, materials.pieceRed);
+  indexTab.position.set(pageW + 0.045, coverThickness + stackHeight * 0.65, -0.22);
+  liftGroup.add(indexTab);
+
+  // Resting matte amber pencil beside the notebook on the oak desk (grounded, does not lift with book).
+  const pencilGroup = new THREE.Group();
+  pencilGroup.position.set(1.16, 0.036, 0.14);
+  pencilGroup.rotation.y = 0.14;
+
+  const pencilBodyGeo = geos.track(new THREE.CylinderGeometry(0.032, 0.032, 0.92, 6));
+  pencilBodyGeo.rotateX(Math.PI / 2);
+  const pencilBody = new THREE.Mesh(pencilBodyGeo, materials.pieceAmber);
+  pencilGroup.add(pencilBody);
+
+  const pencilTipGeo = geos.track(new THREE.ConeGeometry(0.032, 0.11, 6));
+  pencilTipGeo.rotateX(-Math.PI / 2);
+  const pencilTip = new THREE.Mesh(pencilTipGeo, materials.deskBorder);
+  pencilTip.position.z = -0.515;
+  pencilGroup.add(pencilTip);
+
+  const eraserGeo = geos.track(new THREE.CylinderGeometry(0.033, 0.033, 0.08, 12));
+  eraserGeo.rotateX(Math.PI / 2);
+  const eraser = new THREE.Mesh(eraserGeo, materials.pieceRed);
+  eraser.position.z = 0.5;
+  pencilGroup.add(eraser);
+
+  root.add(pencilGroup);
+
+  enableShadows(root, true, true);
+  contactShadow.castShadow = false;
+  contactShadow.receiveShadow = false;
+
+  scene.add(root);
+
+  const pickTargets: THREE.Object3D[] = [];
+  liftGroup.traverse((node) => {
+    if (node instanceof THREE.Mesh) {
+      pickTargets.push(node);
+    }
+  });
+
+  // World-space focus center over the open notebook spread for camera push-in.
+  const focusTarget = new THREE.Vector3(root.position.x, 0.1, root.position.z + 0.04);
+  const focusCameraOffset = new THREE.Vector3(0.08, 2.35, 1.85);
+
+  return {
+    entryId: 'notebook-cs-guess',
+    root,
+    liftGroup,
+    ribbonMesh,
+    contactShadow,
+    boundsTarget: liftGroup,
+    pickTargets,
+    focusTarget,
+    focusCameraOffset,
+    baseShadowScaleX: 1,
+    baseShadowScaleZ: 1,
+    baseShadowOpacity: contactShadowMat.opacity,
+    hoverAmount: 0,
+    pressAmount: 0,
+  };
+}
+
+function buildLighting(scene: THREE.Scene, theme: ThemeMode): void {
+  const preset = LIGHT_PRESETS[theme];
+
+  // Physically-based Three.js materials divide irradiance by PI; scale preset intensities
+  // to preserve airy sunlit walls and soft matte shadows while keeping LIGHT_PRESETS as source.
+  const ambientScale = theme === 'day' ? 2.5 : 1.7;
+  const keyScale = theme === 'day' ? 1.08 : 1.35;
+
+  const hemiLight = new THREE.HemisphereLight(
+    new THREE.Color(preset.ambient.skyColor),
+    new THREE.Color(preset.ambient.groundColor),
+    preset.ambient.intensity * ambientScale,
+  );
+  scene.add(hemiLight);
+
+  if (preset.key.kind === 'directional') {
+    const dirLight = new THREE.DirectionalLight(
+      new THREE.Color(preset.key.color),
+      preset.key.intensity * keyScale,
+    );
+    dirLight.position.set(...preset.key.position);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(1024, 1024);
+    dirLight.shadow.camera.near = 2;
+    dirLight.shadow.camera.far = 24;
+    dirLight.shadow.camera.left = -4.8;
+    dirLight.shadow.camera.right = 4.8;
+    dirLight.shadow.camera.top = 4.8;
+    dirLight.shadow.camera.bottom = -3.2;
+    dirLight.shadow.bias = -0.0004;
+    dirLight.shadow.normalBias = 0.025;
+    dirLight.shadow.radius = 4.0;
+    scene.add(dirLight);
+  } else {
+    const pointLight = new THREE.PointLight(
+      new THREE.Color(preset.key.color),
+      preset.key.intensity * keyScale,
+      14,
+      1.6,
+    );
+    pointLight.position.set(...preset.key.position);
+    pointLight.castShadow = true;
+    pointLight.shadow.mapSize.set(1024, 1024);
+    pointLight.shadow.bias = -0.0005;
+    scene.add(pointLight);
+  }
+}
+
+export function buildPlayroomScene(theme: ThemeMode = 'day'): BuiltPlayroomScene {
+  const scene = new THREE.Scene();
+  const materials = createPlayroomMaterials(theme);
+  const geos = new GeometryTracker();
+
+  scene.background = materials.backdropColor;
+
+  buildLighting(scene, theme);
+  buildWallAndArchedWindow(scene, materials, geos);
+  buildDesk(scene, materials, geos);
+
+  const shelfRig = buildFloatingShelf(scene, materials, geos);
+  const lampRig = buildDeskLampPlaceholder(scene, materials, geos);
+  const plantRig = buildPottedPlantPlaceholder(scene, materials, geos);
+  buildDesktopSideProps(scene, materials, geos);
+
+  const notebookRig = buildOpenNotebookEntry(scene, materials, geos);
+  const entries = new Map<string, PlayroomEntryRig>([[notebookRig.entryId, notebookRig]]);
+  const placeholders: PlayroomPlaceholderRig[] = [shelfRig, lampRig, plantRig];
+
+  return {
+    scene,
+    entries,
+    placeholders,
+    dispose() {
+      for (const rig of entries.values()) {
+        if (rig.contactShadow.material instanceof THREE.Material) {
+          rig.contactShadow.material.dispose();
+        }
+      }
+      geos.dispose();
+      materials.dispose();
+      scene.clear();
+    },
+  };
+}

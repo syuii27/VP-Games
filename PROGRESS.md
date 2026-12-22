@@ -9,22 +9,26 @@
 
 ## 当前状态
 
-第 1 款游戏「弗一把」的完整前端闭环（Liquipedia 离线同步工具、截止 `singapore-2026` 的 320 人正式名录、Zod schema、纯逻辑引擎、本地存储适配及完成终轮视觉打磨与缺陷排查后的 2D 实体哑光纸面界面）已完成，并通过 `npm run check` 与真实浏览器多状态截图核验。主页 Three.js 书桌窗景 3D 场景、按需渲染、WebGL 2D 降级与主壳层过渡编排待在下一阶段/新对话实现。
+第 1 款游戏「弗一把」的完整前端闭环与主页 `src/playroom/` 交互式书桌窗景 3D 场景（含按需渲染、透明 DOM 焦点叠加、占位轻反馈与 WebGL 不可用 2D 降级）均已实现，并通过 `npm run check`（7 个测试文件、37 项测试）与实机浏览器多视口及 WebGL 禁用降级核验。阶段一剩余壳层过渡编排（保留 canvas 的暂停/恢复、镜头推近与 2D 纸面淡入淡出、游戏 chunk 空闲预取）与整体验收待在第二步完成。
 
 ## 最近完成
 
-完成「弗一把」审校后的规则、数据、引擎与界面终轮打磨：
+完成主页 3D 场景与 2D 降级里程碑（拆分两步中的第 1 步）：
 
-- 规则与判定：更新 `docs/game-cs-guess.md` 与 `src/games/cs-guess/engine/compare.ts`，双方均为「无队伍」时队伍列判一致（绿），并与其余属性列保持一致。
-- 引擎、搜索与存储修复：加固 `parseGameStats` 边界约束（`maxStreak <= gamesWon`、`sum(guessDistribution) === gamesWon`）与 `restoreSavedRound` 日期合法性校验；搜索新增去空格匹配（`gobb` 命中 `gob b`）；修复 `storage.ts` 写入降级后误读旧 `localStorage` 数据的问题。
-- 同步工具与正式名录修复：在 `tools/cs-guess-sync/` 合并多组拆分俱乐部（含 `1w Team` -> `1win Team`、`Phantom`、`MIBR`、`Chaos` 等）并过滤占位队名；修复 `parseTeamHistoryField` 兼容无连字符/冒号分节并截断 `Broadcasting`/`Organization`/`Management` 等非 CS 段落（清除了 `pita`/`adr`/`rikz`/`zakk` 混入的 CS 1.6 队伍与 `vuggo`/`XTQZZZ` 混入的解说机构）；修复退役前恢复选手身份时的位置误判及覆盖项（`GuardiaN` -> `AWPer`，`Skadoodle`/`SmithZz` -> 退役，`k0nfig`/`coldzera`/`fnx`/`oskar`/`valens`/`nin9` 等），基于本地缓存重建 `singapore-2026` 正式名录（320 名选手/教练、1,109 支俱乐部）。
-- 界面工艺与交互修复：在 `src/styles/global.css` 统一三档圆角变量与 8 档语义字号阶梯变量（`--text-hero` 至 `--text-micro`，全站 CSS 零散写字号归零）；新建共用四项图例组件 `ClueLegend`，将全部盘面磁贴、图例色块、输入框与信息面板统一为纯平哑光 `1px` 材质语言（移除全部内嵌伪高光/内顶阴影与外投影，仅交互按钮保留柔和接触阴影）；0 猜初始盘面展示精简引导与四项图例，猜测后仅呈现已提交行（由底栏 8 段进度条承载剩余次数）；建立清晰字号层级（页标题 `18px` > 弹层标题 `16px` > 搜索框/按钮/小节标题 `14px` > 返回入口/规则正文/昵称 `13px` > 辅助标签/数字 `12px` > 移动端紧凑格 `11px`），配左对齐圆角书签脊、精准居中数值格（去除无箭头格的隐藏占位）与均衡居中多行文本；精简规则弹窗文案与间距使其在 `390x720` 与 `375x812` 下均可单屏零滚动完整展示，结算弹窗改用纯哑光遮罩、新增本局轨迹缩略格与暖墨主按钮，修复弹窗鼠标开闭残留焦点环、Windows 原生灰滚动条、下拉键盘导航越界、IME 组合态回车、中局重开状态残留与 `看答案` 宽度跳动；通过 `npm run check`（6 文件 33 项测试）并在 `360x812`、`375x812`、`390x720` 与 `1280x800` 实机截图核验。
+- WebGL 单例与渲染生命周期（`src/playroom/renderer.ts`）：封装模块单例 `WebGLRenderer`（规避 StrictMode 重复创建 context）、DPR 上限 2、sRGB 输出与 `NeutralToneMapping`、`PCFSoftShadowMap`，并接入 `webglcontextlost` / `webglcontextrestored` 与 WebGL 可用性探测。
+- 语义材质与程序化微缩 3D 场景（`src/playroom/materials.ts`、`src/playroom/sceneBuilder.ts`、`src/playroom/cameraFraming.ts`）：全量颜色与光源由 `src/styles/tokens.ts` 驱动；构建带真实凹入拱窗与天色的暖米背墙、悬空橡木搁板及中性色摆件、宽幅暖橡木桌面、功能色主入口「摊开的选手档案手账本」（含档案卡、微型线索格、陶红书签带与铅笔）以及中性色台灯、盆栽与桌面两侧平衡摆件；采用单一方向光软阴影配接触阴影平面与伪 AO 接缝；按竖屏优先计算斜正视相机构图与克制微倾范围。
+- 按需渲染、无障碍叠加与 2D 降级（`src/playroom/index.ts`、`src/playroom/fallback2d.ts`、`src/playroom/playroom.module.css`）：交互与阻尼动画使用 `THREE.MathUtils.damp`，静止后停止 `requestAnimationFrame`；为手账本同步投影透明 DOM 按钮（支持键盘 Tab、`focus-ring`、`aria-label` 与触控拖动阈值防误触）及克制 `弗一把 ›` 标签；占位物件支持轻阻尼点击反馈但不跳转；WebGL 不可用或 context 丢失时切换至同色板静态 2D 桌面入口。
+- 壳层承接与测试验证（`src/app/App.tsx`、`src/app/App.module.css`、`tests/playroom.test.ts`）：主页容器升级为全视口舞台并移除临时占位按钮样式；新增相机响应式构图、微倾钳制与场景构建单测；通过 `npm run check`，并在真实浏览器核验 `1280x800` 桌面端、键盘焦点框、`375x812` 竖屏布局、静止零重绘（`renderCount` 保持不变）、台灯轻反馈、点击手账本进出「弗一把」闭环，以及 Edge 禁用 WebGL 下的同色板 2D 降级页面。
 
 ## 下一步
 
-在新对话中实现主页 `src/playroom/` 交互式书桌窗景低模 3D 场景（暖橡木桌、内凹拱窗、悬空搁板、摊开的手账本主入口、台灯/盆栽占位物件、单方向光阴影与伪 AO、按需渲染、透明 DOM 焦点按钮与 WebGL 不可用 2D 降级），并在 `src/app/` 接入镜头推近/退场过渡与游戏块空闲预取，完成阶段一全部验收标准。
+推进第 2 步（壳层过渡编排与上线收尾）：
 
-未验证：实体手机系统软键盘真实弹出下的 `visualViewport` 贴合表现（代码已监听并忽略双指缩放，待真机实测）；夜间色板实机渲染对比（当前仅实机核验日间模式，夜间沿用 `tokens.ts` 成对变量）；主页 3D 场景与 WebGL 按需渲染/降级（待下一步实现）。
+- 在 `src/app/App.tsx` 与 `src/app/App.module.css` 接入 `playroom` 的持久挂载与 `pause()` / `resume()`（进游戏暂停渲染循环并保留 canvas，返回直接恢复，且直达 `#/cs-guess` 仍不加载 Three.js）。
+- 编排点击入口物件触发 `focusOn(entryId)` 镜头推近 -> 2D 纸面淡入、返回主页 2D 纸面 `220–280ms` 阻尼淡出与镜头平滑复位（遵守 `prefers-reduced-motion`），以及主页首帧就绪后空闲预取 `cs-guess` chunk。
+- 补齐 `index.html` 上线基础元数据并完成阶段一全量验收（含灰度层级、`prefers-reduced-motion` 与过渡实机核验）；部署方案留待后续讨论。
+
+未验证：实体手机系统软键盘真实弹出下的 `visualViewport` 贴合表现；夜间色板实机渲染对比；主页 3D 场景在 `prefers-reduced-motion` 开启态与黑白灰度下的实机截图核验；`webglcontextlost` 运行中丢失并恢复的实时触发；第 2 步镜头推近/退场过渡与空闲预取（待下一步实现）。
 
 数据与名录已知限制：`Rkzinho` 在 Liquipedia 尚无个人条目与公开生日暂跳过；同步脚本当前仅抓取满足默认 `N=3, K=4` 门槛的俱乐部页面，若后续下调 `poolConfig.ts` 门槛需扩展 `isOperatingCs2` 抓取范围。
 

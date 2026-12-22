@@ -99,8 +99,7 @@ export function App() {
 
   return (
     <div className={styles.shell}>
-      <main className={styles.stage}>
-        <h1 className={styles.heading}>VP — Virtual Playroom</h1>
+      <main className={styles.playroomStage}>
         <div ref={playroomHostRef} className={styles.playroomHost} />
       </main>
     </div>
