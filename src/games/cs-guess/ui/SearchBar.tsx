@@ -12,6 +12,7 @@ import {
   type RoundOutcome,
 } from '../engine';
 import type { Player } from '../schema';
+import { IconSearch } from './Icons';
 import styles from './SearchBar.module.css';
 
 interface SearchBarProps {
@@ -19,6 +20,7 @@ interface SearchBarProps {
   readonly guessedIds: ReadonlySet<string>;
   readonly labels: ReadonlyMap<string, string>;
   readonly outcome: RoundOutcome;
+  readonly guessCount: number;
   readonly viewportHeight: number;
   readonly onSubmitGuess: (playerId: string) => void;
   readonly onRevealAnswer: () => void;
@@ -34,6 +36,7 @@ export function SearchBar({
   guessedIds,
   labels,
   outcome,
+  guessCount,
   viewportHeight,
   onSubmitGuess,
   onRevealAnswer,
@@ -56,12 +59,10 @@ export function SearchBar({
     [query, pool, guessedIds, labels],
   );
 
-  // Reset active highlight when candidate results change
   useEffect(() => {
     setActiveIndex(0);
   }, [candidates]);
 
-  // Reset inline confirm & input state when round outcome changes
   useEffect(() => {
     if (outcome !== 'playing') {
       setQuery('');
@@ -71,7 +72,6 @@ export function SearchBar({
     }
   }, [outcome]);
 
-  // Auto-expire two-step reveal confirmation
   useEffect(() => {
     if (!confirmingReveal) return;
     const timer = window.setTimeout(() => {
@@ -80,7 +80,6 @@ export function SearchBar({
     return () => window.clearTimeout(timer);
   }, [confirmingReveal]);
 
-  // Close dropdown on outside pointer down
   useEffect(() => {
     const handlePointerDown = (event: PointerEvent): void => {
       if (
@@ -144,7 +143,7 @@ export function SearchBar({
       }
       const picked = candidates[activeIndex] ?? candidates[0];
       if (!picked) {
-        triggerInvalidFeedback('候选池中无匹配且未猜过的人员');
+        triggerInvalidFeedback('未找到可猜的匹配人员');
         return;
       }
       selectCandidate(picked);
@@ -163,9 +162,9 @@ export function SearchBar({
   if (outcome !== 'playing') {
     const summaryText =
       outcome === 'won'
-        ? '本局已猜中'
+        ? `第 ${guessCount} 步猜中`
         : outcome === 'revealed'
-          ? '已查看答案'
+          ? '答案已揭晓'
           : '次数已用完';
 
     return (
@@ -211,7 +210,7 @@ export function SearchBar({
         >
           {candidates.length === 0 ? (
             <div className={styles.emptyOption} role="status">
-              候选池中无匹配人员（或本局已猜过）
+              无匹配结果（或本局已猜过）
             </div>
           ) : (
             candidates.slice(0, 40).map((option, idx) => {
@@ -226,13 +225,16 @@ export function SearchBar({
                   className={`${styles.option} ${isHighlighted ? styles.optionActive : ''}`}
                   onMouseEnter={() => setActiveIndex(idx)}
                   onMouseDown={(event) => {
-                    // Keep input focus cleanly handled on mobile tap before blur
                     event.preventDefault();
                   }}
                   onClick={() => selectCandidate(option)}
                 >
                   <span className={styles.optionLabel}>{option.displayLabel}</span>
-                  <span className={styles.optionHint}>点击提交</span>
+                  {isHighlighted && (
+                    <span className={styles.optionEnter} aria-hidden="true">
+                      ↵
+                    </span>
+                  )}
                 </button>
               );
             })
@@ -250,6 +252,7 @@ export function SearchBar({
         <div
           className={`${styles.inputWrap} ${shaking ? styles.shaking : ''} ${invalidMessage ? styles.inputInvalid : ''}`}
         >
+          <IconSearch className={styles.searchIcon} />
           <input
             ref={inputRef}
             type="search"
@@ -268,7 +271,7 @@ export function SearchBar({
             }}
             onKeyDown={handleKeyDown}
             className={styles.input}
-            placeholder="输入选手或教练昵称（点选即提交）"
+            placeholder="搜索选手或教练…"
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="none"
@@ -288,7 +291,7 @@ export function SearchBar({
           onClick={handleRevealClick}
           aria-live="polite"
         >
-          {confirmingReveal ? '确认看答案？' : '查看答案'}
+          {confirmingReveal ? '确认放弃？' : '看答案'}
         </button>
       </div>
     </div>

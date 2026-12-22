@@ -9,17 +9,17 @@
 
 ## 当前状态
 
-第 1 款游戏「弗一把」纯前端完整垂直闭环（Liquipedia 离线同步工具、截止 `singapore-2026` 的 320 人正式名录、Zod schema、纯逻辑引擎、本地存储适配与 2D 纸面界面）已完成并通过 `npm run check` 及真实浏览器多端核验。主页 Three.js 书桌窗景 3D 场景、按需渲染、WebGL 2D 降级与主页到游戏的过渡编排尚未实现。
+第 1 款游戏「弗一把」的完整前端闭环（Liquipedia 离线同步工具、截止 `singapore-2026` 的 320 人正式名录、Zod schema、纯逻辑引擎、本地存储适配及打磨后的 2D 实体哑光纸面界面）已完成并通过 `npm run check` 与真实浏览器截图核验。主页 Three.js 书桌窗景 3D 场景、按需渲染、WebGL 2D 降级与主壳层过渡编排待在下一阶段/新对话实现。
 
 ## 最近完成
 
-实现 `src/games/cs-guess/storage.ts`（`vp:cs-guess:stats:v1` / `vp:cs-guess:save:v1` 容错与内存降级）与 `src/games/cs-guess/ui/` 全部 2D 纸面组件（`GuessTable`、`SearchBar`、`Modals`、`useVisualViewport`、`CsGuessGame`），严格复用语义 CSS 变量、非纯色冗余三态边框/箭头、安静阻尼动效与 `prefers-reduced-motion`；补齐 `tests/cs-guess-storage.test.ts`，通过 `npm run check`（6 文件 32 项测试），并在预览服务中实测 `1280x800`、`375x812`（8 列免横滑）与 `320x640`（横滑并左冻结昵称列）的完整交互与刷新续存闭环。
+重构「弗一把」2D 界面视觉工艺与文案：在 `src/styles/global.css` 统一三档圆角变量（`--radius-tile: 6px` / `--radius-control: 10px` / `--radius-surface: 16px`），新增轻量线性 SVG 图标集 `src/games/cs-guess/ui/Icons.tsx`；将顶栏收束为极简「主页」返回 + 纯净标题「弗一把」+ 三枚图标按钮，8 列盘面改为“内嵌凹槽 + 轻凸起哑光磁贴”材质层次，进度条升级为 8 段式槽位，结算与战绩弹层改为单层内嵌档案卡 + 细线分隔统计条 + 背景景深虚化 + 明确主次按钮层级，清理「推理」「快照」「推理达成」等生硬用词；通过 `npm run check`（6 文件 32 项测试）并在 `375x812` 实测截屏核验盘面态与结算弹窗态。
 
 ## 下一步
 
-实现主页 `src/playroom/` 交互式书桌窗景低模 3D 场景（暖阳木桌、内凹拱窗、摊开的手账本主入口、台灯/搁板/盆栽占位物件、单方向光阴影与伪 AO、按需渲染、透明 DOM 焦点按钮、WebGL 不可用同色板静态 2D 降级），并在 `src/app/` 接入镜头推近/退场过渡与游戏块空闲预取，完成阶段一全部验收标准。
+在新对话中实现主页 `src/playroom/` 交互式书桌窗景低模 3D 场景（暖橡木桌、内凹拱窗、悬空搁板、摊开的手账本主入口、台灯/盆栽占位物件、单方向光阴影与伪 AO、按需渲染、透明 DOM 焦点按钮与 WebGL 不可用 2D 降级），并在 `src/app/` 接入镜头推近/退场过渡与游戏块空闲预取，完成阶段一全部验收标准。
 
-未验证：真机移动浏览器软键盘实际弹出下的 `visualViewport` 贴合表现（已在代码实现监听，尚未在实体手机系统软键盘下实测）；主页 3D 场景与 WebGL 按需渲染/降级（待下一步实现）。
+未验证：实体手机系统软键盘真实弹出下的 `visualViewport` 贴合表现（代码已监听，待真机实测）；主页 3D 场景与 WebGL 按需渲染/降级（待下一步实现）。
 
 ## 阻塞项
 

@@ -19,39 +19,40 @@ import { DEFAULT_POOL_CONFIG } from '../poolConfig';
 import { createCsGuessStorage } from '../storage';
 import styles from './CsGuessGame.module.css';
 import { GuessTable } from './GuessTable';
+import { IconBack, IconRestart, IconRules, IconStats } from './Icons';
 import { RulesModal, SettlementModal, StatsModal } from './Modals';
 import { SearchBar } from './SearchBar';
 import { useVisualViewport } from './useVisualViewport';
 
 const RESTART_CONFIRM_MS = 3500;
-const WIN_MODAL_DELAY_MS = 320;
+const WIN_MODAL_DELAY_MS = 340;
 
-interface ProgressDotsProps {
+interface ProgressTrackProps {
   readonly usedCount: number;
   readonly maxGuesses: number;
   readonly outcome: RoundOutcome;
 }
 
-function ProgressDots({ usedCount, maxGuesses, outcome }: ProgressDotsProps) {
+function ProgressTrack({ usedCount, maxGuesses, outcome }: ProgressTrackProps) {
   return (
     <div
       className={styles.progressBar}
       role="status"
-      aria-label={`已猜测 ${usedCount} 次，共 ${maxGuesses} 次机会`}
+      aria-label={`已猜 ${usedCount} 次，共 ${maxGuesses} 次机会`}
     >
-      <div className={styles.dots} aria-hidden="true">
+      <div className={styles.segments} aria-hidden="true">
         {Array.from({ length: maxGuesses }, (_, idx) => {
-          const isWonDot = outcome === 'won' && idx === usedCount - 1;
-          const isUsed = idx < usedCount && !isWonDot;
+          const isWonStep = outcome === 'won' && idx === usedCount - 1;
+          const isUsed = idx < usedCount && !isWonStep;
           const isCurrent = outcome === 'playing' && idx === usedCount;
-          const dotClass = isWonDot
-            ? styles.dotWon
+          const segClass = isWonStep
+            ? styles.segWon
             : isUsed
-              ? styles.dotUsed
+              ? styles.segUsed
               : isCurrent
-                ? styles.dotCurrent
-                : styles.dotEmpty;
-          return <span key={idx} className={`${styles.dot} ${dotClass}`} />;
+                ? styles.segCurrent
+                : styles.segEmpty;
+          return <span key={idx} className={`${styles.segment} ${segClass}`} />;
         })}
       </div>
       <span className={styles.progressText}>
@@ -111,7 +112,6 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
 
   const guessedIds = useMemo(() => new Set(round.guessIds), [round.guessIds]);
 
-  // Keep unfinished round persisted in localStorage; clear once completed.
   useEffect(() => {
     if (round.outcome === 'playing') {
       storage.saveRound({
@@ -243,52 +243,61 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
 
   const dockStyle =
     keyboardOffset > 0
-      ? { paddingBottom: `${keyboardOffset + 10}px` }
+      ? { paddingBottom: `${keyboardOffset + 12}px` }
       : undefined;
 
   return (
     <div className={styles.backdrop}>
       <div className={styles.notebook}>
-        <div className={styles.spineTrim} aria-hidden="true" />
-
         <header className={styles.header}>
-          <button type="button" className={styles.navButton} onClick={onExit}>
-            返回主页
+          <button
+            type="button"
+            className={styles.backButton}
+            onClick={onExit}
+            aria-label="返回主页"
+          >
+            <IconBack className={styles.backIcon} />
+            <span>主页</span>
           </button>
 
-          <div className={styles.titleBlock}>
-            <h1 className={styles.title}>弗一把</h1>
-            <span className={styles.subtitle}>新加坡 2026 快照</span>
-          </div>
+          <h1 className={styles.title}>弗一把</h1>
 
           <div className={styles.headerActions}>
             <button
               type="button"
-              className={styles.toolButton}
+              className={styles.iconButton}
               onClick={() => setShowStats(true)}
+              aria-label="战绩"
+              title="战绩"
             >
-              战绩
+              <IconStats />
             </button>
             <button
               type="button"
-              className={styles.toolButton}
+              className={styles.iconButton}
               onClick={() => setShowRules(true)}
+              aria-label="玩法说明"
+              title="玩法说明"
             >
-              规则
+              <IconRules />
             </button>
             <button
               type="button"
-              className={`${styles.toolButton} ${confirmingRestart ? styles.toolConfirming : ''}`}
+              className={
+                confirmingRestart ? styles.confirmRestartButton : styles.iconButton
+              }
               onClick={handleHeaderRestart}
+              aria-label={confirmingRestart ? '确认重开' : '重开'}
+              title="重开"
               aria-live="polite"
             >
-              {confirmingRestart ? '确认重开？' : '重开'}
+              {confirmingRestart ? '确认重开？' : <IconRestart />}
             </button>
           </div>
         </header>
 
         <div className={styles.desktopProgress}>
-          <ProgressDots
+          <ProgressTrack
             usedCount={round.guessIds.length}
             maxGuesses={DEFAULT_POOL_CONFIG.maxGuesses}
             outcome={round.outcome}
@@ -299,13 +308,12 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
           rows={round.rows}
           outcome={round.outcome}
           targetSummary={round.targetSummary}
-          activePoolSize={activePool.players.length}
           maxGuesses={DEFAULT_POOL_CONFIG.maxGuesses}
         />
 
         <div className={styles.bottomDock} style={dockStyle}>
           <div className={styles.mobileProgress}>
-            <ProgressDots
+            <ProgressTrack
               usedCount={round.guessIds.length}
               maxGuesses={DEFAULT_POOL_CONFIG.maxGuesses}
               outcome={round.outcome}
@@ -317,6 +325,7 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
             guessedIds={guessedIds}
             labels={labels}
             outcome={round.outcome}
+            guessCount={round.guessIds.length}
             viewportHeight={viewportHeight}
             onSubmitGuess={handleSubmitGuess}
             onRevealAnswer={handleRevealAnswer}

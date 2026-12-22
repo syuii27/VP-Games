@@ -3,7 +3,7 @@
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 0 6px 8px;
+  padding: 0 6px 12px;
 }
 
 .tableInner {
@@ -30,9 +30,9 @@
   position: sticky;
   top: 0;
   z-index: 4;
-  padding: 8px 0 6px;
+  padding: 10px 0 8px;
   background-color: var(--board-surface);
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid color-mix(in srgb, var(--border-subtle) 72%, transparent);
 }
 
 .headerCell {
@@ -43,6 +43,7 @@
   font-size: 11px;
   font-weight: 600;
   line-height: 1.25;
+  letter-spacing: 0.02em;
   color: var(--text-muted);
   padding: 2px 1px;
 }
@@ -50,8 +51,8 @@
 .bodyRows {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding-top: 6px;
+  gap: 6px;
+  padding-top: 8px;
 }
 
 .dataRow {
@@ -62,12 +63,12 @@
 .winningRow::after {
   content: '';
   position: absolute;
-  inset: -3px;
-  border-radius: 10px;
+  inset: -4px;
+  border-radius: var(--radius-control);
   border: 2px solid var(--piece-green-border);
   pointer-events: none;
   opacity: 0;
-  animation: settleRing 520ms var(--motion-easing) forwards;
+  animation: settleRing 540ms var(--motion-easing) forwards;
 }
 
 .cell {
@@ -75,9 +76,9 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  min-height: 40px;
+  min-height: 42px;
   padding: 4px 2px;
-  border-radius: 6px;
+  border-radius: var(--radius-tile);
   font-size: 11px;
   line-height: 1.25;
   font-weight: 500;
@@ -85,7 +86,8 @@
   overflow-wrap: anywhere;
   transition:
     background-color var(--motion-transition) var(--motion-easing),
-    border-color var(--motion-transition) var(--motion-easing);
+    border-color var(--motion-transition) var(--motion-easing),
+    box-shadow var(--motion-transition) var(--motion-easing);
 }
 
 .nicknameCell {
@@ -112,28 +114,39 @@
   line-height: 1;
 }
 
+/* Raised matte ceramic tile: solid deep border + tactile bottom lip */
 .cellExact {
   background-color: var(--piece-green);
   color: var(--piece-green-text);
   border: 1.5px solid var(--piece-green-border);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--board-surface) 28%, transparent),
+    0 2px 0 color-mix(in srgb, var(--piece-green-border) 42%, transparent);
 }
 
+/* Raised matte ochre tile: dashed deep border + soft tactile lift */
 .cellClose {
   background-color: var(--piece-amber);
   color: var(--piece-amber-text);
   border: 1.5px dashed var(--piece-amber-border);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--board-surface) 26%, transparent),
+    0 2px 0 color-mix(in srgb, var(--piece-amber-border) 34%, transparent);
 }
 
+/* Carved concave tray slot: steps back so active clues pop cleanly */
 .cellMiss {
   background-color: var(--slot-recessed);
   color: var(--text-primary);
-  border: 1px solid var(--slot-border);
+  border: 1px solid color-mix(in srgb, var(--slot-border) 62%, transparent);
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--env-desk-border) 10%, transparent);
 }
 
 .cellReveal {
   background-color: var(--board-surface);
   color: var(--text-primary);
   border: 1.5px solid var(--board-frame);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--board-frame) 24%, transparent);
 }
 
 .labelFull {
@@ -144,52 +157,78 @@
   display: inline;
 }
 
-.emptyCard {
-  margin: 14px 4px 8px;
-  padding: 16px 14px;
-  border-radius: 10px;
-  background-color: var(--slot-recessed);
-  border: 1px solid var(--border-subtle);
+.emptyState {
+  max-width: 440px;
+  margin: 28px auto 12px;
+  padding: 0 12px;
+  text-align: center;
 }
 
-.emptyLead {
-  margin: 0 0 12px;
-  font-size: 13px;
-  line-height: 1.5;
+.emptyTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
   color: var(--text-primary);
 }
 
-.legendRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+.emptySubtitle {
+  margin: 4px 0 18px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
 }
 
-.legendPill {
+.legendGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: var(--radius-control);
+  background-color: var(--env-backdrop);
+  border: 1px solid color-mix(in srgb, var(--border-subtle) 75%, transparent);
+  text-align: left;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.legendSwatch {
+  flex: 0 0 54px;
   display: inline-flex;
   align-items: center;
-  padding: 4px 8px;
-  border-radius: 6px;
+  justify-content: center;
+  height: 26px;
+  border-radius: var(--radius-tile);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.legendDesc {
   font-size: 12px;
-  line-height: 1.3;
-  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-muted);
 }
 
 .revealBlock {
-  margin-top: 6px;
-  padding-top: 8px;
-  border-top: 1px dashed var(--border-subtle);
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed color-mix(in srgb, var(--border-subtle) 90%, transparent);
 }
 
 .revealTag {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.03em;
   color: var(--board-frame);
 }
 
 .sentinel {
-  height: 1px;
+  height: 2px;
 }
 
 /* Ultra-narrow screens (< 360px, e.g. 320px): graceful horizontal scroll with sticky Nickname column */
@@ -219,7 +258,7 @@
 /* Desktop & tablet (>= 768px): full names, relaxed padding and wider typography */
 @media (min-width: 768px) {
   .section {
-    padding: 0 20px 12px;
+    padding: 0 22px 16px;
   }
 
   .headerRow,
@@ -243,14 +282,13 @@
   }
 
   .bodyRows {
-    gap: 8px;
-    padding-top: 10px;
+    gap: 9px;
+    padding-top: 12px;
   }
 
   .cell {
-    min-height: 46px;
+    min-height: 48px;
     padding: 6px 8px;
-    border-radius: 8px;
     font-size: 13px;
     line-height: 1.35;
   }
@@ -268,13 +306,16 @@
     display: none;
   }
 
-  .emptyCard {
-    margin: 20px 0 8px;
-    padding: 20px;
+  .emptyState {
+    margin-top: 44px;
   }
 
-  .emptyLead {
-    font-size: 14px;
+  .emptyTitle {
+    font-size: 16px;
+  }
+
+  .legendGrid {
+    padding: 16px 18px;
   }
 }
 
@@ -291,7 +332,7 @@
 
 @keyframes settleRing {
   0% {
-    opacity: 0.75;
+    opacity: 0.72;
     transform: scale(0.99);
   }
   100% {

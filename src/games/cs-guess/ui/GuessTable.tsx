@@ -13,7 +13,6 @@ interface GuessTableProps {
   readonly rows: readonly GuessRow[];
   readonly outcome: RoundOutcome;
   readonly targetSummary: TargetSummaryRow | null;
-  readonly activePoolSize: number;
   readonly maxGuesses: number;
 }
 
@@ -36,7 +35,7 @@ function directionAriaLabel(direction: NumericDirection): string {
 }
 
 function statusAriaLabel(status: CellStatus): string {
-  if (status === 'exact') return '命中';
+  if (status === 'exact') return '一致';
   if (status === 'close') return '接近';
   return '不符';
 }
@@ -45,7 +44,6 @@ export function GuessTable({
   rows,
   outcome,
   targetSummary,
-  activePoolSize,
   maxGuesses,
 }: GuessTableProps) {
   const scrollWrapRef = useRef<HTMLDivElement | null>(null);
@@ -66,7 +64,7 @@ export function GuessTable({
   return (
     <section
       className={styles.section}
-      aria-label="8 列属性对照表"
+      aria-label="选手属性对照盘面"
       ref={scrollWrapRef}
     >
       <div className={styles.tableInner}>
@@ -101,20 +99,24 @@ export function GuessTable({
         </div>
 
         {rows.length === 0 && !showRevealRow ? (
-          <div className={styles.emptyCard}>
-            <p className={styles.emptyLead}>
-              在下方搜索并点选一名 CS 职业选手或教练开始推理，共 {maxGuesses} 次机会（当前候选池 {activePoolSize} 人）。
+          <div className={styles.emptyState}>
+            <p className={styles.emptyTitle}>猜出一位 CS 职业选手或教练</p>
+            <p className={styles.emptySubtitle}>
+              共 {maxGuesses} 次机会，每次提交后会逐项给出线索
             </p>
-            <div className={styles.legendRow} aria-label="判定图例">
-              <span className={`${styles.legendPill} ${styles.cellExact}`}>
-                实线绿 · 命中
-              </span>
-              <span className={`${styles.legendPill} ${styles.cellClose}`}>
-                虚线黄 · 接近（同赛区 / 曾效力 / 差值内）
-              </span>
-              <span className={`${styles.legendPill} ${styles.cellMiss}`}>
-                浅边灰 · 不符（↑ 目标更高 / ↓ 目标更低）
-              </span>
+            <div className={styles.legendGrid} aria-label="线索图例">
+              <div className={styles.legendItem}>
+                <span className={`${styles.legendSwatch} ${styles.cellExact}`}>一致</span>
+                <span className={styles.legendDesc}>完全匹配</span>
+              </div>
+              <div className={styles.legendItem}>
+                <span className={`${styles.legendSwatch} ${styles.cellClose}`}>接近</span>
+                <span className={styles.legendDesc}>曾效力 / 同赛区 / 差值内</span>
+              </div>
+              <div className={styles.legendItem}>
+                <span className={`${styles.legendSwatch} ${styles.cellMiss}`}>↑ ↓</span>
+                <span className={styles.legendDesc}>不符，箭头提示目标高低</span>
+              </div>
             </div>
           </div>
         ) : (
@@ -223,8 +225,8 @@ export function GuessTable({
             })}
 
             {showRevealRow && targetSummary && (
-              <div className={styles.revealBlock} aria-label="正确答案复盘行">
-                <div className={styles.revealTag}>目标答案 · 完整 8 列复盘</div>
+              <div className={styles.revealBlock} aria-label="正确答案行">
+                <div className={styles.revealTag}>正确答案</div>
                 <div className={styles.dataRow} role="row">
                   <div
                     className={`${styles.cell} ${styles.nicknameCell} ${styles.stickyCol} ${styles.cellReveal}`}

@@ -18,83 +18,117 @@
   overflow: hidden;
 }
 
-.spineTrim {
-  flex: 0 0 4px;
-  background-color: var(--board-frame);
-}
-
 .header {
   flex: 0 0 auto;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
-  padding: 10px 10px 8px;
-  border-bottom: 1px solid var(--border-subtle);
+  padding: 10px 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border-subtle) 72%, transparent);
   background-color: var(--board-surface);
 }
 
-.navButton,
-.toolButton {
-  min-height: 34px;
-  padding: 0 10px;
-  border-radius: 8px;
-  border: 1px solid var(--slot-border);
-  background-color: var(--slot-recessed);
-  color: var(--text-primary);
+.backButton {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 34px;
+  padding: 0 10px 0 6px;
+  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--text-muted);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
   transition:
     background-color var(--motion-press) var(--motion-easing),
-    border-color var(--motion-press) var(--motion-easing),
+    color var(--motion-press) var(--motion-easing),
     transform var(--motion-press) var(--motion-easing);
 }
 
-.navButton:hover,
-.toolButton:hover {
-  border-color: var(--board-frame);
+.backButton:hover {
+  background-color: var(--slot-recessed);
+  color: var(--text-primary);
 }
 
-.navButton:active,
-.toolButton:active {
+.backButton:active {
   transform: translateY(1px);
 }
 
-.toolConfirming {
-  background-color: var(--piece-amber);
-  color: var(--piece-amber-text);
-  border-color: var(--piece-amber-border);
-  font-weight: 600;
-}
-
-.titleBlock {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
+.backIcon {
+  flex: 0 0 auto;
 }
 
 .title {
   margin: 0;
-  font-size: 16px;
+  justify-self: center;
+  font-size: 17px;
   line-height: 1.25;
   font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-.subtitle {
-  font-size: 11px;
-  line-height: 1.25;
-  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  color: var(--text-primary);
 }
 
 .headerActions {
+  justify-self: end;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
+}
+
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-press) var(--motion-easing),
+    color var(--motion-press) var(--motion-easing),
+    transform var(--motion-press) var(--motion-easing);
+}
+
+.iconButton:hover {
+  background-color: var(--slot-recessed);
+  color: var(--text-primary);
+}
+
+.iconButton:active {
+  transform: translateY(1px);
+}
+
+.confirmRestartButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-control);
+  border: 1.5px solid var(--piece-amber-border);
+  background-color: var(--piece-amber);
+  color: var(--piece-amber-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--piece-amber-border) 36%, transparent);
+  transition: transform var(--motion-press) var(--motion-easing);
+}
+
+.confirmRestartButton:active {
+  transform: translateY(1px);
 }
 
 .desktopProgress {
@@ -103,7 +137,7 @@
 
 .mobileProgress {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .progressBar {
@@ -113,112 +147,119 @@
   gap: 10px;
 }
 
-.dots {
+.segments {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
 }
 
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+.segment {
+  width: 20px;
+  height: 6px;
+  border-radius: var(--radius-tile);
   transition:
     background-color var(--motion-transition) var(--motion-easing),
     border-color var(--motion-transition) var(--motion-easing),
-    transform var(--motion-transition) var(--motion-easing);
+    box-shadow var(--motion-transition) var(--motion-easing);
 }
 
-.dotEmpty {
+.segEmpty {
   background-color: var(--slot-recessed);
-  border: 1.5px solid var(--slot-border);
+  border: 1px solid color-mix(in srgb, var(--slot-border) 68%, transparent);
+  box-shadow: inset 0 1px 1px color-mix(in srgb, var(--env-desk-border) 12%, transparent);
 }
 
-.dotCurrent {
+.segCurrent {
   background-color: var(--board-surface);
-  border: 2px solid var(--board-frame);
-  transform: scale(1.15);
+  border: 1.5px solid var(--board-frame);
 }
 
-.dotUsed {
-  background-color: var(--text-muted);
-  border: 1.5px solid var(--text-primary);
+.segUsed {
+  background-color: color-mix(in srgb, var(--text-muted) 68%, var(--slot-border));
+  border: 1px solid color-mix(in srgb, var(--text-muted) 80%, transparent);
 }
 
-.dotWon {
+.segWon {
   background-color: var(--piece-green);
-  border: 1.5px solid var(--piece-green-border);
-  transform: scale(1.15);
+  border: 1px solid var(--piece-green-border);
 }
 
 .progressText {
   font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.02em;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .bottomDock {
   flex: 0 0 auto;
-  padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--border-subtle);
+  padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid color-mix(in srgb, var(--border-subtle) 72%, transparent);
   background-color: var(--board-surface);
 }
 
 @media (max-width: 359px) {
   .header {
-    padding: 8px 6px;
-    gap: 4px;
+    padding: 8px 8px;
   }
 
-  .navButton,
-  .toolButton {
-    padding: 0 7px;
-    font-size: 11px;
+  .iconButton {
+    width: 32px;
+    height: 32px;
   }
 
-  .headerActions {
-    gap: 4px;
+  .segment {
+    width: 16px;
   }
 }
 
 @media (min-width: 768px) {
   .backdrop {
-    padding: 20px 24px;
+    padding: 24px 28px;
   }
 
   .notebook {
-    max-width: 940px;
-    border-radius: 14px;
-    border: 1px solid var(--border-subtle);
-    box-shadow: 0 12px 32px color-mix(in srgb, var(--text-primary) 8%, transparent);
+    max-width: 920px;
+    border-radius: var(--radius-surface);
+    border: 1px solid color-mix(in srgb, var(--border-subtle) 88%, transparent);
+    box-shadow:
+      0 20px 44px color-mix(in srgb, var(--env-desk-border) 14%, transparent),
+      0 2px 0 color-mix(in srgb, var(--env-desk-border) 22%, transparent);
   }
 
   .header {
-    padding: 14px 20px;
+    padding: 14px 22px;
   }
 
-  .navButton,
-  .toolButton {
-    min-height: 36px;
-    padding: 0 14px;
-    font-size: 13px;
+  .backButton {
+    height: 36px;
+    font-size: 14px;
   }
 
   .title {
-    font-size: 18px;
+    font-size: 19px;
   }
 
-  .subtitle {
-    font-size: 12px;
+  .headerActions {
+    gap: 4px;
+  }
+
+  .iconButton {
+    width: 36px;
+    height: 36px;
   }
 
   .desktopProgress {
     display: block;
     flex: 0 0 auto;
-    padding: 10px 20px 6px;
-    border-bottom: 1px solid var(--border-subtle);
+    padding: 12px 22px 6px;
     background-color: var(--board-surface);
+  }
+
+  .segment {
+    width: 28px;
+    height: 7px;
   }
 
   .mobileProgress {
@@ -226,6 +267,6 @@
   }
 
   .bottomDock {
-    padding: 12px 20px 14px;
+    padding: 14px 22px 16px;
   }
 }
