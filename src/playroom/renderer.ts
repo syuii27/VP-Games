@@ -52,6 +52,10 @@ export function isWebGLAvailable(): boolean {
       probe.getContext('webgl2') ??
       probe.getContext('webgl') ??
       probe.getContext('experimental-webgl');
+    if (gl && 'getExtension' in gl) {
+      const loseContext = (gl as WebGLRenderingContext).getExtension('WEBGL_lose_context');
+      loseContext?.loseContext();
+    }
     return gl !== null;
   } catch {
     return false;
@@ -66,10 +70,6 @@ export function acquirePlayroomRenderer(
   }
 
   if (!sharedRenderer) {
-    if (!isWebGLAvailable()) {
-      webglUnavailable = true;
-      return null;
-    }
     try {
       const renderer = new THREE.WebGLRenderer({
         antialias: true,

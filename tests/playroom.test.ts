@@ -20,6 +20,19 @@ describe('playroom camera framing', () => {
     expect(portrait.target.y).toBeGreaterThan(desktop.target.y);
   });
 
+  it('transitions camera targetY and focus framing smoothly across aspect ratios without step jumps', () => {
+    const belowAspect = computeRestingCameraPose(849, 1000);
+    const aboveAspect = computeRestingCameraPose(851, 1000);
+    expect(Math.abs(belowAspect.target.y - aboveAspect.target.y)).toBeLessThan(0.01);
+    expect(belowAspect.position.distanceTo(aboveAspect.position)).toBeLessThan(0.05);
+
+    const entryTarget = new THREE.Vector3(-0.06, 0.1, 0.62);
+    const offset = new THREE.Vector3(0.08, 2.35, 1.85);
+    const focusBelow = computeFocusCameraPose(entryTarget, offset, 699, 1000);
+    const focusAbove = computeFocusCameraPose(entryTarget, offset, 701, 1000);
+    expect(focusBelow.position.distanceTo(focusAbove.position)).toBeLessThan(0.02);
+  });
+
   it('clamps micro-tilt to restrained angles even for extreme inputs', () => {
     const base = computeRestingCameraPose(1280, 800);
     const tilted = applyMicroTilt(base, { x: 10, y: -10 });

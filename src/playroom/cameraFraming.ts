@@ -29,7 +29,6 @@ export function computeRestingCameraPose(width: number, height: number): CameraP
   const safeWidth = Math.max(1, width);
   const safeHeight = Math.max(1, height);
   const aspect = safeWidth / safeHeight;
-  const isPortrait = aspect < 0.85;
 
   // Blend smoothly from portrait framing (aspect ~0.46) to desktop framing (aspect >= 1.25).
   const landscapeBlend = THREE.MathUtils.clamp((aspect - 0.48) / (1.25 - 0.48), 0, 1);
@@ -47,11 +46,12 @@ export function computeRestingCameraPose(width: number, height: number): CameraP
   const azimuthRad = THREE.MathUtils.degToRad(THREE.MathUtils.lerp(7.5, 10.5, landscapeBlend));
   const elevationRad = THREE.MathUtils.degToRad(THREE.MathUtils.lerp(24.5, 20.5, landscapeBlend));
 
-  // Shift look target higher in portrait so the arched window occupies the top half
-  // and the open notebook settles cleanly into the lower-center thumb zone.
-  const targetY = isPortrait
-    ? THREE.MathUtils.lerp(1.42, 1.24, landscapeBlend)
-    : THREE.MathUtils.lerp(1.24, 1.22, landscapeBlend);
+  // Shift look target smoothly from portrait (1.42) to desktop (1.22) without threshold jumps.
+  const targetY = THREE.MathUtils.lerp(
+    1.42,
+    1.22,
+    THREE.MathUtils.smoothstep(landscapeBlend, 0, 1),
+  );
   const targetZ = THREE.MathUtils.lerp(-0.42, -0.35, landscapeBlend);
   const target = new THREE.Vector3(0, targetY, targetZ);
 
@@ -102,8 +102,9 @@ export function computeFocusCameraPose(
   height: number,
 ): CameraPose {
   const aspect = Math.max(1, width) / Math.max(1, height);
-  // Pull slightly farther back on narrow portrait viewports so the focused book fills nicely.
-  const zoomScale = aspect < 0.7 ? 1.22 : 1.0;
+  // Pull smoothly farther back on narrow portrait viewports so the focused book fills nicely.
+  const portraitFocusBlend = THREE.MathUtils.clamp((aspect - 0.55) / (0.85 - 0.55), 0, 1);
+  const zoomScale = THREE.MathUtils.lerp(1.22, 1.0, THREE.MathUtils.smoothstep(portraitFocusBlend, 0, 1));
   return {
     position: entryTarget.clone().addScaledVector(cameraOffset, zoomScale),
     target: entryTarget.clone(),

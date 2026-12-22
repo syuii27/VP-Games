@@ -193,10 +193,13 @@
   line-height: 1;
 }
 
-/* Static 2D same-palette fallback when WebGL is unavailable or context is lost. */
+/* Static 2D same-palette fallback starts below the brand/theme header band so scroll never overlaps controls. */
 .fallbackRoot {
   position: absolute;
-  inset: 0;
+  top: calc(max(10px, env(safe-area-inset-top, 10px)) + 46px);
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 5;
   display: flex;
   flex-direction: column;
@@ -210,12 +213,12 @@
 .fallbackWall {
   position: relative;
   flex: 1 1 46%;
-  min-height: 220px;
+  min-height: 180px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   gap: 28px;
-  padding: 56px 20px 24px;
+  padding: 12px 20px 24px;
   background-color: var(--env-backdrop);
   transition: background-color var(--motion-transition) var(--motion-easing);
 }
@@ -411,7 +414,7 @@
 @media (min-width: 720px) {
   .fallbackWall {
     gap: 56px;
-    padding-top: 64px;
+    padding-top: 20px;
   }
 
   .fallbackArch {
@@ -421,5 +424,35 @@
 
   .fallbackDesk {
     padding-top: 34px;
+  }
+}
+
+@media (max-height: 500px) {
+  .fallbackWall {
+    flex: 0 0 auto;
+    min-height: 0;
+    gap: 24px;
+    padding: 4px 20px 10px;
+  }
+
+  .fallbackArch {
+    width: 96px;
+    height: 112px;
+    border-width: 4px;
+  }
+
+  .fallbackShelfWrap {
+    margin-bottom: 12px;
+  }
+
+  .fallbackDesk {
+    flex: 1 1 auto;
+    gap: 10px;
+    padding: 14px 20px max(14px, env(safe-area-inset-bottom, 14px));
+  }
+
+  .fallbackCard {
+    gap: 8px;
+    padding: 10px 14px;
   }
 }
