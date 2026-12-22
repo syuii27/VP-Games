@@ -20,7 +20,7 @@
 - `src/styles/`：`tokens.ts`（语义 Token、动效与灯光的单一来源）、`theme.ts`（昼夜状态管理、持久化与订阅）、`motion.ts`（减少动效订阅）与全局样式。
 - `src/playroom/`：主页 Three.js 场景，包括程序化几何、灯光、拾取、入口物件与占位物件。
 - `src/games/registry.ts`：游戏登记表。
-- `src/games/cs-guess/`：`engine/`（纯逻辑）、`data/`（名录 JSON）、`schema.ts`（Zod schema 与导出类型）、`poolConfig.ts`（双池可调参数）、`storage.ts`（本地存储与会话内存降级适配）、`ui/`（2D 纸面界面）。
+- `src/games/cs-guess/`：`engine/`（纯逻辑）、`data/`（名录 JSON）、`schema.ts`（Zod schema 与导出类型）、`poolConfig.ts`（5 层筛选可调参数）、`storage.ts`（本地存储与会话内存降级适配）、`ui/`（2D 纸面界面）。
 - `tests/`：Vitest 测试；`tests/data/` 为名录校验，`validate:data` 即运行 `vitest run tests/data`，不另设校验脚本。
 - `tools/cs-guess-sync/`：离线名录同步工具与种子配置，从 Liquipedia MediaWiki API 限速拉取并生成 `src/games/cs-guess/data/`（不进入前端运行时打包，API 原始响应缓存于 `tmp/liquipedia-cache/`）。
 - `public/`：确有不经打包的静态文件时再建。

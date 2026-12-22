@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { fetchLiquipediaPages, resolveLiquipediaRedirects } from './api.mjs';
 import { parsePlayerPage, parseTeamPage } from './parsers.mjs';
 import {
-  parseHltvTop20Players,
+  parseHltvTop20Entries,
   parseMajorInfobox,
   parseMajorParticipants,
 } from './wikitext.mjs';
@@ -12,10 +12,27 @@ const ROOT = process.cwd();
 const CONFIG_DIR = resolve(ROOT, 'tools', 'cs-guess-sync', 'config');
 const DATA_DIR = resolve(ROOT, 'src', 'games', 'cs-guess', 'data');
 
+// Default 5-layer thresholds mirrored from src/games/cs-guess/poolConfig.ts
 const POOL_START_MAJOR_ID = 'stockholm-2021';
-const SUBPOOL1_MIN_MAJORS = 3;
-const SUBPOOL1_RECENT_K = 4;
-const SUBPOOL2_MIN_MAJORS = 6;
+const CS2_START_MAJOR_ID = 'copenhagen-2024';
+const RECENT_MAJORS_WINDOW = 4;
+const MIN_RECENT_TEAM_MAJORS = 3;
+const MIN_RECENT_STAGE23_FOR_TEAM = 1;
+const MIN_RECENT_STAGE3_FOR_COACH = 2;
+const BENCH_MIN_CS2_PLAYER_MAJORS = 2;
+const BENCH_MIN_POST2021_PLAYER_MAJORS = 3;
+const BENCH_MIN_STAGE3_PLAYER_MAJORS = 1;
+const HOF_MIN_TOP20_COUNT = 3;
+const HOF_MIN_CAREER_MAJORS_WITH_POST2021 = 7;
+const VET_MIN_POST2021_PLAYER_MAJORS = 3;
+const VET_MIN_STAGE3_PLAYER_MAJORS = 1;
+const VET_MIN_CS2_PLAYER_MAJORS = 1;
+const VET_FALLBACK_CAREER_PLAYER_MAJORS = 5;
+const CN_MIN_PLAYER_MAJORS = 1;
+const FEATURED_PLAYER_IDS = new Set(['friberg']);
+
+// Broad team page fetch threshold so operating status and benched rosters stay accurate
+const TEAM_FETCH_MIN_MAJORS_SINCE_2021 = 3;
 
 const majorsConfig = JSON.parse(readFileSync(resolve(CONFIG_DIR, 'majors.json'), 'utf8'));
 const orgsConfig = JSON.parse(readFileSync(resolve(CONFIG_DIR, 'orgs.json'), 'utf8'));
@@ -35,7 +52,10 @@ for (const org of orgsConfig) {
     shortName: org.shortName,
     page: org.page ?? org.name,
     aliases: [...org.aliases],
+    isCnOrg: Boolean(org.isCnOrg),
     majorsSince2021: new Set(),
+    stage23MajorsSince2021: new Set(),
+    stage3MajorsSince2021: new Set(),
     isOperatingCs2: false,
   });
   orgByAlias.set(org.name.toLowerCase(), org.id);
@@ -103,7 +123,10 @@ function ensureOrg(rawTeamName) {
     shortName: autoShortName(trimmed),
     page: trimmed,
     aliases: [],
+    isCnOrg: false,
     majorsSince2021: new Set(),
+    stage23MajorsSince2021: new Set(),
+    stage3MajorsSince2021: new Set(),
     isOperatingCs2: false,
   };
   orgById.set(id, created);
@@ -111,9 +134,18 @@ function ensureOrg(rawTeamName) {
   return created;
 }
 
+function addToSetMap(map, key, value) {
+  let set = map.get(key);
+  if (!set) {
+    set = new Set();
+    map.set(key, set);
+  }
+  set.add(value);
+}
+
 const forceRefresh = process.argv.includes('--refresh');
 
-console.log('Step 1: Fetching 25 Major pages and HLTV Top 20 index...');
+console.log(`Step 1: Fetching ${majorsConfig.length} Major pages and HLTV Top 20 index...`);
 const majorPageTitles = majorsConfig.map((m) => m.page);
 const basePages = await fetchLiquipediaPages(
   [...majorPageTitles, 'HLTV/Top 20 Players'],
@@ -151,48 +183,82 @@ const hltvPage = basePages.get('HLTV/Top 20 Players');
 if (!hltvPage || hltvPage.missing) {
   throw new Error('Missing HLTV/Top 20 Players page');
 }
-const rawHltvPlayers = parseHltvTop20Players(hltvPage.content);
-for (const title of rawHltvPlayers) {
-  allRawParticipantTitles.add(title);
+const rawHltvEntries = parseHltvTop20Entries(hltvPage.content);
+for (const entry of rawHltvEntries) {
+  allRawParticipantTitles.add(entry.pageTitle);
+}
+
+// Include explicit override pages so redirects resolve cleanly
+const forcedIncludePages = [];
+for (const [id, ov] of Object.entries(overrides.players ?? {})) {
+  if (ov?.include) {
+    const pageTitle = ov.page ?? id;
+    allRawParticipantTitles.add(pageTitle);
+    forcedIncludePages.push(pageTitle);
+  }
 }
 
 const dataAsOf = majorsOutput[majorsOutput.length - 1].id;
-const poolStartIdx = majorsOutput.findIndex((m) => m.id === POOL_START_MAJOR_ID);
+const majorOrderIndex = new Map(majorsOutput.map((m, idx) => [m.id, idx]));
+const poolStartIdx = majorOrderIndex.get(POOL_START_MAJOR_ID);
+const cs2StartIdx = majorOrderIndex.get(CS2_START_MAJOR_ID);
+if (poolStartIdx === undefined || cs2StartIdx === undefined) {
+  throw new Error('Missing configured anchor Major IDs in majors.json');
+}
+const poolStartYear = majorsOutput[poolStartIdx].year;
+const majorsSinceStartSet = new Set(majorsOutput.slice(poolStartIdx).map((m) => m.id));
+const cs2MajorIds = new Set(majorsOutput.slice(cs2StartIdx).map((m) => m.id));
 const recentMajorIds = new Set(
-  majorsOutput.slice(-SUBPOOL1_RECENT_K).map((m) => m.id),
+  majorsOutput.slice(-RECENT_MAJORS_WINDOW).map((m) => m.id),
 );
 
-// Record post-2021 Major participation per org
+// Record post-2021 Major participation and stage seed tiers per org
 for (let i = poolStartIdx; i < parsedMajors.length; i += 1) {
   const { cfg, teams } = parsedMajors[i];
   for (const t of teams) {
     const org = ensureOrg(t.team);
-    if (org) {
-      org.majorsSince2021.add(cfg.id);
+    if (!org) continue;
+    org.majorsSince2021.add(cfg.id);
+    if (t.seedTier >= 2) {
+      org.stage23MajorsSince2021.add(cfg.id);
+    }
+    if (t.seedTier === 3) {
+      org.stage3MajorsSince2021.add(cfg.id);
     }
   }
 }
 
-// Identify candidate Subpool 1 teams (>= 3 Majors since 2021 & >= 1 in recent K=4)
-const subpool1CandidateOrgs = [...orgById.values()].filter(
-  (org) =>
-    org.majorsSince2021.size >= SUBPOOL1_MIN_MAJORS &&
-    [...org.majorsSince2021].some((mid) => recentMajorIds.has(mid)),
-);
+const countInSet = (setA, setB) => {
+  let count = 0;
+  for (const item of setA) {
+    if (setB.has(item)) count += 1;
+  }
+  return count;
+};
 
-console.log(
-  `Step 2: Fetching ${subpool1CandidateOrgs.length} candidate Subpool 1 team pages...`,
-);
+// Fetch team pages for all recent-active post-2021 orgs so operating status, starters,
+// head coaches, and benched rosters are authoritative across L1a, L1b, and L1c.
+const fetchedCandidateOrgs = [...orgById.values()].filter((org) => {
+  const recentCount = countInSet(org.majorsSince2021, recentMajorIds);
+  const recentStage3Count = countInSet(org.stage3MajorsSince2021, recentMajorIds);
+  return (
+    (org.majorsSince2021.size >= TEAM_FETCH_MIN_MAJORS_SINCE_2021 && recentCount >= 1) ||
+    recentCount >= MIN_RECENT_TEAM_MAJORS ||
+    recentStage3Count >= MIN_RECENT_STAGE3_FOR_COACH
+  );
+});
+
+console.log(`Step 2: Fetching ${fetchedCandidateOrgs.length} candidate team pages...`);
 const teamPages = await fetchLiquipediaPages(
-  subpool1CandidateOrgs.map((o) => o.page),
+  fetchedCandidateOrgs.map((o) => o.page),
   { forceRefresh },
 );
 
 const teamRosterInfo = new Map();
-const activeSubpool1MemberTitles = new Map(); // rawTitle -> { teamId, rosterRole }
-const benchedSubpool1MemberTitles = new Set();
+const activeTeamMemberByRawTitle = new Map(); // rawTitle -> { teamId, rosterRole, isHeadCoach }
+const benchedPlayerRawTitles = new Set(); // non-coach benched players on operating teams
 
-for (const org of subpool1CandidateOrgs) {
+for (const org of fetchedCandidateOrgs) {
   const page = teamPages.get(org.page);
   const parsed = page && !page.missing ? parseTeamPage(page.content) : null;
   const override = overrides.teams?.[org.id] ?? {};
@@ -207,25 +273,48 @@ for (const org of subpool1CandidateOrgs) {
     if (isOperatingCs2) {
       for (const s of parsed.starters) {
         allRawParticipantTitles.add(s.pageTitle);
-        activeSubpool1MemberTitles.set(s.pageTitle, {
+        activeTeamMemberByRawTitle.set(s.pageTitle, {
           teamId: org.id,
           rosterRole: 'starter',
+          isHeadCoach: false,
         });
       }
-      // Take primary head coach (first coach listed)
+      // Primary head coach only (first coach listed in active Squad)
       const headCoach = parsed.coaches[0];
       if (headCoach) {
         allRawParticipantTitles.add(headCoach.pageTitle);
-        activeSubpool1MemberTitles.set(headCoach.pageTitle, {
+        activeTeamMemberByRawTitle.set(headCoach.pageTitle, {
           teamId: org.id,
           rosterRole: 'coach',
+          isHeadCoach: true,
         });
       }
       for (const b of parsed.benched) {
         allRawParticipantTitles.add(b.pageTitle);
-        benchedSubpool1MemberTitles.add(b.pageTitle);
+        if (!b.isCoach) {
+          benchedPlayerRawTitles.add(b.pageTitle);
+        }
       }
     }
+  }
+}
+
+const qualifyingL1TeamIds = new Set();
+const topCoachTeamIds = new Set();
+for (const org of orgById.values()) {
+  if (!org.isOperatingCs2) continue;
+  const recentCount = countInSet(org.majorsSince2021, recentMajorIds);
+  const recentStage23Count = countInSet(org.stage23MajorsSince2021, recentMajorIds);
+  const recentStage3Count = countInSet(org.stage3MajorsSince2021, recentMajorIds);
+
+  if (
+    recentCount >= MIN_RECENT_TEAM_MAJORS &&
+    recentStage23Count >= MIN_RECENT_STAGE23_FOR_TEAM
+  ) {
+    qualifyingL1TeamIds.add(org.id);
+  }
+  if (recentStage3Count >= MIN_RECENT_STAGE3_FOR_COACH) {
+    topCoachTeamIds.add(org.id);
   }
 }
 
@@ -233,62 +322,143 @@ console.log(
   `Step 3: Resolving redirects for ${allRawParticipantTitles.size} unique player/coach titles...`,
 );
 const redirectMap = await resolveLiquipediaRedirects([...allRawParticipantTitles]);
-
 const resolveCanonical = (rawTitle) => redirectMap.get(rawTitle) ?? rawTitle;
 
-// Re-key active Subpool 1 memberships by canonical Liquipedia page title
 const activeRosterByCanonical = new Map();
-for (const [rawTitle, assignment] of activeSubpool1MemberTitles.entries()) {
+for (const [rawTitle, assignment] of activeTeamMemberByRawTitle.entries()) {
   activeRosterByCanonical.set(resolveCanonical(rawTitle), assignment);
 }
 const benchedByCanonical = new Set(
-  [...benchedSubpool1MemberTitles].map(resolveCanonical),
+  [...benchedPlayerRawTitles].map(resolveCanonical),
 );
-const hltvTop20Canonical = new Set(rawHltvPlayers.map(resolveCanonical));
+const forcedIncludeCanonicals = new Set(forcedIncludePages.map(resolveCanonical));
 
-// Compute exact career Major appearances and championships (deduplicated per Major per person)
-const appearancesByCanonical = new Map(); // canonical -> Set<majorId>
-const championshipsByCanonical = new Map(); // canonical -> Set<majorId>
+const hltvTop20YearsByCanonical = new Map(); // canonical -> Set<number>
+for (const { pageTitle, year } of rawHltvEntries) {
+  addToSetMap(hltvTop20YearsByCanonical, resolveCanonical(pageTitle), year);
+}
 
-for (const { cfg, teams } of parsedMajors) {
+// Compute exact career and post-2021 Major facts (deduplicated per Major per person)
+const appearancesByCanonical = new Map();
+const playerAppearancesByCanonical = new Map();
+const majorsSince2021ByCanonical = new Map();
+const playerMajorsSince2021ByCanonical = new Map();
+const stage3PlayerMajorsSince2021ByCanonical = new Map();
+const championshipsByCanonical = new Map();
+const playerChampionshipsByCanonical = new Map();
+const cnPlayerMajorsByCanonical = new Map();
+
+for (let i = 0; i < parsedMajors.length; i += 1) {
+  const { cfg, teams } = parsedMajors[i];
+  const isPost2021 = i >= poolStartIdx;
   const champOrg = ensureOrg(cfg.champion);
+
   for (const t of teams) {
     const teamOrg = ensureOrg(t.team);
-    const isChampTeam = teamOrg && champOrg && teamOrg.id === champOrg.id;
+    const isChampTeam = Boolean(teamOrg && champOrg && teamOrg.id === champOrg.id);
+    const isCnClub = Boolean(teamOrg?.isCnOrg);
+
     for (const mem of t.members) {
       if (!mem.played) continue;
       const canonical = resolveCanonical(mem.pageTitle);
-      let appSet = appearancesByCanonical.get(canonical);
-      if (!appSet) {
-        appSet = new Set();
-        appearancesByCanonical.set(canonical, appSet);
+
+      addToSetMap(appearancesByCanonical, canonical, cfg.id);
+      if (isPost2021) {
+        addToSetMap(majorsSince2021ByCanonical, canonical, cfg.id);
       }
-      appSet.add(cfg.id);
-      if (isChampTeam) {
-        let champSet = championshipsByCanonical.get(canonical);
-        if (!champSet) {
-          champSet = new Set();
-          championshipsByCanonical.set(canonical, champSet);
+
+      if (!mem.isCoach) {
+        addToSetMap(playerAppearancesByCanonical, canonical, cfg.id);
+        if (isPost2021) {
+          addToSetMap(playerMajorsSince2021ByCanonical, canonical, cfg.id);
+          if (t.seedTier === 3) {
+            addToSetMap(stage3PlayerMajorsSince2021ByCanonical, canonical, cfg.id);
+          }
         }
-        champSet.add(cfg.id);
+        if (isCnClub) {
+          addToSetMap(cnPlayerMajorsByCanonical, canonical, cfg.id);
+        }
+      }
+
+      if (isChampTeam) {
+        addToSetMap(championshipsByCanonical, canonical, cfg.id);
+        if (!mem.isCoach) {
+          addToSetMap(playerChampionshipsByCanonical, canonical, cfg.id);
+        }
       }
     }
   }
 }
 
-// Discover complete candidate set (Subpool 1 active 5+1 + Subpool 2 champions/Top20/>=6 Majors)
+// Discover candidate set across all 5 layers (including L1c bench pre-candidates)
 const candidateCanonicals = new Set();
-for (const canonical of activeRosterByCanonical.keys()) {
-  candidateCanonicals.add(canonical);
+
+// L1a starters & L1b top head coaches
+for (const [canonical, assignment] of activeRosterByCanonical.entries()) {
+  if (assignment.rosterRole === 'starter' && qualifyingL1TeamIds.has(assignment.teamId)) {
+    candidateCanonicals.add(canonical);
+  } else if (
+    assignment.rosterRole === 'coach' &&
+    assignment.isHeadCoach &&
+    topCoachTeamIds.has(assignment.teamId)
+  ) {
+    candidateCanonicals.add(canonical);
+  }
 }
-for (const [canonical, champSet] of championshipsByCanonical.entries()) {
-  if (champSet.size >= 1) candidateCanonicals.add(canonical);
-}
-for (const canonical of hltvTop20Canonical) {
-  candidateCanonicals.add(canonical);
-}
-for (const [canonical, appSet] of appearancesByCanonical.entries()) {
-  if (appSet.size >= SUBPOOL2_MIN_MAJORS) candidateCanonicals.add(canonical);
+
+// Gather all canonicals that appear in any Major, HLTV Top 20, or benched list
+const allKnownCanonicals = new Set([
+  ...appearancesByCanonical.keys(),
+  ...hltvTop20YearsByCanonical.keys(),
+  ...benchedByCanonical,
+  ...forcedIncludeCanonicals,
+]);
+
+for (const canonical of allKnownCanonicals) {
+  const apps = appearancesByCanonical.get(canonical) ?? new Set();
+  const playerApps = playerAppearancesByCanonical.get(canonical) ?? new Set();
+  const post2021 = majorsSince2021ByCanonical.get(canonical) ?? new Set();
+  const playerPost2021 = playerMajorsSince2021ByCanonical.get(canonical) ?? new Set();
+  const stage3Player = stage3PlayerMajorsSince2021ByCanonical.get(canonical) ?? new Set();
+  const cs2PlayerCount = countInSet(playerPost2021, cs2MajorIds);
+  const champs = championshipsByCanonical.get(canonical) ?? new Set();
+  const playerChamps = playerChampionshipsByCanonical.get(canonical) ?? new Set();
+  const cnPlayerCount = cnPlayerMajorsByCanonical.get(canonical)?.size ?? 0;
+  const top20Years = [...(hltvTop20YearsByCanonical.get(canonical) ?? [])];
+
+  // L1c pre-candidate (final bench/active check happens after parsing player page)
+  const l1cNumeric =
+    cs2PlayerCount >= BENCH_MIN_CS2_PLAYER_MAJORS &&
+    (playerPost2021.size >= BENCH_MIN_POST2021_PLAYER_MAJORS ||
+      stage3Player.size >= BENCH_MIN_STAGE3_PLAYER_MAJORS);
+
+  // L2a modern honors (2021+)
+  const l2a =
+    [...champs].some((mid) => majorsSinceStartSet.has(mid)) ||
+    top20Years.some((y) => y >= poolStartYear);
+
+  // L2b early HoF (2013-2019 player champions with lasting stature)
+  const l2b =
+    playerChamps.size >= 1 &&
+    (top20Years.length >= HOF_MIN_TOP20_COUNT ||
+      (post2021.size >= 1 && apps.size >= HOF_MIN_CAREER_MAJORS_WITH_POST2021));
+
+  // L3 modern Stage-3 regulars
+  const l3 =
+    playerPost2021.size >= VET_MIN_POST2021_PLAYER_MAJORS &&
+    stage3Player.size >= VET_MIN_STAGE3_PLAYER_MAJORS &&
+    (cs2PlayerCount >= VET_MIN_CS2_PLAYER_MAJORS ||
+      playerApps.size >= VET_FALLBACK_CAREER_PLAYER_MAJORS);
+
+  // L4 CNCS club Major players
+  const l4 = cnPlayerCount >= CN_MIN_PLAYER_MAJORS;
+
+  // L5 explicit tribute / override include
+  const l5 = forcedIncludeCanonicals.has(canonical);
+
+  if (l1cNumeric || l2a || l2b || l3 || l4 || l5) {
+    candidateCanonicals.add(canonical);
+  }
 }
 
 console.log(
@@ -298,24 +468,58 @@ const playerPages = await fetchLiquipediaPages([...candidateCanonicals], {
   forceRefresh,
 });
 
+const sortMajors = (setOrArr) =>
+  [...setOrArr].sort(
+    (a, b) => (majorOrderIndex.get(a) ?? 0) - (majorOrderIndex.get(b) ?? 0),
+  );
+
 const playersOutput = [];
 const auditWarnings = [];
-const referencedTeamIds = new Set(
-  subpool1CandidateOrgs.map((o) => o.id),
-);
-// Also keep all post-2021 Major teams in teams.json so lowering N/K works cleanly
+const referencedTeamIds = new Set(fetchedCandidateOrgs.map((o) => o.id));
+// Keep all post-2021 Major teams in teams.json so poolConfig threshold tuning works cleanly
 for (const org of orgById.values()) {
   if (org.majorsSince2021.size > 0) {
     referencedTeamIds.add(org.id);
   }
 }
 
+const layerStats = {
+  L1a_STARTERS: 0,
+  L1b_HEAD_COACHES: 0,
+  L1c_RECENT_BENCH: 0,
+  L2a_MODERN_HONORS: 0,
+  L2b_EARLY_HOF: 0,
+  L3_MODERN_REGULARS: 0,
+  L4_CNCS: 0,
+  L5_TRIBUTE: 0,
+};
+let droppedNonBenchPreCandidates = 0;
+
 for (const canonical of [...candidateCanonicals].sort((a, b) => a.localeCompare(b))) {
   const page = playerPages.get(canonical);
   if (!page || page.missing) {
-    auditWarnings.push(`MISSING_PAGE: ${canonical}`);
+    const missingId = slugify(canonical);
+    if (overrides.players?.[missingId]?.exclude) continue;
+    // Only warn if this person would actually belong to L1a/L1b/L2/L3/L4/L5 (not an unbenched L1c check)
+    const roster = activeRosterByCanonical.get(canonical);
+    const inL1 =
+      roster &&
+      ((roster.rosterRole === 'starter' && qualifyingL1TeamIds.has(roster.teamId)) ||
+        (roster.rosterRole === 'coach' &&
+          roster.isHeadCoach &&
+          topCoachTeamIds.has(roster.teamId)));
+    const inOther =
+      (championshipsByCanonical.get(canonical)?.size ?? 0) > 0 ||
+      (hltvTop20YearsByCanonical.get(canonical)?.size ?? 0) > 0 ||
+      (cnPlayerMajorsByCanonical.get(canonical)?.size ?? 0) >= CN_MIN_PLAYER_MAJORS ||
+      forcedIncludeCanonicals.has(canonical) ||
+      benchedByCanonical.has(canonical);
+    if (inL1 || inOther) {
+      auditWarnings.push(`MISSING_PAGE: ${canonical}`);
+    }
     continue;
   }
+
   const parsed = parsePlayerPage(page.content, canonical);
   if (!parsed) {
     auditWarnings.push(`NO_INFOBOX: ${canonical}`);
@@ -326,35 +530,40 @@ for (const canonical of [...candidateCanonicals].sort((a, b) => a.localeCompare(
   const ov = overrides.players?.[id] ?? {};
   if (ov.exclude || (parsed.isPureManager && !ov.include)) continue;
 
-  const nickname = ov.nickname ?? parsed.nickname;
-  const birthDate = ov.birthDate ?? parsed.birthDate;
-  const nationality = ov.nationality ?? parsed.countryCode;
-
-  if (!birthDate) {
-    auditWarnings.push(`MISSING_BIRTHDATE: ${id} (${canonical})`);
-  }
-  if (!nationality || !validCountryCodes.has(nationality)) {
-    auditWarnings.push(`BAD_COUNTRY: ${id} (${canonical}) raw="${parsed.countryRaw}"`);
-  }
-
-  const sub1 = activeRosterByCanonical.get(canonical);
+  const roster = activeRosterByCanonical.get(canonical);
   let isActive = ov.isActive !== undefined ? ov.isActive : parsed.isActive;
   let teamId = null;
   let rosterRole = null;
+  let isHeadCoach = false;
   let role = ov.role ?? parsed.role;
+  let matchedPresentEntry = null;
 
-  if (sub1 && ov.teamId === undefined) {
+  if (roster && ov.teamId === undefined) {
     isActive = true;
-    teamId = sub1.teamId;
-    rosterRole = sub1.rosterRole;
-    if (sub1.rosterRole === 'coach') {
+    teamId = roster.teamId;
+    rosterRole = roster.rosterRole;
+    isHeadCoach = roster.isHeadCoach;
+    if (roster.rosterRole === 'coach') {
       role = 'Coach';
-    } else if (role === 'Coach') {
-      role = 'Rifler';
+    } else {
+      if (role === 'Coach') {
+        role = 'Rifler';
+      }
+      const presentLoanOnSameTeam = parsed.presentEntries.some(
+        (e) =>
+          !e.isNonOfficial &&
+          !e.isBenchedOrInactive &&
+          e.note.includes('loan') &&
+          ensureOrg(e.teamName)?.id === roster.teamId,
+      );
+      if (presentLoanOnSameTeam) {
+        rosterRole = 'loan';
+      }
     }
   } else if (ov.teamId !== undefined || ov.rosterRole !== undefined) {
     teamId = ov.teamId ?? null;
     rosterRole = ov.rosterRole ?? null;
+    isHeadCoach = ov.isHeadCoach ?? (rosterRole === 'coach' && teamId !== null);
   } else if (isActive) {
     const presentActive = parsed.presentEntries.find(
       (e) => !e.isNonOfficial && !e.isBenchedOrInactive,
@@ -367,20 +576,32 @@ for (const canonical of [...candidateCanonicals].sort((a, b) => a.localeCompare(
       teamId = null;
       rosterRole = 'bench';
     } else if (presentActive) {
+      matchedPresentEntry = presentActive;
       const org = ensureOrg(presentActive.teamName);
       if (org) {
         teamId = org.id;
-        rosterRole =
-          presentActive.note.includes('coach') || role === 'Coach'
-            ? 'coach'
-            : 'starter';
-        if (rosterRole === 'coach') role = 'Coach';
+        if (presentActive.note.includes('coach') || role === 'Coach') {
+          rosterRole = 'coach';
+          role = 'Coach';
+          // If we fetched this team's authoritative roster page and this person is NOT
+          // coaches[0], they are an assistant/secondary coach rather than head coach.
+          isHeadCoach =
+            !teamRosterInfo.has(org.id) &&
+            !presentActive.note.includes('assistant');
+        } else if (presentActive.note.includes('loan')) {
+          rosterRole = 'loan';
+        } else {
+          rosterRole = 'starter';
+        }
       }
     } else if (parsed.teamRaw) {
       const org = ensureOrg(parsed.teamRaw);
       if (org) {
         teamId = org.id;
         rosterRole = role === 'Coach' ? 'coach' : 'starter';
+        if (rosterRole === 'coach') {
+          isHeadCoach = !teamRosterInfo.has(org.id);
+        }
       }
     } else {
       teamId = null;
@@ -394,15 +615,126 @@ for (const canonical of [...candidateCanonicals].sort((a, b) => a.localeCompare(
   if (!isActive) {
     teamId = null;
     rosterRole = null;
+    isHeadCoach = false;
   }
   if (rosterRole === 'bench' || rosterRole === null) {
     teamId = null;
+    isHeadCoach = false;
   }
   if (rosterRole === 'coach') {
     role = 'Coach';
   }
-  if (rosterRole === 'starter' && role === 'Coach') {
+  if ((rosterRole === 'starter' || rosterRole === 'loan') && role === 'Coach') {
     role = 'Rifler';
+  }
+  if (ov.isHeadCoach !== undefined) {
+    isHeadCoach = ov.isHeadCoach;
+  }
+  if (rosterRole !== 'coach' || teamId === null || !isActive) {
+    isHeadCoach = false;
+  }
+
+  const majorChampionshipIds = sortMajors(
+    ov.majorChampionshipIds ?? championshipsByCanonical.get(canonical) ?? [],
+  );
+  const majorChampionships = ov.majorChampionships ?? majorChampionshipIds.length;
+  const playerMajorChampionships =
+    ov.playerMajorChampionships ??
+    playerChampionshipsByCanonical.get(canonical)?.size ??
+    0;
+  const majorAppearances =
+    ov.majorAppearances ?? appearancesByCanonical.get(canonical)?.size ?? 0;
+  const playerMajorAppearances =
+    ov.playerMajorAppearances ??
+    playerAppearancesByCanonical.get(canonical)?.size ??
+    0;
+  const majorsSince2021 = sortMajors(
+    ov.majorsSince2021 ?? majorsSince2021ByCanonical.get(canonical) ?? [],
+  );
+  const playerMajorsSince2021 = sortMajors(
+    ov.playerMajorsSince2021 ?? playerMajorsSince2021ByCanonical.get(canonical) ?? [],
+  );
+  const stage3PlayerMajorsSince2021 = sortMajors(
+    ov.stage3PlayerMajorsSince2021 ??
+      stage3PlayerMajorsSince2021ByCanonical.get(canonical) ??
+      [],
+  );
+  const cnMajorPlayerAppearances =
+    ov.cnMajorPlayerAppearances ??
+    cnPlayerMajorsByCanonical.get(canonical)?.size ??
+    0;
+  const hltvTop20Years = (
+    ov.hltvTop20Years ?? [...(hltvTop20YearsByCanonical.get(canonical) ?? [])]
+  ).sort((a, b) => a - b);
+
+  // Evaluate exact 5-layer membership under default rules to filter out non-benched L1c pre-candidates
+  const cs2PlayerCount = playerMajorsSince2021.filter((mid) => cs2MajorIds.has(mid)).length;
+  const matchL1a =
+    isActive &&
+    (rosterRole === 'starter' || rosterRole === 'loan') &&
+    teamId !== null &&
+    qualifyingL1TeamIds.has(teamId);
+  const matchL1b =
+    isActive &&
+    rosterRole === 'coach' &&
+    isHeadCoach &&
+    teamId !== null &&
+    topCoachTeamIds.has(teamId);
+  const matchL1c =
+    isActive &&
+    (rosterRole === 'bench' || rosterRole === 'loan') &&
+    role !== 'Coach' &&
+    cs2PlayerCount >= BENCH_MIN_CS2_PLAYER_MAJORS &&
+    (playerMajorsSince2021.length >= BENCH_MIN_POST2021_PLAYER_MAJORS ||
+      stage3PlayerMajorsSince2021.length >= BENCH_MIN_STAGE3_PLAYER_MAJORS);
+  const matchL2a =
+    majorChampionshipIds.some((mid) => majorsSinceStartSet.has(mid)) ||
+    hltvTop20Years.some((y) => y >= poolStartYear);
+  const matchL2b =
+    playerMajorChampionships >= 1 &&
+    (hltvTop20Years.length >= HOF_MIN_TOP20_COUNT ||
+      (majorsSince2021.length >= 1 &&
+        majorAppearances >= HOF_MIN_CAREER_MAJORS_WITH_POST2021));
+  const matchL3 =
+    playerMajorsSince2021.length >= VET_MIN_POST2021_PLAYER_MAJORS &&
+    stage3PlayerMajorsSince2021.length >= VET_MIN_STAGE3_PLAYER_MAJORS &&
+    (cs2PlayerCount >= VET_MIN_CS2_PLAYER_MAJORS ||
+      playerMajorAppearances >= VET_FALLBACK_CAREER_PLAYER_MAJORS);
+  const matchL4 = cnMajorPlayerAppearances >= CN_MIN_PLAYER_MAJORS;
+  const matchL5 = FEATURED_PLAYER_IDS.has(id);
+
+  if (
+    !matchL1a &&
+    !matchL1b &&
+    !matchL1c &&
+    !matchL2a &&
+    !matchL2b &&
+    !matchL3 &&
+    !matchL4 &&
+    !matchL5
+  ) {
+    droppedNonBenchPreCandidates += 1;
+    continue;
+  }
+
+  if (matchL1a) layerStats.L1a_STARTERS += 1;
+  if (matchL1b) layerStats.L1b_HEAD_COACHES += 1;
+  if (matchL1c) layerStats.L1c_RECENT_BENCH += 1;
+  if (matchL2a) layerStats.L2a_MODERN_HONORS += 1;
+  if (matchL2b) layerStats.L2b_EARLY_HOF += 1;
+  if (matchL3) layerStats.L3_MODERN_REGULARS += 1;
+  if (matchL4) layerStats.L4_CNCS += 1;
+  if (matchL5) layerStats.L5_TRIBUTE += 1;
+
+  const nickname = ov.nickname ?? parsed.nickname;
+  const birthDate = ov.birthDate ?? parsed.birthDate;
+  const nationality = ov.nationality ?? parsed.countryCode;
+
+  if (!birthDate) {
+    auditWarnings.push(`MISSING_BIRTHDATE: ${id} (${canonical})`);
+  }
+  if (!nationality || !validCountryCodes.has(nationality)) {
+    auditWarnings.push(`BAD_COUNTRY: ${id} (${canonical}) raw="${parsed.countryRaw}"`);
   }
 
   const historyIds = new Set();
@@ -417,12 +749,6 @@ for (const canonical of [...candidateCanonicals].sort((a, b) => a.localeCompare(
     referencedTeamIds.add(teamId);
   }
 
-  const majorAppearances =
-    ov.majorAppearances ?? appearancesByCanonical.get(canonical)?.size ?? 0;
-  const majorChampionships =
-    ov.majorChampionships ?? championshipsByCanonical.get(canonical)?.size ?? 0;
-  const hasHltvTop20 = ov.hasHltvTop20 ?? hltvTop20Canonical.has(canonical);
-
   if (parsed.isHybridAwpRifle && !ov.role) {
     auditWarnings.push(
       `HYBRID_ROLE: ${id} (${nickname}) roles=[${parsed.roleTokens.join(',')}] -> chosen=${role}`,
@@ -433,6 +759,13 @@ for (const canonical of [...candidateCanonicals].sort((a, b) => a.localeCompare(
       `INACTIVE_STATUS: ${id} (${nickname}) -> isActive=${isActive} rosterRole=${rosterRole}`,
     );
   }
+  if (
+    rosterRole === 'coach' &&
+    matchedPresentEntry?.note.includes('assistant') &&
+    isHeadCoach
+  ) {
+    auditWarnings.push(`ASSISTANT_AS_HEAD_COACH: ${id} (${nickname})`);
+  }
 
   playersOutput.push({
     id,
@@ -441,17 +774,24 @@ for (const canonical of [...candidateCanonicals].sort((a, b) => a.localeCompare(
     birthDate: birthDate ?? 'MISSING',
     role,
     rosterRole,
+    isHeadCoach,
     teamId,
     teamHistory: [...historyIds].sort(),
     majorChampionships,
+    majorChampionshipIds,
+    playerMajorChampionships,
     majorAppearances,
+    playerMajorAppearances,
+    majorsSince2021,
+    playerMajorsSince2021,
+    stage3PlayerMajorsSince2021,
+    cnMajorPlayerAppearances,
     isActive,
-    hasHltvTop20,
+    hltvTop20Years,
   });
 }
 
 // Build final teamsOutput sorted by id
-const majorOrderIndex = new Map(majorsOutput.map((m, idx) => [m.id, idx]));
 const teamsOutput = [...referencedTeamIds]
   .map((tid) => orgById.get(tid))
   .filter(Boolean)
@@ -461,9 +801,9 @@ const teamsOutput = [...referencedTeamIds]
     name: org.name,
     shortName: org.shortName,
     aliases: [...new Set(org.aliases)].sort(),
-    majorsSince2021: [...org.majorsSince2021].sort(
-      (a, b) => (majorOrderIndex.get(a) ?? 0) - (majorOrderIndex.get(b) ?? 0),
-    ),
+    majorsSince2021: sortMajors(org.majorsSince2021),
+    stage23MajorsSince2021: sortMajors(org.stage23MajorsSince2021),
+    stage3MajorsSince2021: sortMajors(org.stage3MajorsSince2021),
     isOperatingCs2: org.isOperatingCs2,
   }));
 
@@ -487,8 +827,13 @@ writeFileSync(
 console.log('\n=== Sync Summary ===');
 console.log(`dataAsOf: ${dataAsOf}`);
 console.log(`Majors: ${majorsOutput.length}`);
-console.log(`Teams: ${teamsOutput.length} (operating Subpool 1: ${subpool1CandidateOrgs.filter((o) => o.isOperatingCs2).length}/${subpool1CandidateOrgs.length})`);
-console.log(`Players: ${playersOutput.length}`);
+console.log(
+  `Teams: ${teamsOutput.length} (L1a active tier-1: ${qualifyingL1TeamIds.size}, L1b top-coach: ${topCoachTeamIds.size}, operating fetched: ${fetchedCandidateOrgs.filter((o) => o.isOperatingCs2).length}/${fetchedCandidateOrgs.length})`,
+);
+console.log(
+  `Players: ${playersOutput.length} (coaches: ${playersOutput.filter((p) => p.role === 'Coach').length}, dropped non-bench L1c pre-candidates: ${droppedNonBenchPreCandidates})`,
+);
+console.log('Layer hits (overlapping counts):', layerStats);
 console.log(`Warnings (${auditWarnings.length}):`);
 for (const w of auditWarnings) {
   console.log('  ' + w);

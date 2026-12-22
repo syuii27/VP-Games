@@ -369,9 +369,13 @@ export function parsePlayerPage(wikitext, fallbackTitle) {
     presentEntries.length > 0 &&
     presentEntries.every((e) => e.isNonOfficial);
 
+  const hasPresentBench = presentEntries.some(
+    (e) => !e.isNonOfficial && e.isBenchedOrInactive,
+  );
+
   // Determine active vs retired (competing or coaching vs retired/moved to talent or org)
   let isActive = statusRaw === 'active';
-  if (isActive && hasAnyYearsField && !hasPlayingOrCoachingPresent) {
+  if (isActive && hasAnyYearsField && !hasPlayingOrCoachingPresent && !hasPresentBench) {
     isActive = false;
   }
   if (isActive && onlyNonOfficialPresent && !hasPlayingOrCoachingPresent) {

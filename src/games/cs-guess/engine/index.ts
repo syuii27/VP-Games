@@ -52,6 +52,7 @@ export {
   computeEffectiveRecentCap,
   type ActivePoolResult,
   type DatasetIndex,
+  type PoolLayerId,
 } from './pool';
 export {
   buildDisambiguatedLabels,

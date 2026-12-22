@@ -170,94 +170,134 @@ function isFalsyFlag(val) {
   return lower === 'false' || lower === '0' || lower === 'no' || lower === 'n';
 }
 
+function classifyParticipantSeedTier(heading) {
+  const lower = heading.toLowerCase();
+  if (/\blegends?\b|\belimination\b|\bstage\s*3\b/.test(lower)) return 3;
+  if (/\bchallengers?\b|\bstage\s*2\b/.test(lower)) return 2;
+  if (/\bcontenders?\b|\bopening\b|\bstage\s*1\b/.test(lower)) return 1;
+  return 0;
+}
+
+function splitSectionBySubheadings(section) {
+  const headingPattern = /^={3,4}\s*([^=\n]+?)\s*={3,4}/gm;
+  const matches = [...section.matchAll(headingPattern)];
+  if (matches.length === 0) {
+    return [{ heading: '', seedTier: 0, body: section }];
+  }
+
+  const chunks = [];
+  const leading = section.slice(0, matches[0].index);
+  if (leading.trim()) {
+    chunks.push({ heading: '', seedTier: 0, body: leading });
+  }
+
+  for (let i = 0; i < matches.length; i += 1) {
+    const match = matches[i];
+    const start = match.index + match[0].length;
+    const end = i + 1 < matches.length ? matches[i + 1].index : section.length;
+    const heading = match[1].trim();
+    chunks.push({
+      heading,
+      seedTier: classifyParticipantSeedTier(heading),
+      body: section.slice(start, end),
+    });
+  }
+
+  return chunks;
+}
+
 /**
  * Parses a Major page's `==Participants==` section into an array of
- * `{ team, members: [{ nickname, pageTitle, isCoach, isSub, played }] }`.
+ * `{ team, seedTier, members: [{ nickname, pageTitle, isCoach, isSub, played }] }`.
+ * `seedTier`: 3 = Legends / Elimination / Stage 3 (Top 8), 2 = Challengers / Stage 2 (9-16),
+ * 1 = Contenders / Opening / Stage 1, 0 = unlabeled / pre-2021.
  */
 export function parseMajorParticipants(wikitext) {
   const section = extractSection(wikitext, 'Participants');
+  const chunks = splitSectionBySubheadings(section);
   const teams = [];
 
-  // Format 1 (2025 Budapest onward): {{Opponent|TeamName|players={{Persons|{{Person|...}}...}}}}
-  const opponents = extractTemplates(section, ['Opponent']);
-  if (opponents.length > 0) {
-    for (const opp of opponents) {
-      const { positional, named } = parseTemplateArgs(opp.body);
+  for (const chunk of chunks) {
+    // Format 1 (2025 Budapest onward): {{Opponent|TeamName|players={{Persons|{{Person|...}}...}}}}
+    const opponents = extractTemplates(chunk.body, ['Opponent']);
+    if (opponents.length > 0) {
+      for (const opp of opponents) {
+        const { positional, named } = parseTemplateArgs(opp.body);
+        if (isTruthyFlag(named.nostorage)) continue;
+        const rawTeam = named.team ?? positional[0] ?? '';
+        const team = stripRefsAndFormatting(cleanWikiLinkTarget(rawTeam));
+        if (!team || team.toUpperCase() === 'TBD') continue;
+
+        const playersField = named.players ?? '';
+        const personTemplates = extractTemplates(playersField, ['Person']);
+        const members = [];
+
+        for (const person of personTemplates) {
+          const pArgs = parseTemplateArgs(person.body);
+          const nickname = decodeHtmlEntities(pArgs.named.id ?? pArgs.positional[0] ?? '');
+          if (!nickname || nickname.toUpperCase() === 'TBD') continue;
+          const pageTitle = cleanWikiLinkTarget(pArgs.named.link ?? nickname);
+          const roleLower = (pArgs.named.role ?? '').toLowerCase();
+          const statusLower = (pArgs.named.status ?? '').toLowerCase();
+          const isCoach = roleLower === 'coach' || roleLower === 'c';
+          const isSub = roleLower === 'sub' || statusLower === 'sub';
+          let played = true;
+          if (isFalsyFlag(pArgs.named.played) || isTruthyFlag(pArgs.named.dnp)) {
+            played = false;
+          } else if (isSub && !isTruthyFlag(pArgs.named.played)) {
+            played = false;
+          }
+          members.push({ nickname, pageTitle, isCoach, isSub, played });
+        }
+
+        if (members.some((m) => m.played)) {
+          teams.push({ team, seedTier: chunk.seedTier, members });
+        }
+      }
+      continue;
+    }
+
+    // Format 2 (2013–2025 Austin): {{TeamCard|team=...|p1=...|c=...|s1=...}}
+    const teamCards = extractTemplates(chunk.body, ['TeamCard']);
+    for (const card of teamCards) {
+      const { named } = parseTemplateArgs(card.body);
       if (isTruthyFlag(named.nostorage)) continue;
-      const rawTeam = named.team ?? positional[0] ?? '';
+      const rawTeam = named.team ?? '';
       const team = stripRefsAndFormatting(cleanWikiLinkTarget(rawTeam));
       if (!team || team.toUpperCase() === 'TBD') continue;
 
-      const playersField = named.players ?? '';
-      const personTemplates = extractTemplates(playersField, ['Person']);
       const members = [];
 
-      for (const person of personTemplates) {
-        const pArgs = parseTemplateArgs(person.body);
-        const nickname = decodeHtmlEntities(pArgs.named.id ?? pArgs.positional[0] ?? '');
-        if (!nickname || nickname.toUpperCase() === 'TBD') continue;
-        const pageTitle = cleanWikiLinkTarget(pArgs.named.link ?? nickname);
-        const roleLower = (pArgs.named.role ?? '').toLowerCase();
-        const statusLower = (pArgs.named.status ?? '').toLowerCase();
-        const isCoach = roleLower === 'coach' || roleLower === 'c';
-        const isSub = roleLower === 'sub' || statusLower === 'sub';
-        let played = true;
-        if (isFalsyFlag(pArgs.named.played) || isTruthyFlag(pArgs.named.dnp)) {
-          played = false;
-        } else if (isSub && !isTruthyFlag(pArgs.named.played)) {
-          played = false;
-        }
-        members.push({ nickname, pageTitle, isCoach, isSub, played });
+      for (let slot = 1; slot <= 7; slot += 1) {
+        const nick = decodeHtmlEntities(named[`p${slot}`] ?? '');
+        if (!nick || nick.toUpperCase() === 'TBD') continue;
+        const pageTitle = cleanWikiLinkTarget(named[`p${slot}link`] ?? nick);
+        const dnp = isTruthyFlag(named[`p${slot}dnp`]) || isFalsyFlag(named[`p${slot}played`]);
+        const posLower = (named[`p${slot}pos`] ?? '').toLowerCase();
+        const isCoach = posLower === 'coach';
+        members.push({ nickname: nick, pageTitle, isCoach, isSub: false, played: !dnp });
+      }
+
+      for (const prefix of ['c', 'c1', 'c2']) {
+        const nick = decodeHtmlEntities(named[prefix] ?? '');
+        if (!nick || nick.toUpperCase() === 'TBD') continue;
+        const pageTitle = cleanWikiLinkTarget(named[`${prefix}link`] ?? nick);
+        const dnp = isTruthyFlag(named[`${prefix}dnp`]) || isFalsyFlag(named[`${prefix}played`]);
+        members.push({ nickname: nick, pageTitle, isCoach: true, isSub: false, played: !dnp });
+      }
+
+      for (let slot = 1; slot <= 3; slot += 1) {
+        const nick = decodeHtmlEntities(named[`s${slot}`] ?? '');
+        if (!nick || nick.toUpperCase() === 'TBD') continue;
+        const pageTitle = cleanWikiLinkTarget(named[`${slot}link`] ?? named[`s${slot}link`] ?? nick);
+        const dnp = isTruthyFlag(named[`s${slot}dnp`]) || isFalsyFlag(named[`s${slot}played`]);
+        // In Liquipedia TeamCards, unused subs consistently have s1dnp=true.
+        members.push({ nickname: nick, pageTitle, isCoach: false, isSub: true, played: !dnp });
       }
 
       if (members.some((m) => m.played)) {
-        teams.push({ team, members });
+        teams.push({ team, seedTier: chunk.seedTier, members });
       }
-    }
-    return teams;
-  }
-
-  // Format 2 (2013–2025 Austin): {{TeamCard|team=...|p1=...|c=...|s1=...}}
-  const teamCards = extractTemplates(section, ['TeamCard']);
-  for (const card of teamCards) {
-    const { named } = parseTemplateArgs(card.body);
-    if (isTruthyFlag(named.nostorage)) continue;
-    const rawTeam = named.team ?? '';
-    const team = stripRefsAndFormatting(cleanWikiLinkTarget(rawTeam));
-    if (!team || team.toUpperCase() === 'TBD') continue;
-
-    const members = [];
-
-    for (let slot = 1; slot <= 7; slot += 1) {
-      const nick = decodeHtmlEntities(named[`p${slot}`] ?? '');
-      if (!nick || nick.toUpperCase() === 'TBD') continue;
-      const pageTitle = cleanWikiLinkTarget(named[`p${slot}link`] ?? nick);
-      const dnp = isTruthyFlag(named[`p${slot}dnp`]) || isFalsyFlag(named[`p${slot}played`]);
-      const posLower = (named[`p${slot}pos`] ?? '').toLowerCase();
-      const isCoach = posLower === 'coach';
-      members.push({ nickname: nick, pageTitle, isCoach, isSub: false, played: !dnp });
-    }
-
-    for (const prefix of ['c', 'c1', 'c2']) {
-      const nick = decodeHtmlEntities(named[prefix] ?? '');
-      if (!nick || nick.toUpperCase() === 'TBD') continue;
-      const pageTitle = cleanWikiLinkTarget(named[`${prefix}link`] ?? nick);
-      const dnp = isTruthyFlag(named[`${prefix}dnp`]) || isFalsyFlag(named[`${prefix}played`]);
-      members.push({ nickname: nick, pageTitle, isCoach: true, isSub: false, played: !dnp });
-    }
-
-    for (let slot = 1; slot <= 3; slot += 1) {
-      const nick = decodeHtmlEntities(named[`s${slot}`] ?? '');
-      if (!nick || nick.toUpperCase() === 'TBD') continue;
-      const pageTitle = cleanWikiLinkTarget(named[`${slot}link`] ?? named[`s${slot}link`] ?? nick);
-      const dnp = isTruthyFlag(named[`s${slot}dnp`]) || isFalsyFlag(named[`s${slot}played`]);
-      // Count substitute only if explicitly played (s1result=true or s1played=true) OR not marked dnp
-      // Wait: in Liquipedia TeamCards, unused subs consistently have s1dnp=true.
-      members.push({ nickname: nick, pageTitle, isCoach: false, isSub: true, played: !dnp });
-    }
-
-    if (members.some((m) => m.played)) {
-      teams.push({ team, members });
     }
   }
 
@@ -278,13 +318,13 @@ export function parseMajorInfobox(wikitext) {
 }
 
 /**
- * Extracts all Liquipedia player page titles appearing in HLTV/Top 20 Players (2013+).
+ * Extracts all `{ pageTitle, year }` entries from HLTV/Top 20 Players (2013+).
  */
-export function parseHltvTop20Players(wikitext) {
+export function parseHltvTop20Entries(wikitext) {
   const clean = stripHtmlComments(wikitext);
-  const players = new Set();
+  const entries = [];
   // Match lines like `|{{Flag|fr}} Mathieu "'''[[ZywOo]]'''" Herbaut` or `[[Page|Display]]`
-  // Only inside year tables from 2013 onward (skip 2010, 2011 CS 1.6 years!)
+  // Only inside year tables from 2013 onward (skip 2010, 2011 CS 1.6 years).
   const yearSections = clean.split(/(?======\s*\d{4}\s*=====|===\s*\d{4}\s*===|!\s*colspan\s*=\s*4\s*\|)/i);
 
   for (const chunk of yearSections) {
@@ -299,10 +339,10 @@ export function parseHltvTop20Players(wikitext) {
     while ((match = rowPattern.exec(chunk)) !== null) {
       const target = cleanWikiLinkTarget(match[1]);
       if (target && !target.startsWith('File:') && !target.startsWith('Category:')) {
-        players.add(target);
+        entries.push({ pageTitle: target, year });
       }
     }
   }
 
-  return [...players];
+  return entries;
 }

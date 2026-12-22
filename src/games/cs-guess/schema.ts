@@ -23,7 +23,7 @@ export const PlayerRoleSchema = z.enum(['Rifler', 'AWPer', 'Coach']);
 export type PlayerRole = z.infer<typeof PlayerRoleSchema>;
 
 export const RosterRoleSchema = z
-  .enum(['starter', 'bench', 'coach'])
+  .enum(['starter', 'bench', 'loan', 'coach'])
   .nullable();
 export type RosterRole = z.infer<typeof RosterRoleSchema>;
 
@@ -58,6 +58,8 @@ export const TeamSchema = z.strictObject({
   shortName: z.string().min(1),
   aliases: z.array(z.string().min(1)),
   majorsSince2021: z.array(z.string().min(1)),
+  stage23MajorsSince2021: z.array(z.string().min(1)),
+  stage3MajorsSince2021: z.array(z.string().min(1)),
   isOperatingCs2: z.boolean(),
 });
 export type Team = z.infer<typeof TeamSchema>;
@@ -70,12 +72,20 @@ export const PlayerSchema = z
     birthDate: CalendarDateStringSchema,
     role: PlayerRoleSchema,
     rosterRole: RosterRoleSchema,
+    isHeadCoach: z.boolean(),
     teamId: z.string().min(1).nullable(),
     teamHistory: z.array(z.string().min(1)),
     majorChampionships: z.number().int().min(0),
+    majorChampionshipIds: z.array(z.string().min(1)),
+    playerMajorChampionships: z.number().int().min(0),
     majorAppearances: z.number().int().min(0),
+    playerMajorAppearances: z.number().int().min(0),
+    majorsSince2021: z.array(z.string().min(1)),
+    playerMajorsSince2021: z.array(z.string().min(1)),
+    stage3PlayerMajorsSince2021: z.array(z.string().min(1)),
+    cnMajorPlayerAppearances: z.number().int().min(0),
     isActive: z.boolean(),
-    hasHltvTop20: z.boolean(),
+    hltvTop20Years: z.array(z.number().int().min(2013)),
   })
   .superRefine((player, ctx) => {
     if (player.majorChampionships > player.majorAppearances) {
@@ -84,6 +94,131 @@ export const PlayerSchema = z
         path: ['majorChampionships'],
         message: 'majorChampionships cannot exceed majorAppearances',
       });
+    }
+
+    if (player.majorChampionshipIds.length !== player.majorChampionships) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['majorChampionshipIds'],
+        message: 'majorChampionshipIds length must match majorChampionships',
+      });
+    }
+
+    if (player.playerMajorChampionships > player.majorChampionships) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['playerMajorChampionships'],
+        message: 'playerMajorChampionships cannot exceed majorChampionships',
+      });
+    }
+
+    if (player.playerMajorAppearances > player.majorAppearances) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['playerMajorAppearances'],
+        message: 'playerMajorAppearances cannot exceed majorAppearances',
+      });
+    }
+
+    if (player.playerMajorChampionships > player.playerMajorAppearances) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['playerMajorChampionships'],
+        message: 'playerMajorChampionships cannot exceed playerMajorAppearances',
+      });
+    }
+
+    if (player.cnMajorPlayerAppearances > player.playerMajorAppearances) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['cnMajorPlayerAppearances'],
+        message: 'cnMajorPlayerAppearances cannot exceed playerMajorAppearances',
+      });
+    }
+
+    if (player.majorsSince2021.length > player.majorAppearances) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['majorsSince2021'],
+        message: 'majorsSince2021 length cannot exceed majorAppearances',
+      });
+    }
+
+    if (player.playerMajorsSince2021.length > player.playerMajorAppearances) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['playerMajorsSince2021'],
+        message: 'playerMajorsSince2021 length cannot exceed playerMajorAppearances',
+      });
+    }
+
+    const post2021Set = new Set(player.majorsSince2021);
+    if (post2021Set.size !== player.majorsSince2021.length) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['majorsSince2021'],
+        message: 'majorsSince2021 contains duplicate major ids',
+      });
+    }
+
+    const playerPost2021Set = new Set(player.playerMajorsSince2021);
+    if (playerPost2021Set.size !== player.playerMajorsSince2021.length) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['playerMajorsSince2021'],
+        message: 'playerMajorsSince2021 contains duplicate major ids',
+      });
+    }
+    for (const majorId of player.playerMajorsSince2021) {
+      if (!post2021Set.has(majorId)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['playerMajorsSince2021'],
+          message: `playerMajorsSince2021 "${majorId}" must be in majorsSince2021`,
+        });
+      }
+    }
+
+    const stage3Set = new Set(player.stage3PlayerMajorsSince2021);
+    if (stage3Set.size !== player.stage3PlayerMajorsSince2021.length) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['stage3PlayerMajorsSince2021'],
+        message: 'stage3PlayerMajorsSince2021 contains duplicate major ids',
+      });
+    }
+    for (const majorId of player.stage3PlayerMajorsSince2021) {
+      if (!playerPost2021Set.has(majorId)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['stage3PlayerMajorsSince2021'],
+          message: `stage3PlayerMajorsSince2021 "${majorId}" must be in playerMajorsSince2021`,
+        });
+      }
+    }
+
+    if (
+      new Set(player.majorChampionshipIds).size !==
+      player.majorChampionshipIds.length
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['majorChampionshipIds'],
+        message: 'majorChampionshipIds contains duplicate major ids',
+      });
+    }
+
+    for (let i = 1; i < player.hltvTop20Years.length; i += 1) {
+      const prev = player.hltvTop20Years[i - 1]!;
+      const curr = player.hltvTop20Years[i]!;
+      if (curr <= prev) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['hltvTop20Years'],
+          message: 'hltvTop20Years must be strictly ascending without duplicates',
+        });
+        break;
+      }
     }
 
     if (new Set(player.teamHistory).size !== player.teamHistory.length) {
@@ -117,22 +252,39 @@ export const PlayerSchema = z
           message: 'Retired person must have rosterRole = null',
         });
       }
+      if (player.isHeadCoach) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['isHeadCoach'],
+          message: 'Retired person cannot have isHeadCoach = true',
+        });
+      }
       return;
     }
 
-    if (player.rosterRole === 'starter') {
+    if (player.isHeadCoach) {
+      if (player.rosterRole !== 'coach' || player.teamId === null) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['isHeadCoach'],
+          message: 'isHeadCoach requires active rosterRole coach with non-null teamId',
+        });
+      }
+    }
+
+    if (player.rosterRole === 'starter' || player.rosterRole === 'loan') {
       if (player.teamId === null) {
         ctx.addIssue({
           code: 'custom',
           path: ['teamId'],
-          message: 'Starter must belong to a team',
+          message: 'Starter or loaned player must belong to a team',
         });
       }
       if (player.role === 'Coach') {
         ctx.addIssue({
           code: 'custom',
           path: ['role'],
-          message: 'Starter cannot have role Coach',
+          message: 'Starter or loaned player cannot have role Coach',
         });
       }
     } else if (player.rosterRole === 'coach') {
@@ -195,7 +347,7 @@ function findDuplicates(values: readonly string[]): string[] {
 
 /**
  * Validates schema shape, referential integrity, chronological ordering,
- * disambiguation uniqueness, and minimum active pool size under `config`.
+ * cross-field tournament invariants, disambiguation uniqueness, and minimum active pool size.
  */
 export function validateRosterDataset(
   raw: unknown,
@@ -255,10 +407,42 @@ export function validateRosterDataset(
     );
   }
 
+  const cs2StartIndex = majorIndexById.get(config.cs2StartMajorId);
+  if (cs2StartIndex === undefined) {
+    errors.push(
+      `poolConfig.cs2StartMajorId: unknown major id "${config.cs2StartMajorId}"`,
+    );
+  } else {
+    if (poolStartIndex !== undefined && cs2StartIndex < poolStartIndex) {
+      errors.push(
+        `poolConfig.cs2StartMajorId: "${config.cs2StartMajorId}" precedes poolStartMajorId "${config.poolStartMajorId}"`,
+      );
+    }
+    if (asOfIndex !== undefined && cs2StartIndex > asOfIndex) {
+      errors.push(
+        `poolConfig.cs2StartMajorId: "${config.cs2StartMajorId}" is after dataAsOf "${dataset.meta.dataAsOf}"`,
+      );
+    }
+  }
+
   for (const team of dataset.teams) {
     for (const dup of findDuplicates(team.majorsSince2021)) {
       errors.push(`teams.${team.id}.majorsSince2021: duplicate major id "${dup}"`);
     }
+    for (const dup of findDuplicates(team.stage23MajorsSince2021)) {
+      errors.push(
+        `teams.${team.id}.stage23MajorsSince2021: duplicate major id "${dup}"`,
+      );
+    }
+    for (const dup of findDuplicates(team.stage3MajorsSince2021)) {
+      errors.push(
+        `teams.${team.id}.stage3MajorsSince2021: duplicate major id "${dup}"`,
+      );
+    }
+
+    const teamMajorsSet = new Set(team.majorsSince2021);
+    const teamStage23Set = new Set(team.stage23MajorsSince2021);
+
     for (const majorId of team.majorsSince2021) {
       const idx = majorIndexById.get(majorId);
       if (idx === undefined) {
@@ -273,9 +457,26 @@ export function validateRosterDataset(
         );
       }
     }
+
+    for (const majorId of team.stage23MajorsSince2021) {
+      if (!teamMajorsSet.has(majorId)) {
+        errors.push(
+          `teams.${team.id}.stage23MajorsSince2021: "${majorId}" is not in majorsSince2021`,
+        );
+      }
+    }
+
+    for (const majorId of team.stage3MajorsSince2021) {
+      if (!teamStage23Set.has(majorId)) {
+        errors.push(
+          `teams.${team.id}.stage3MajorsSince2021: "${majorId}" is not in stage23MajorsSince2021`,
+        );
+      }
+    }
   }
 
   const index = buildDatasetIndex(dataset);
+  const headCoachByTeamId = new Map<string, string>();
 
   for (const player of dataset.players) {
     if (!index.countriesByCode.has(player.nationality)) {
@@ -288,10 +489,48 @@ export function validateRosterDataset(
         `players.${player.id}.teamId: unknown team id "${player.teamId}"`,
       );
     }
+    if (player.isHeadCoach && player.teamId !== null) {
+      const existing = headCoachByTeamId.get(player.teamId);
+      if (existing) {
+        errors.push(
+          `players.${player.id}.isHeadCoach: duplicate head coach for team "${player.teamId}" (already "${existing}")`,
+        );
+      } else {
+        headCoachByTeamId.set(player.teamId, player.id);
+      }
+    }
     for (const historyTeamId of player.teamHistory) {
       if (!index.teamsById.has(historyTeamId)) {
         errors.push(
           `players.${player.id}.teamHistory: unknown team id "${historyTeamId}"`,
+        );
+      }
+    }
+    for (const majorId of player.majorChampionshipIds) {
+      const idx = majorIndexById.get(majorId);
+      if (idx === undefined) {
+        errors.push(
+          `players.${player.id}.majorChampionshipIds: unknown major id "${majorId}"`,
+        );
+      } else if (asOfIndex !== undefined && idx > asOfIndex) {
+        errors.push(
+          `players.${player.id}.majorChampionshipIds: "${majorId}" is after dataAsOf "${dataset.meta.dataAsOf}"`,
+        );
+      }
+    }
+    for (const majorId of player.majorsSince2021) {
+      const idx = majorIndexById.get(majorId);
+      if (idx === undefined) {
+        errors.push(
+          `players.${player.id}.majorsSince2021: unknown major id "${majorId}"`,
+        );
+      } else if (poolStartIndex !== undefined && idx < poolStartIndex) {
+        errors.push(
+          `players.${player.id}.majorsSince2021: "${majorId}" precedes ${config.poolStartMajorId}`,
+        );
+      } else if (asOfIndex !== undefined && idx > asOfIndex) {
+        errors.push(
+          `players.${player.id}.majorsSince2021: "${majorId}" is after dataAsOf "${dataset.meta.dataAsOf}"`,
         );
       }
     }

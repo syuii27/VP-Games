@@ -7,6 +7,9 @@
     "nin9": { "role": "Rifler" },
     "guardian": { "role": "AWPer" },
     "skadoodle": { "isActive": false },
-    "smithzz": { "isActive": false }
+    "smithzz": { "isActive": false },
+    "auman": { "isActive": true },
+    "eddie": { "exclude": true },
+    "friberg": { "include": true, "page": "Friberg" }
   }
 }

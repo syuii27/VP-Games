@@ -10,7 +10,7 @@
 - 阶段一模式：仅自由随机局（内置短期防重题），每局最多 8 次猜测；猜中目标本人（唯一 `id` 相同）即胜，用完 8 次或主动点击「查看答案」判负。
 - 查看答案：主动点击「查看答案」判负后，须展示目标人员的完整 8 列属性行供复盘对照。
 - 放弃与重开统计口径：局中途点击「重开」或返回主页均不计负、不中断当前连胜；仅在用完 8 次未中或主动点击「查看答案」时计负并重置连胜。
-- 候选范围与防重猜：可搜索与可提交的候选集合严格限定为当前双池参数筛选出的活跃候选池；同一局内禁止重复提交已猜人员，下拉列表自动过滤本局已猜 `id`。
+- 候选范围与防重猜：可搜索与可提交的候选集合严格限定为当前 5 层规则筛选出的活跃候选池；同一局内禁止重复提交已猜人员，下拉列表自动过滤本局已猜 `id`。
 - 短期防重题队列：队列上限按 `min(configuredCap, activePoolSize - 1)` 计算（避免活跃池小于配置长度时死锁）；数据校验拦截空池或低于最小可用规模的配置。
 
 ## 核心判定规则
@@ -51,13 +51,21 @@
 - 国家/地区与 BLAST.tv 7 大赛区单一映射表：独立维护 `country -> region` 映射表，记录国家/地区代码、完整中文名、窄屏中文简称及所属赛区；人员表只存 `nationality` 代码，不重复存 `region`，由映射表派生并由校验拦截未登记代码。
   - 7 大赛区枚举：欧洲、独联体、亚太、大洋洲、北美、南美、非洲和以色列。
   - 边界归属约定：俄罗斯、乌克兰、白俄罗斯、哈萨克斯坦、乌兹别克斯坦等前苏联成员国归「独联体」；土耳其、科索沃归「欧洲」；以色列归「非洲和以色列」；蒙古、中国大陆以及中国香港、中国澳门、中国台湾归「亚太」（简称清晰区分）；其余西亚与海湾国家（如沙特、约旦、阿联酋、伊朗、黎巴嫩等）在映射表中显式归入「亚太」，所有已收录国籍均须有显式条目，禁止运行期隐式回退。
-- 战队表（`teams.json`）：可收录全部被人员 `teamId` 或 `teamHistory` 引用的历史与现役俱乐部（不限于 2021 起参赛 Major 的战队），确保效力于非子池 1 战队的现役老将与 2021 前老队均能准确映射而不退化为 `无队伍`。记录字段：唯一 `id`、规范队名（`name`）、窄屏展示短名（`shortName`，如 `NAVI`、`VP`、`MongolZ`）、同组织别名列表（`aliases`）、2021 斯德哥尔摩 Major 起参赛届次列表、是否仍运营 CS2 分部。
+- 战队表（`teams.json`）：可收录全部被人员 `teamId` 或 `teamHistory` 引用的历史与现役俱乐部（不限于 2021 起参赛 Major 的战队），确保效力于非活跃头部战队的现役老将与 2021 前老队均能准确映射而不退化为 `无队伍`。记录字段：唯一 `id`、规范队名（`name`）、窄屏展示短名（`shortName`，如 `NAVI`、`VP`、`MongolZ`）、同组织别名列表（`aliases`）、2021 斯德哥尔摩 Major 起参赛届次列表（`majorsSince2021`）、自 2021 起直邀或进入 Stage 2/3（Top 16，含 Legends/Challengers/Elimination）的届次列表（`stage23MajorsSince2021`）、自 2021 起直邀或进入 Stage 3（Top 8，含 Legends/Elimination）的届次列表（`stage3MajorsSince2021`）、是否仍运营 CS2 分部（`isOperatingCs2`）。
   - 组织级合并规则：仅合并同一俱乐部组织的更名或中立名（如 `Outsiders` 合并计入 `Virtus.pro`），界面统一显示当前规范队名与短名；不合并跨组织阵容收购（如原 `Gambit` 阵容转入 `Cloud9` 视为两支独立俱乐部），亦不将青训/学院队（Academy）合并至主队。
-- 人员表（`players.json`）：记录客观事实——稳定唯一 `id`（不得以 `nickname` 作主键）、`nickname`、`nationality`（引用国家映射表）、`birthDate`（`YYYY-MM-DD`）、`role`、`rosterRole`（`starter` | `bench` | `coach` | `null`，无归属队或退役为 `null`）、`teamId`（下放/无签约/退役为 `null`）、`teamHistory`（历史效力俱乐部 `id` 列表，不含当前 `teamId`）、`majorChampionships`、`majorAppearances`、`isActive`、`hasHltvTop20`（2013 起任意一年入选 HLTV 年度 Top 20）。
-- 双池组合筛选（代码层可调参数，固定自 2021 斯德哥尔摩 Major 起算）：
-  - 子池 1（现役头部战队 5+1）：2021 起参赛 Major `>= N` 次（默认 `3`）、仍在运营 CS2 分部且在全局届次表最近 `K` 届（默认 `4`）至少参赛 1 次的战队中，截至 `dataAsOf` 快照的现役主力 5 人（`rosterRole === 'starter'`）与主教练（`rosterRole === 'coach'`）。
-  - 子池 2（名宿与非子池 1 知名个人）：不在子池 1 现役名单中的个人（涵盖退役名宿、下放、无签约，以及效力于非子池 1 战队的知名现役老将与教练），且满足以下任一条件：曾获 Major 冠军（含教练）、2013 起曾入选 HLTV 年度 Top 20、或全生涯 Major 出场 `>= M` 次（默认 `6`）。
-- 维护策略：阶段一首发通过离线同步脚本全量生成截止当前最新完赛 Major（`dataAsOf`）的默认参数内双池成员及全部被引用战队；每届新 Major 结束后，在同步配置中追加 1 条届次记录并运行 `npm run sync:data` 与 `npm run validate:data` 即可完成增量更新。
+- 人员表（`players.json`）：记录客观事实——稳定唯一 `id`（不得以 `nickname` 作主键）、`nickname`、`nationality`（引用国家映射表）、`birthDate`（`YYYY-MM-DD`）、`role`、`rosterRole`（`starter` | `bench` | `loan` | `coach` | `null`，外租记 `loan` 并记录当前外租效力队，无归属队或退役为 `null`）、`isHeadCoach`（是否担任所属俱乐部主教练，用于区分主教练与副教练）、`teamId`（下放/无签约/退役为 `null`）、`teamHistory`（历史效力俱乐部 `id` 列表，不含当前 `teamId`）、`majorChampionships`（全生涯含教练夺冠次数）、`majorChampionshipIds`（全生涯夺冠届次列表）、`playerMajorChampionships`（全生涯选手身份夺冠次数）、`majorAppearances`（全生涯含教练参赛次数）、`playerMajorAppearances`（全生涯选手身份参赛次数）、`majorsSince2021`（自 2021 斯德哥尔摩起含教练参赛届次）、`playerMajorsSince2021`（自 2021 起选手身份参赛届次）、`stage3PlayerMajorsSince2021`（自 2021 起以选手身份在 Stage 3/Legends/Elimination 种子档参赛的届次）、`cnMajorPlayerAppearances`（以选手身份代表中国俱乐部参加 Valve Major 正赛次数）、`isActive`、`hltvTop20Years`（2013 起入选 HLTV 年度 Top 20 的升序年份列表）。
+- 5 层正交筛选规则（代码层 `poolConfig.ts` 可调参数，统一以 2021 斯德哥尔摩 Major 为现代时间锚点、以 2024 哥本哈根 Major 为 CS2 锚点，取 5 层并集）：
+  - 第 1 层（现役一线阵营）：
+    - 1a 现役一线主力：仍运营 CS2 分部、在最近 `K` 届（默认 `4`）Major 至少参赛 `3` 次且至少 `1` 次获得 Stage 2/3（Top 16）席位的俱乐部，截至 `dataAsOf` 快照的现役主力（`rosterRole === 'starter' || rosterRole === 'loan'`）。
+    - 1b 顶尖强队主教练：仍运营 CS2 分部且在最近 `K` 届 Major 至少 `2` 次获得 Stage 3（Top 8）席位的俱乐部，其现役主教练（`rosterRole === 'coach' && isHeadCoach`）。
+    - 1c 近期现役下放/外租缓冲：现役下放或母队下放外租的非教练选手（`isActive && (rosterRole === 'bench' || rosterRole === 'loan') && role !== 'Coach'`），CS2 时代选手 Major 参赛 `>= 2` 次，且自 2021 起选手 Major `>= 3` 次或至少 `1` 次以选手身份在 Stage 3 档参赛。
+  - 第 2 层（荣誉与名人堂）：
+    - 2a 现代荣誉（2021 起）：自 2021 斯德哥尔摩起曾获 Major 冠军（含教练），或自 2021 年起入选 HLTV 年度 Top 20。
+    - 2b 早期名人堂（2013–2019）：全生涯以选手身份夺得 Major 冠军（`playerMajorChampionships >= 1`），且满足全生涯入选 HLTV Top 20 `>= 3` 次，或自 2021 起仍有 Major 出场（含教练）且全生涯 Major 参赛 `>= 7` 次。
+  - 第 3 层（现代 Stage 3 常客）：自 2021 起以选手身份参赛 Major `>= 3` 次且至少 `1` 次在 Stage 3 档参赛，且 CS2 时代以选手身份至少参赛 `1` 次（或全生涯选手 Major 参赛 `>= 5` 次）。
+  - 第 4 层（中国战队 Major 选手）：全生涯以选手身份代表中国俱乐部（`TYLOO`、`Lynn Vision Gaming`、`Rare Atom`、`ViCi Gaming`、`Flash Gaming` 等）参加过 `>= 1` 次 Valve Major 正赛（不含纯非选手教练）。
+  - 第 5 层（冠名致敬）：仅保留与游戏名「弗一把」对应的单人特例 `friberg`（由 `poolConfig.ts` 的 `featuredPlayerIds` 显式配置，不扩展为通用人工白名单）。
+- 维护策略：通过离线同步脚本全量生成截止当前最新完赛 Major（`dataAsOf`）的默认 5 层成员及全部被引用战队；每届新 Major 结束后，在同步配置中追加 1 条届次记录（若有新中国俱乐部晋级 Major 则在 `orgs.json` 标记）并运行 `npm run sync:data` 与 `npm run validate:data` 即可完成增量更新。
 
 ## 本地记录与本游戏验收要点
 
@@ -66,4 +74,4 @@
   - 8 列全维度判定准确：覆盖唯一 `id` 胜负判定、当前同队优先、双方 `无队伍` 判绿、单向历史队伍黄格、BLAST.tv 7 赛区映射黄格、年龄 `<= 3` 与 `YYYY-MM-DD`/闰日/`startDate` 锁定计算、全生涯 Major 冠/次 `<= 1`（含教练合并）、现役/下放/无签约/教练状态口径，以及大小写/变音符搜索与同名二次消歧。
   - 交互与多端排布：候选严格限于活跃池且同局防重猜；`375px` 竖屏下 8 列免横滑且严格纵向对齐（短队名与国家简称可读），`< 360px`（如 `320px`）可平滑横滑并冻结 `昵称` 列；底部搜索上弹、点选直提与软键盘 `visualViewport` 适配可用；三态具备非纯色冗余边框/符号区分。
   - 完整单局与统计闭环：覆盖开局、猜测、猜中胜利、8 次用尽或「查看答案」（展示目标完整一行）判负、中途重开或返回主页不计负不断连胜，以及刷新页面后残局进度与本地统计保持有效。
-  - 参数化与数据校验：调整代码层 `N`/`K`/`M` 参数后活跃候选池与可搜集合按双池规则同步变化，防重题队列按池规模自动封顶；数据校验测试可拦截缺失字段、非法枚举、未登记国家码、悬空队伍引用、消歧冲突及空池配置。
+  - 参数化与数据校验：调整代码层 5 层筛选参数后活跃候选池与可搜集合同步变化，防重题队列按池规模自动封顶；数据校验测试可拦截缺失字段、非法枚举、未登记国家码、悬空队伍引用、跨字段赛事统计矛盾、消歧冲突及空池配置。

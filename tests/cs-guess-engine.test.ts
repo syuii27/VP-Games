@@ -42,74 +42,110 @@ describe('date and age calculation', () => {
   });
 });
 
-describe('dual-pool filtering and parameter reactivity', () => {
-  it('applies Subpool 1 and Subpool 2 rules with default N=3, K=4, M=6', () => {
+describe('5-layer orthogonal pool filtering and parameter reactivity', () => {
+  it('applies all 5 orthogonal layers cleanly with default config', () => {
     const dataset = createSampleDataset();
     const pool = computeActivePool(dataset, DEFAULT_POOL_CONFIG);
 
+    // L1a qualifying teams: >= 3 in recent 4 AND >= 1 Stage 2/3 AND operating CS2
     expect(pool.qualifyingTeamIds.has('team-alpha')).toBe(true);
     expect(pool.qualifyingTeamIds.has('team-beta')).toBe(true);
     expect(pool.qualifyingTeamIds.has('team-low-n')).toBe(false);
+    expect(pool.qualifyingTeamIds.has('team-stage1-only')).toBe(false);
     expect(pool.qualifyingTeamIds.has('team-stale-k')).toBe(false);
     expect(pool.qualifyingTeamIds.has('team-closed')).toBe(false);
 
-    // Subpool 1: starters & coaches on qualifying teams
-    expect(pool.subpool1Ids.has('p-niko-ba')).toBe(true);
-    expect(pool.subpool1Ids.has('p-coach-ua')).toBe(true);
-    expect(pool.subpool1Ids.has('p-niko-dk')).toBe(true);
-    // Benched player is excluded from Subpool 1
-    expect(pool.subpool1Ids.has('p-bench-za')).toBe(false);
-    expect(pool.subpool1Ids.has('p-excluded-bench')).toBe(false);
+    // L1b top coach teams: >= 2 Stage 3 in recent 4 AND operating CS2
+    expect(pool.topCoachTeamIds.has('team-alpha')).toBe(true);
+    expect(pool.topCoachTeamIds.has('team-beta')).toBe(false);
 
-    // Subpool 2: champions, HLTV Top 20, or >= M career Majors outside Subpool 1
-    expect(pool.subpool2Ids.has('p-bench-za')).toBe(true);
-    expect(pool.subpool2Ids.has('p-retired-br')).toBe(true);
-    expect(pool.subpool2Ids.has('p-vet-cn')).toBe(true);
-    expect(pool.subpool2Ids.has('p-free-coach-ca')).toBe(true);
+    // Layer 1: starters, top head coach, and recent bench/loan buffer
+    expect(pool.layerIds.L1_ACTIVE_TIER1.has('p-niko-ba')).toBe(true);
+    expect(pool.layerIds.L1_ACTIVE_TIER1.has('p-coach-ua')).toBe(true);
+    expect(pool.layerIds.L1_ACTIVE_TIER1.has('p-niko-dk')).toBe(true);
+    expect(pool.layerIds.L1_ACTIVE_TIER1.has('p-bench-za')).toBe(true);
+    expect(pool.layerIds.L1_ACTIVE_TIER1.has('p-loan-recent')).toBe(true);
+    expect(pool.layerIds.L1_ACTIVE_TIER1.has('p-excluded-bench')).toBe(false);
+    expect(pool.layerIds.L1_ACTIVE_TIER1.has('p-excluded-beta-coach')).toBe(false);
+    expect(pool.layerIds.L1_ACTIVE_TIER1.has('p-excluded-asst-coach')).toBe(false);
+
+    // Layer 2: 2021+ honors & pre-2021 player champion HoF
+    expect(pool.layerIds.L2_HONORS.has('p-awp-ru')).toBe(true);
+    expect(pool.layerIds.L2_HONORS.has('p-retired-br')).toBe(true);
+    expect(pool.layerIds.L2_HONORS.has('p-free-coach-ca')).toBe(true);
+    expect(pool.layerIds.L2_HONORS.has('p-hof-longevity')).toBe(true);
+    expect(pool.layerIds.L2_HONORS.has('p-excluded-old-coach')).toBe(false);
+    expect(pool.layerIds.L2_HONORS.has('p-excluded-old-vet')).toBe(false);
+
+    // Layer 3: modern Stage-3 regulars (CS2 active OR >= 5 career player Majors)
+    expect(pool.layerIds.L3_MODERN_REGULARS.has('p-twin-au-1')).toBe(true);
+    expect(pool.layerIds.L3_MODERN_REGULARS.has('p-twin-au-2')).toBe(true);
+
+    // Layer 4: CNCS club Major players
+    expect(pool.layerIds.L4_CNCS.has('p-vet-cn')).toBe(true);
+    expect(pool.layerIds.L4_CNCS.has('p-echo-cn-alpha')).toBe(false);
+
+    // Layer 5: namesake tribute strictly friberg
+    expect([...pool.layerIds.L5_TRIBUTE]).toEqual(['friberg']);
+    expect(pool.layerIds.L2_HONORS.has('friberg')).toBe(false);
 
     // Excluded candidates stay out of active pool
     expect(pool.playerIdSet.has('p-excluded-rookie')).toBe(false);
     expect(pool.playerIdSet.has('p-excluded-closed')).toBe(false);
     expect(pool.playerIdSet.has('p-excluded-bench')).toBe(false);
+    expect(pool.playerIdSet.has('p-excluded-old-vet')).toBe(false);
+    expect(pool.playerIdSet.has('p-excluded-old-coach')).toBe(false);
+    expect(pool.playerIdSet.has('p-excluded-beta-coach')).toBe(false);
+    expect(pool.playerIdSet.has('p-excluded-asst-coach')).toBe(false);
   });
 
-  it('reacts immediately when N, K, or M thresholds change', () => {
+  it('reacts immediately when layer thresholds change', () => {
     const dataset = createSampleDataset();
 
-    // Lowering N to 2 brings team-low-n into Subpool 1, including its rookie
-    const lowerN = computeActivePool(dataset, {
+    // Lowering minRecentTeamMajors to 2 admits team-low-n and its rookie
+    const lowerTeamMin = computeActivePool(dataset, {
       ...DEFAULT_POOL_CONFIG,
-      minTeamMajorsSince2021: 2,
+      minRecentTeamMajors: 2,
     });
-    expect(lowerN.qualifyingTeamIds.has('team-low-n')).toBe(true);
-    expect(lowerN.qualifyingTeamIds.has('team-stale-k')).toBe(false);
-    expect(lowerN.playerIdSet.has('p-excluded-rookie')).toBe(true);
+    expect(lowerTeamMin.qualifyingTeamIds.has('team-low-n')).toBe(true);
+    expect(lowerTeamMin.playerIdSet.has('p-excluded-rookie')).toBe(true);
 
-    // Expanding K to 5 brings team-stale-k (3 Majors incl. rio-2022) into Subpool 1
-    const widerK = computeActivePool(dataset, {
+    // Allowing Stage 1-only teams admits team-stage1-only
+    const allowStage1 = computeActivePool(dataset, {
       ...DEFAULT_POOL_CONFIG,
-      recentMajorsWindow: 5,
+      minRecentStage23ForTeam: 0,
     });
-    expect(widerK.qualifyingTeamIds.has('team-stale-k')).toBe(true);
+    expect(allowStage1.qualifyingTeamIds.has('team-stage1-only')).toBe(true);
 
-    // Raising M to 8 drops p-vet-cn (6 Majors) and p-twin-au-1 (7 Majors) from Subpool 2
-    const higherM = computeActivePool(dataset, {
+    // Raising hofMinCareerMajorsWithPost2021 to 8 drops p-hof-longevity (7 Majors)
+    const stricterHof = computeActivePool(dataset, {
       ...DEFAULT_POOL_CONFIG,
-      minCareerMajorsForLegends: 8,
+      hofMinCareerMajorsWithPost2021: 8,
     });
-    expect(higherM.playerIdSet.has('p-vet-cn')).toBe(false);
-    expect(higherM.playerIdSet.has('p-twin-au-1')).toBe(false);
-    expect(higherM.playerIdSet.has('p-retired-br')).toBe(true);
+    expect(stricterHof.playerIdSet.has('p-hof-longevity')).toBe(false);
+    expect(stricterHof.playerIdSet.has('p-retired-br')).toBe(true);
 
-    // Tightening K=1 keeps only austin-2025 teams (team-alpha), excluding team-beta & team-low-n
-    const tightK = computeActivePool(dataset, {
+    // Raising vetFallbackCareerPlayerMajors to 8 drops p-twin-au-1 (7 career, 0 CS2) while keeping p-twin-au-2 (2 CS2)
+    const stricterVet = computeActivePool(dataset, {
       ...DEFAULT_POOL_CONFIG,
-      minTeamMajorsSince2021: 2,
-      recentMajorsWindow: 1,
+      vetFallbackCareerPlayerMajors: 8,
     });
-    expect(tightK.qualifyingTeamIds.has('team-low-n')).toBe(false);
-    expect(tightK.qualifyingTeamIds.has('team-beta')).toBe(false);
-    expect(tightK.qualifyingTeamIds.has('team-alpha')).toBe(true);
+    expect(stricterVet.playerIdSet.has('p-twin-au-1')).toBe(false);
+    expect(stricterVet.playerIdSet.has('p-twin-au-2')).toBe(true);
+
+    // Raising cnMinPlayerMajors to 3 drops p-vet-cn (2 CN Majors)
+    const stricterCn = computeActivePool(dataset, {
+      ...DEFAULT_POOL_CONFIG,
+      cnMinPlayerMajors: 3,
+    });
+    expect(stricterCn.playerIdSet.has('p-vet-cn')).toBe(false);
+
+    // Clearing featuredPlayerIds drops friberg
+    const noTribute = computeActivePool(dataset, {
+      ...DEFAULT_POOL_CONFIG,
+      featuredPlayerIds: [],
+    });
+    expect(noTribute.playerIdSet.has('friberg')).toBe(false);
 
     // K=0 safely yields zero recent majors (avoids slice(-0) bug)
     const zeroK = computeActivePool(dataset, {
@@ -118,6 +154,7 @@ describe('dual-pool filtering and parameter reactivity', () => {
     });
     expect(zeroK.recentMajorIds).toEqual([]);
     expect(zeroK.qualifyingTeamIds.size).toBe(0);
+    expect(zeroK.topCoachTeamIds.size).toBe(0);
   });
 });
 

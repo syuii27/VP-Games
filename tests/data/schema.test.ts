@@ -12,6 +12,7 @@ describe('cs-guess dataset schema and integrity validation', () => {
         DEFAULT_POOL_CONFIG.minActivePoolSize,
       );
       expect(result.activePool.playerIdSet.has('p-excluded-rookie')).toBe(false);
+      expect(result.activePool.playerIdSet.has('p-excluded-old-vet')).toBe(false);
     }
   });
 
@@ -30,7 +31,7 @@ describe('cs-guess dataset schema and integrity validation', () => {
     expect(validateRosterDataset(badRegion).ok).toBe(false);
   });
 
-  it('rejects invalid calendar dates and cross-field player invariants', () => {
+  it('rejects invalid calendar dates and cross-field player/team invariants', () => {
     const badLeapDate = createSampleDataset();
     badLeapDate.players[0]!.birthDate = '2021-02-29';
     expect(validateRosterDataset(badLeapDate).ok).toBe(false);
@@ -39,6 +40,34 @@ describe('cs-guess dataset schema and integrity validation', () => {
     tooManyTrophies.players[0]!.majorChampionships = 99;
     expect(validateRosterDataset(tooManyTrophies).ok).toBe(false);
 
+    const trophyIdMismatch = createSampleDataset();
+    trophyIdMismatch.players[1]!.majorChampionshipIds = [];
+    expect(validateRosterDataset(trophyIdMismatch).ok).toBe(false);
+
+    const stage3NotInPlayerMajors = createSampleDataset();
+    stage3NotInPlayerMajors.players[3]!.stage3PlayerMajorsSince2021 = ['austin-2025'];
+    expect(validateRosterDataset(stage3NotInPlayerMajors).ok).toBe(false);
+
+    const cnExceedsPlayerApps = createSampleDataset();
+    cnExceedsPlayerApps.players[7]!.cnMajorPlayerAppearances = 99;
+    expect(validateRosterDataset(cnExceedsPlayerApps).ok).toBe(false);
+
+    const unsortedTop20 = createSampleDataset();
+    unsortedTop20.players[0]!.hltvTop20Years = [2024, 2021];
+    expect(validateRosterDataset(unsortedTop20).ok).toBe(false);
+
+    const teamStage3NotInStage23 = createSampleDataset();
+    teamStage3NotInStage23.teams[1]!.stage3MajorsSince2021 = ['paris-2023'];
+    expect(validateRosterDataset(teamStage3NotInStage23).ok).toBe(false);
+
+    const duplicateHeadCoach = createSampleDataset();
+    duplicateHeadCoach.players[21]!.isHeadCoach = true;
+    const dupHeadRes = validateRosterDataset(duplicateHeadCoach);
+    expect(dupHeadRes.ok).toBe(false);
+    if (!dupHeadRes.ok) {
+      expect(dupHeadRes.errors.some((e) => e.includes('duplicate head coach'))).toBe(true);
+    }
+
     const retiredWithTeam = createSampleDataset();
     retiredWithTeam.players[6]!.teamId = 'team-alpha';
     expect(validateRosterDataset(retiredWithTeam).ok).toBe(false);
@@ -46,6 +75,10 @@ describe('cs-guess dataset schema and integrity validation', () => {
     const benchWithTeam = createSampleDataset();
     benchWithTeam.players[5]!.teamId = 'team-alpha';
     expect(validateRosterDataset(benchWithTeam).ok).toBe(false);
+
+    const loanWithoutTeam = createSampleDataset();
+    loanWithoutTeam.players[12]!.teamId = null;
+    expect(validateRosterDataset(loanWithoutTeam).ok).toBe(false);
 
     const historyContainsCurrentTeam = createSampleDataset();
     historyContainsCurrentTeam.players[0]!.teamHistory.push('team-alpha');
@@ -76,7 +109,7 @@ describe('cs-guess dataset schema and integrity validation', () => {
     expect(validateRosterDataset(badHistory).ok).toBe(false);
   });
 
-  it('rejects non-ascending majors, unknown dataAsOf, and out-of-window team majors', () => {
+  it('rejects non-ascending majors, unknown dataAsOf, and out-of-window team/player majors', () => {
     const unsortedMajors = createSampleDataset();
     const swapped = unsortedMajors.majors[1]!;
     unsortedMajors.majors[1] = unsortedMajors.majors[2]!;
@@ -90,6 +123,10 @@ describe('cs-guess dataset schema and integrity validation', () => {
     const pre2021Major = createSampleDataset();
     pre2021Major.teams[0]!.majorsSince2021.push('katowice-2019');
     expect(validateRosterDataset(pre2021Major).ok).toBe(false);
+
+    const pre2021PlayerMajor = createSampleDataset();
+    pre2021PlayerMajor.players[0]!.majorsSince2021.push('katowice-2019');
+    expect(validateRosterDataset(pre2021PlayerMajor).ok).toBe(false);
   });
 
   it('rejects unresolvable disambiguation collisions', () => {
@@ -101,12 +138,20 @@ describe('cs-guess dataset schema and integrity validation', () => {
       birthDate: '1994-11-30', // same nickname, same country, both teamless, same birth year 1994
       role: 'Rifler',
       rosterRole: null,
+      isHeadCoach: false,
       teamId: null,
       teamHistory: ['team-legacy'],
       majorChampionships: 0,
+      majorChampionshipIds: [],
+      playerMajorChampionships: 0,
       majorAppearances: 6,
+      playerMajorAppearances: 6,
+      majorsSince2021: ['stockholm-2021', 'antwerp-2022', 'paris-2023'],
+      playerMajorsSince2021: ['stockholm-2021', 'antwerp-2022', 'paris-2023'],
+      stage3PlayerMajorsSince2021: ['paris-2023'],
+      cnMajorPlayerAppearances: 0,
       isActive: false,
-      hasHltvTop20: false,
+      hltvTop20Years: [],
     });
     const result = validateRosterDataset(dataset);
     expect(result.ok).toBe(false);
@@ -117,30 +162,42 @@ describe('cs-guess dataset schema and integrity validation', () => {
 
   it('rejects empty or undersized active pool configurations', () => {
     const dataset = createSampleDataset();
-    const emptyPoolResult = validateRosterDataset(dataset, {
+    const undersizedResult = validateRosterDataset(dataset, {
       ...DEFAULT_POOL_CONFIG,
-      minTeamMajorsSince2021: 99,
-      minCareerMajorsForLegends: 99,
+      minRecentTeamMajors: 99,
+      minRecentStage3ForCoach: 99,
+      benchMinCs2PlayerMajors: 99,
+      hofMinTop20Count: 99,
+      hofMinCareerMajorsWithPost2021: 99,
+      vetMinPost2021PlayerMajors: 99,
+      cnMinPlayerMajors: 99,
+      featuredPlayerIds: [],
     });
-    // Still has trophy winners / HLTV top 20 unless cleared; test truly empty pool:
-    const noLegends = createSampleDataset();
-    for (const p of noLegends.players) {
-      p.majorChampionships = 0;
-      p.hasHltvTop20 = false;
-      p.majorAppearances = 0;
+    expect(undersizedResult.ok).toBe(false);
+    if (!undersizedResult.ok) {
+      expect(undersizedResult.errors.some((e) => e.includes('below minimum'))).toBe(true);
     }
-    const trulyEmpty = validateRosterDataset(noLegends, {
+
+    const noHonors = createSampleDataset();
+    for (const p of noHonors.players) {
+      p.majorChampionships = 0;
+      p.majorChampionshipIds = [];
+      p.playerMajorChampionships = 0;
+      p.hltvTop20Years = [];
+      p.cnMajorPlayerAppearances = 0;
+    }
+    const trulyEmpty = validateRosterDataset(noHonors, {
       ...DEFAULT_POOL_CONFIG,
-      minTeamMajorsSince2021: 99,
+      minRecentTeamMajors: 99,
+      minRecentStage3ForCoach: 99,
+      benchMinCs2PlayerMajors: 99,
+      vetMinPost2021PlayerMajors: 99,
+      cnMinPlayerMajors: 99,
+      featuredPlayerIds: [],
     });
     expect(trulyEmpty.ok).toBe(false);
     if (!trulyEmpty.ok) {
       expect(trulyEmpty.errors.some((e) => e.includes('empty pool'))).toBe(true);
-    }
-
-    expect(emptyPoolResult.ok).toBe(false);
-    if (!emptyPoolResult.ok) {
-      expect(emptyPoolResult.errors.some((e) => e.includes('below minimum'))).toBe(true);
     }
   });
 });
