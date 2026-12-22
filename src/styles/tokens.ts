@@ -174,4 +174,8 @@ export function applyThemeTokens(
   root.style.setProperty('--motion-invalid', `${MOTION_TOKENS.invalidMs}ms`);
   root.style.setProperty('--motion-easing', MOTION_TOKENS.easing);
   root.dataset.theme = theme;
+  const themeColorMeta = root.ownerDocument?.querySelector('meta[name="theme-color"]');
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute('content', palette['env-backdrop']);
+  }
 }

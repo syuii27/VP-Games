@@ -48,7 +48,7 @@ describe('playroom camera framing', () => {
 });
 
 describe('playroom 3D scene builder', () => {
-  it('builds registered entry rigs and placeholder rigs cleanly in node environment', () => {
+  it('builds registered entry rigs, placeholder rigs, and directional sunlight in day mode', () => {
     const built = buildPlayroomScene('day');
     try {
       for (const entry of GAME_REGISTRY) {
@@ -60,6 +60,25 @@ describe('playroom 3D scene builder', () => {
       for (const prop of built.placeholders) {
         expect(prop.pickTargets.length).toBeGreaterThan(0);
       }
+
+      const lights = built.scene.children.filter((obj) => obj instanceof THREE.Light);
+      expect(lights.some((l) => l instanceof THREE.DirectionalLight)).toBe(true);
+      expect(lights.some((l) => l instanceof THREE.HemisphereLight)).toBe(true);
+    } finally {
+      built.dispose();
+    }
+  });
+
+  it('builds the same scene structure with warm point key light in night mode', () => {
+    const built = buildPlayroomScene('night');
+    try {
+      for (const entry of GAME_REGISTRY) {
+        expect(built.entries.get(entry.entryId)).toBeDefined();
+      }
+      const lights = built.scene.children.filter((obj) => obj instanceof THREE.Light);
+      expect(lights.some((l) => l instanceof THREE.PointLight)).toBe(true);
+      expect(lights.some((l) => l instanceof THREE.HemisphereLight)).toBe(true);
+      expect(lights.some((l) => l instanceof THREE.DirectionalLight)).toBe(false);
     } finally {
       built.dispose();
     }

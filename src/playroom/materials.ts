@@ -15,6 +15,7 @@ export interface PlayroomMaterials {
   readonly borderSubtle: THREE.MeshStandardMaterial;
   readonly placeholderA: THREE.MeshStandardMaterial;
   readonly placeholderB: THREE.MeshStandardMaterial;
+  readonly lampDiffuser: THREE.MeshStandardMaterial;
   readonly pieceRed: THREE.MeshStandardMaterial;
   readonly pieceRedBorder: THREE.MeshStandardMaterial;
   readonly pieceAmber: THREE.MeshStandardMaterial;
@@ -162,10 +163,12 @@ export function createPlayroomMaterials(theme: ThemeMode = 'day'): PlayroomMater
   const aoStripTex = createLinearAoTexture();
   const skyGradTex = createSkyGradientTexture(token('env-sky'), token('env-backdrop'));
 
-  const shadowTint = new THREE.Color(token('text-primary')).lerp(
-    new THREE.Color(token('env-desk-border')),
-    0.45,
-  );
+  // Always anchor contact shadow & AO tint to dark structural tokens in both day and night
+  // (never text-primary in night mode, where text-primary inverts to light cream).
+  const shadowTint =
+    theme === 'day'
+      ? new THREE.Color(token('text-primary')).lerp(new THREE.Color(token('env-desk-border')), 0.45)
+      : new THREE.Color(token('env-sky')).lerp(new THREE.Color(token('env-desk-border')), 0.45);
 
   const materials: PlayroomMaterials = {
     wall: createMatteMaterial(token('env-backdrop'), 0.96),
@@ -191,6 +194,13 @@ export function createPlayroomMaterials(theme: ThemeMode = 'day'): PlayroomMater
     borderSubtle: createMatteMaterial(token('border-subtle'), 0.95),
     placeholderA: createMatteMaterial(token('placeholder-a'), 0.93),
     placeholderB: createMatteMaterial(token('placeholder-b'), 0.93),
+    lampDiffuser: new THREE.MeshStandardMaterial({
+      color: new THREE.Color(theme === 'night' ? token('env-light-key') : token('slot-recessed')),
+      emissive: new THREE.Color(token('env-light-key')),
+      emissiveIntensity: theme === 'night' ? 1.15 : 0,
+      roughness: 0.9,
+      metalness: 0,
+    }),
     pieceRed: createMatteMaterial(token('piece-red'), 0.87),
     pieceRedBorder: createMatteMaterial(token('piece-red-border'), 0.9),
     pieceAmber: createMatteMaterial(token('piece-amber'), 0.88),
@@ -241,6 +251,7 @@ export function createPlayroomMaterials(theme: ThemeMode = 'day'): PlayroomMater
         materials.borderSubtle,
         materials.placeholderA,
         materials.placeholderB,
+        materials.lampDiffuser,
         materials.pieceRed,
         materials.pieceRedBorder,
         materials.pieceAmber,

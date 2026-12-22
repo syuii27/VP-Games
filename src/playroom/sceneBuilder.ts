@@ -411,9 +411,9 @@ function buildDeskLampPlaceholder(
   shadeRim.position.y = -0.24;
   headGroup.add(shadeRim);
 
-  // Soft recessed matte diffuser inside the shade (future night bulb spot).
+  // Soft recessed matte diffuser inside the shade (glows warm in night theme).
   const diffuserGeo = geos.track(new THREE.SphereGeometry(0.11, 16, 12));
-  const diffuser = new THREE.Mesh(diffuserGeo, materials.slotRecessed);
+  const diffuser = new THREE.Mesh(diffuserGeo, materials.lampDiffuser);
   diffuser.position.y = -0.16;
   headGroup.add(diffuser);
 
@@ -853,10 +853,11 @@ function buildOpenNotebookEntry(
 function buildLighting(scene: THREE.Scene, theme: ThemeMode): void {
   const preset = LIGHT_PRESETS[theme];
 
-  // Physically-based Three.js materials divide irradiance by PI; scale preset intensities
-  // to preserve airy sunlit walls and soft matte shadows while keeping LIGHT_PRESETS as source.
-  const ambientScale = theme === 'day' ? 2.5 : 1.7;
-  const keyScale = theme === 'day' ? 1.08 : 1.35;
+  // Physically-based Three.js materials divide irradiance by PI, and dark night ambient
+  // tokens multiply with dark wall albedos in linear space; scale preset intensities to
+  // preserve airy sunlit walls in day and deep cool-indigo + warm lamp pool in night.
+  const ambientScale = theme === 'day' ? 2.5 : 22.0;
+  const keyScale = theme === 'day' ? 1.08 : 9.8;
 
   const hemiLight = new THREE.HemisphereLight(
     new THREE.Color(preset.ambient.skyColor),
@@ -888,12 +889,14 @@ function buildLighting(scene: THREE.Scene, theme: ThemeMode): void {
       new THREE.Color(preset.key.color),
       preset.key.intensity * keyScale,
       14,
-      1.6,
+      1.35,
     );
     pointLight.position.set(...preset.key.position);
     pointLight.castShadow = true;
     pointLight.shadow.mapSize.set(1024, 1024);
-    pointLight.shadow.bias = -0.0005;
+    pointLight.shadow.bias = -0.0008;
+    pointLight.shadow.normalBias = 0.03;
+    pointLight.shadow.radius = 3.5;
     scene.add(pointLight);
   }
 }

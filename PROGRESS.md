@@ -9,26 +9,22 @@
 
 ## 当前状态
 
-第 1 款游戏「弗一把」的完整前端闭环与主页 `src/playroom/` 交互式书桌窗景 3D 场景（含按需渲染、透明 DOM 焦点叠加、占位轻反馈与 WebGL 不可用 2D 降级）均已实现，并通过 `npm run check`（7 个测试文件、37 项测试）与实机浏览器多视口及 WebGL 禁用降级核验。阶段一剩余壳层过渡编排（保留 canvas 的暂停/恢复、镜头推近与 2D 纸面淡入淡出、游戏 chunk 空闲预取）与整体验收待在第二步完成。
+阶段一纯前端垂直切片已全部完成，并达成可部署静态站点形态：主页 `src/playroom/` 书桌窗景低模 3D 场景（按需渲染、透明 DOM 焦点叠加、占位轻反馈、WebGL 不可用与运行中 `webglcontextlost`/`restored` 2D 降级）、`src/app/` 持久 canvas 暂停/恢复、镜头推近与 2D 纸面阻尼过渡、空闲预取及第 1 款游戏「弗一把」全部通过 `npm run check`（8 个测试文件、44 项测试）与实机浏览器多维度核验（含日间、预留夜间色板与灯光、黑白灰度、`prefers-reduced-motion` 及拆包隔离）。
 
 ## 最近完成
 
-完成主页 3D 场景与 2D 降级里程碑（拆分两步中的第 1 步）：
+完成阶段一第 2 步（壳层过渡编排、夜间模式校验与全量验收）：
 
-- WebGL 单例与渲染生命周期（`src/playroom/renderer.ts`）：封装模块单例 `WebGLRenderer`（规避 StrictMode 重复创建 context）、DPR 上限 2、sRGB 输出与 `NeutralToneMapping`、`PCFSoftShadowMap`，并接入 `webglcontextlost` / `webglcontextrestored` 与 WebGL 可用性探测。
-- 语义材质与程序化微缩 3D 场景（`src/playroom/materials.ts`、`src/playroom/sceneBuilder.ts`、`src/playroom/cameraFraming.ts`）：全量颜色与光源由 `src/styles/tokens.ts` 驱动；构建带真实凹入拱窗与天色的暖米背墙、悬空橡木搁板及中性色摆件、宽幅暖橡木桌面、功能色主入口「摊开的选手档案手账本」（含档案卡、微型线索格、陶红书签带与铅笔）以及中性色台灯、盆栽与桌面两侧平衡摆件；采用单一方向光软阴影配接触阴影平面与伪 AO 接缝；按竖屏优先计算斜正视相机构图与克制微倾范围。
-- 按需渲染、无障碍叠加与 2D 降级（`src/playroom/index.ts`、`src/playroom/fallback2d.ts`、`src/playroom/playroom.module.css`）：交互与阻尼动画使用 `THREE.MathUtils.damp`，静止后停止 `requestAnimationFrame`；为手账本同步投影透明 DOM 按钮（支持键盘 Tab、`focus-ring`、`aria-label` 与触控拖动阈值防误触）及克制 `弗一把 ›` 标签；占位物件支持轻阻尼点击反馈但不跳转；WebGL 不可用或 context 丢失时切换至同色板静态 2D 桌面入口。
-- 壳层承接与测试验证（`src/app/App.tsx`、`src/app/App.module.css`、`tests/playroom.test.ts`）：主页容器升级为全视口舞台并移除临时占位按钮样式；新增相机响应式构图、微倾钳制与场景构建单测；通过 `npm run check`，并在真实浏览器核验 `1280x800` 桌面端、键盘焦点框、`375x812` 竖屏布局、静止零重绘（`renderCount` 保持不变）、台灯轻反馈、点击手账本进出「弗一把」闭环，以及 Edge 禁用 WebGL 下的同色板 2D 降级页面。
+- 壳层过渡与性能拆包（`src/app/App.tsx`、`src/app/App.module.css`）：进入游戏时并行触发 `playroom.focusOn(entryId)` 镜头推近与游戏块加载，通过模块与已解析组件缓存消除 `Suspense` 微任务闪烁；2D 纸面以 `250ms` 阻尼淡入并调用 `playroom.pause()` 保留 WebGL canvas；返回主页时同步执行 2D 阻尼淡出与 `playroom.resume()` 镜头复位；主页首帧就绪后利用浏览器空闲时间预取 `cs-guess` chunk；直达或刷新 `#/cs-guess` 仍保持零 Three.js 加载。
+- 夜间视觉校准与渲染器边界加固（`src/playroom/materials.ts`、`src/playroom/sceneBuilder.ts`、`src/playroom/renderer.ts`、`src/playroom/index.ts`）：修复夜间模式下接触阴影/伪 AO 误用浅色 `text-primary` 导致的泛白问题，改为锚定深色结构 Token；校准夜间冷靛灰环境漫反射、暖色台灯局部点光源与灯罩内发光柔光球；为单例 `WebGLRenderer` 增加租约回收通知与离屏/零尺寸 `ResizeObserver` 防护，并补充单例 canvas 重挂载后的首帧合成保障。
+- 上线元数据与对比度守卫（`index.html`、`src/styles/tokens.ts`、`tests/tokens-contrast.test.ts`、`tests/playroom.test.ts`）：补齐内联 SVG favicon、页面描述、`viewport-fit=cover` 与随主题同步的 `<meta name="theme-color">`；新增昼夜两套语义 Token 的 WCAG AA 数学对比度测试（正文/次要字与四组功能色均 `>= 4.5:1`，`focus-ring` 非文本对比度 `>= 3:1`）及夜间 3D 点光场景单测。
+- 全量实机核验：通过 `npm run check` 并在无头 Chromium/Edge 实机核验直达 `#/cs-guess` 零 `playroom` 加载、主页 1200ms 静止零重绘与 `CsGuessGame` 空闲预取、进出游戏复用同一 canvas、实时 `WEBGL_lose_context` 降级与恢复、`prefers-reduced-motion` 即时切换、黑白灰度下主页与游戏盘面层级，以及夜间模式下 3D 桌面/竖屏、2D 降级与「弗一把」对局截图。
 
 ## 下一步
 
-推进第 2 步（壳层过渡编排与上线收尾）：
+与用户讨论并确认静态托管部署方案（及是否推送至远端），或按 `REQUIREMENTS.md` 规划下一阶段扩展（如开启昼夜切换交互、扩充第 2 款小游戏）。
 
-- 在 `src/app/App.tsx` 与 `src/app/App.module.css` 接入 `playroom` 的持久挂载与 `pause()` / `resume()`（进游戏暂停渲染循环并保留 canvas，返回直接恢复，且直达 `#/cs-guess` 仍不加载 Three.js）。
-- 编排点击入口物件触发 `focusOn(entryId)` 镜头推近 -> 2D 纸面淡入、返回主页 2D 纸面 `220–280ms` 阻尼淡出与镜头平滑复位（遵守 `prefers-reduced-motion`），以及主页首帧就绪后空闲预取 `cs-guess` chunk。
-- 补齐 `index.html` 上线基础元数据并完成阶段一全量验收（含灰度层级、`prefers-reduced-motion` 与过渡实机核验）；部署方案留待后续讨论。
-
-未验证：实体手机系统软键盘真实弹出下的 `visualViewport` 贴合表现；夜间色板实机渲染对比；主页 3D 场景在 `prefers-reduced-motion` 开启态与黑白灰度下的实机截图核验；`webglcontextlost` 运行中丢失并恢复的实时触发；第 2 步镜头推近/退场过渡与空闲预取（待下一步实现）。
+未验证：实体手机系统软键盘真实弹出下的 `visualViewport` 贴合表现（代码已监听并忽略双指缩放，待真机实测）。
 
 数据与名录已知限制：`Rkzinho` 在 Liquipedia 尚无个人条目与公开生日暂跳过；同步脚本当前仅抓取满足默认 `N=3, K=4` 门槛的俱乐部页面，若后续下调 `poolConfig.ts` 门槛需扩展 `isOperatingCs2` 抓取范围。
 

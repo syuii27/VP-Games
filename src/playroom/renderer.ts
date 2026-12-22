@@ -3,6 +3,7 @@ import * as THREE from 'three';
 export interface RendererLeaseCallbacks {
   readonly onContextLost: () => void;
   readonly onContextRestored: () => void;
+  readonly onRevoked?: () => void;
 }
 
 export interface AcquiredRenderer {
@@ -93,6 +94,9 @@ export function acquirePlayroomRenderer(
     }
   }
 
+  if (activeCallbacks && activeCallbacks !== callbacks) {
+    activeCallbacks.onRevoked?.();
+  }
   activeCallbacks = callbacks;
   sharedRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 

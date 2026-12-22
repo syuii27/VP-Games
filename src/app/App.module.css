@@ -1,14 +1,27 @@
 .shell {
+  position: relative;
+  width: 100%;
   min-height: 100%;
+  height: 100dvh;
+  overflow: hidden;
   background-color: var(--env-backdrop);
   color: var(--text-primary);
 }
 
 .playroomStage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   width: 100%;
-  height: 100dvh;
+  height: 100%;
   overflow: hidden;
   background-color: var(--env-backdrop);
+}
+
+/* Keep WebGL canvas mounted across game sessions while hiding it from hit-testing & screen readers. */
+.playroomStageHidden {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .playroomHost {
@@ -17,8 +30,56 @@
   background-color: var(--env-backdrop);
 }
 
-.loading {
-  margin: 0;
-  padding: 24px 16px;
-  color: var(--text-muted);
+.gameLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  background-color: var(--env-backdrop);
+  will-change: opacity, transform;
+}
+
+.gameLayerEntering {
+  animation: gameLayerIn var(--motion-transition) var(--motion-easing) both;
+}
+
+.gameLayerExiting {
+  pointer-events: none;
+  animation: gameLayerOut var(--motion-transition) var(--motion-easing) both;
+}
+
+.loadingSurface {
+  width: 100%;
+  height: 100%;
+  background-color: var(--env-backdrop);
+}
+
+@keyframes gameLayerIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes gameLayerOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gameLayerEntering,
+  .gameLayerExiting {
+    animation: none;
+  }
 }

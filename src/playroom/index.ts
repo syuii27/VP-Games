@@ -175,6 +175,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
 
   let onContextLostHandler: (() => void) | null = null;
   let onContextRestoredHandler: (() => void) | null = null;
+  let onRevokedHandler: (() => void) | null = null;
 
   const leaseCallbacks: RendererLeaseCallbacks = {
     onContextLost: () => {
@@ -186,6 +187,9 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
       contextLost = false;
       hideFallback();
       onContextRestoredHandler?.();
+    },
+    onRevoked: () => {
+      onRevokedHandler?.();
     },
   };
 
@@ -820,11 +824,14 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
 
   // Responsive viewport resize handling.
   const handleResize = (): void => {
-    if (disposed) {
+    if (disposed || !stage.isConnected) {
       return;
     }
-    const nextW = Math.max(1, stage.clientWidth);
-    const nextH = Math.max(1, stage.clientHeight);
+    const nextW = stage.clientWidth;
+    const nextH = stage.clientHeight;
+    if (nextW <= 0 || nextH <= 0) {
+      return;
+    }
     if (nextW === viewportWidth && nextH === viewportHeight) {
       return;
     }
@@ -861,9 +868,41 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     contextLost = true;
     showFallback('context-lost');
   } else {
-    // Render crisp initial settled frame and remain idle until interacted with.
+    // Render initial settled frame synchronously and schedule one post-attach paint
+    // so singleton canvas re-attachment always composites freshly before settling idle.
     renderImmediate(true);
+    scheduleFrame();
   }
+
+  const disposeSession = (releaseRenderer: boolean): void => {
+    if (disposed) {
+      return;
+    }
+    disposed = true;
+    paused = true;
+    stopLoop();
+    resolvePendingFocus();
+    unsubscribeMotion();
+    resizeObserver?.disconnect();
+    window.removeEventListener('resize', handleResize);
+    stage.removeEventListener('pointermove', onStagePointerMove);
+    stage.removeEventListener('pointerleave', onStagePointerLeave);
+    renderer.domElement.removeEventListener('pointerdown', onCanvasPointerDown);
+    renderer.domElement.removeEventListener('pointerup', onCanvasPointerUp);
+    renderer.domElement.removeEventListener('pointercancel', onCanvasPointerCancel);
+    for (const cleanup of overlayCleanups) {
+      cleanup();
+    }
+    built.dispose();
+    if (releaseRenderer) {
+      releasePlayroomRenderer(leaseCallbacks);
+      container.replaceChildren();
+    }
+  };
+
+  onRevokedHandler = () => {
+    disposeSession(false);
+  };
 
   return {
     pause() {
@@ -931,24 +970,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
       });
     },
     dispose() {
-      disposed = true;
-      paused = true;
-      stopLoop();
-      resolvePendingFocus();
-      unsubscribeMotion();
-      resizeObserver?.disconnect();
-      window.removeEventListener('resize', handleResize);
-      stage.removeEventListener('pointermove', onStagePointerMove);
-      stage.removeEventListener('pointerleave', onStagePointerLeave);
-      renderer.domElement.removeEventListener('pointerdown', onCanvasPointerDown);
-      renderer.domElement.removeEventListener('pointerup', onCanvasPointerUp);
-      renderer.domElement.removeEventListener('pointercancel', onCanvasPointerCancel);
-      for (const cleanup of overlayCleanups) {
-        cleanup();
-      }
-      built.dispose();
-      releasePlayroomRenderer(leaseCallbacks);
-      container.replaceChildren();
+      disposeSession(true);
     },
   };
 }
