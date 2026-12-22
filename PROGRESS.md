@@ -9,17 +9,17 @@
 
 ## 当前状态
 
-阶段一工程骨架与第 1 款游戏「弗一把」纯逻辑核心（完整 Zod schema、`poolConfig`、双池筛选、日期与年龄计算、8 列判定、搜索消歧、对局状态机与残局恢复）已完成并通过 `npm run check`。正式名录 JSON、2D 纸面界面与主页 Three.js 场景尚未实现。
+第 1 款游戏「弗一把」的数据源同步工具、截止 `singapore-2026`（PGL Major Singapore 2026）的正式名录 JSON、完整 Zod schema 与纯逻辑引擎均已就绪并通过 `npm run check`。当前正式默认池共 320 人（子池 1：34 支现役头部战队 194 人；子池 2：126 名冠军/Top 20/老将），覆盖 25 届官方 Major、86 个国家/地区映射与 1,146 支被引用俱乐部。2D 纸面界面、本地存储适配与主页 Three.js 场景尚未实现。
 
 ## 最近完成
 
-按 `docs/game-cs-guess.md` 与 `docs/architecture.md` 实现 `src/games/cs-guess/poolConfig.ts`、`src/games/cs-guess/schema.ts`（含字段约束、跨字段不变量、引用完整性、消歧冲突与池规模校验）与 `src/games/cs-guess/engine/`（纯函数日期与闰日年龄、双池参数化筛选、8 列判定、NFKD 搜索与多级消歧、防重题对局与残局恢复）；补齐合成夹具下的全规则单测、`tests/data/schema.test.ts` 非法样例校验与引擎纯函数静态守卫，并通过 `npm run check`。
+敲定 Liquipedia MediaWiki API 作为第 1 款游戏唯一数据源（代码保持 MIT，名录 JSON 遵循 CC-BY-SA 3.0 署名），同步更新 `DECISIONS.md`、`docs/game-cs-guess.md`、`docs/architecture.md` 与 `README.md`；新建可复现离线同步工具 `tools/cs-guess-sync/`（限速批拉、`tmp/liquipedia-cache/` 缓存、重定向归一化与模板解析）及 `npm run sync:data`；生成 `src/games/cs-guess/data/`（截止 `singapore-2026`）并接入 `tests/data/official-dataset.test.ts`，全量通过 `npm run check`。
 
 ## 下一步
 
-按需推进两条独立模块：（1）敲定首版 `dataAsOf` 截止 Major 届次后编录 `src/games/cs-guess/data/` 正式名录 JSON 并接入 `tests/data/`，随后实现「弗一把」2D 纸面界面与本地存储适配；（2）实现主页 Three.js 书桌窗景微缩场景、按需渲染、透明 DOM 无障碍按钮与 WebGL 2D 降级。
+实现「弗一把」2D 纸面界面（`src/games/cs-guess/ui/`）与本地存储适配（`vp:cs-guess:stats:v1`、`vp:cs-guess:save:v1`），打通开局、搜索上弹、8 列判定、`375px` 竖屏单表与 `< 360px` 横滑冻结、`visualViewport` 软键盘适配、查看答案、结算统计与刷新续存闭环；随后实现主页 Three.js 书桌窗景场景与 WebGL 2D 降级。
 
-未验证：正式名录 JSON 数据准确性与默认参数下的实际池规模（待编录）；真实浏览器交互渲染、`375px` 竖屏布局、WebGL 按需渲染与 2D 降级（待界面与 3D 场景实现后验证）。
+未验证：真实浏览器交互渲染、`375px`/`320px` 竖屏布局、WebGL 按需渲染与 2D 降级待界面与 3D 场景实现后验证；320 人名录除抽检项外的全部个体字段仍以 Liquipedia 词条为准，paiN 新人 `Rkzinho` 因尚无 Liquipedia 词条与公开出生日期暂未收录（待词条建立后随 `npm run sync:data` 自动补入）。
 
 ## 阻塞项
 

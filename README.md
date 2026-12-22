@@ -12,6 +12,7 @@
 - `npm run dev`：启动本地开发服务器。
 - `npm run preview`：本地预览构建产物，加 `--host` 后可在同一局域网的手机上访问。
 - `npm run check`：依次执行 `typecheck`（TypeScript 类型检查）、`validate:data`（名录数据校验）、`test`（单元测试）与 `build`（生产构建），全部通过即为验证通过。
+- `npm run sync:data`（维护用，需联网）：通过 Liquipedia MediaWiki API 离线同步并重新生成 `src/games/cs-guess/data/` 名录数据（缓存落在 `tmp/`），运行与构建站点无需执行此命令。
 
 ## 文档
 
@@ -23,4 +24,4 @@
 
 ## 许可证
 
-本项目基于 [MIT](LICENSE) 开源。
+本项目代码基于 [MIT](LICENSE) 开源；第 1 款游戏名录数据（`src/games/cs-guess/data/`）源自 [Liquipedia Counter-Strike](https://liquipedia.net/counterstrike/)，遵循 [CC-BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 协议。

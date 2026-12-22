@@ -45,7 +45,7 @@
 
 ## 事实名录与可调筛选参数
 
-名录数据与筛选门槛彻底解耦，数据独立存放在版本库 JSON 中并配自动化校验（Schema 与测试位置见 `docs/architecture.md`）。数据来源于公开赛事记录与选手公开履历事实（出生日期、国籍、官方 Major 参赛与夺冠记录、转会效力史），独立整理编录，不复制任何受 CC-BY-SA 等协议约束的第三方文本、表格或题库（协议边界见 `DECISIONS.md`）。
+名录数据与筛选门槛彻底解耦，数据独立存放在版本库 JSON（`src/games/cs-guess/data/`）中并配自动化校验（Schema 与测试位置见 `docs/architecture.md`）。全部客观赛事与选手事实统一以 Liquipedia Counter-Strike MediaWiki API（`https://liquipedia.net/counterstrike/api.php`）为权威来源，通过离线同步工具（`tools/cs-guess-sync/`，严格遵守自定义 `User-Agent`、请求限速与 `tmp/` 本地缓存规范）自动解析并生成；名录数据遵循 Liquipedia CC-BY-SA 3.0 协议并在仓库及游戏信息处注明来源（代码本身保持 MIT，许可取舍见 `DECISIONS.md`）。
 
 - 元数据与全局 Major 届次表：名录附 `dataAsOf` 标注数据截止的 Major 届次，并维护一份按时间升序排列的全局官方 Major 届次清单，用于精确界定 2021 斯德哥尔摩 Major 起的参赛次数及「最近 `K` 届」窗口。
 - 国家/地区与 BLAST.tv 7 大赛区单一映射表：独立维护 `country -> region` 映射表，记录国家/地区代码、完整中文名、窄屏中文简称及所属赛区；人员表只存 `nationality` 代码，不重复存 `region`，由映射表派生并由校验拦截未登记代码。
@@ -57,7 +57,7 @@
 - 双池组合筛选（代码层可调参数，固定自 2021 斯德哥尔摩 Major 起算）：
   - 子池 1（现役头部战队 5+1）：2021 起参赛 Major `>= N` 次（默认 `3`）、仍在运营 CS2 分部且在全局届次表最近 `K` 届（默认 `4`）至少参赛 1 次的战队中，截至 `dataAsOf` 快照的现役主力 5 人（`rosterRole === 'starter'`）与主教练（`rosterRole === 'coach'`）。
   - 子池 2（名宿与非子池 1 知名个人）：不在子池 1 现役名单中的个人（涵盖退役名宿、下放、无签约，以及效力于非子池 1 战队的知名现役老将与教练），且满足以下任一条件：曾获 Major 冠军（含教练）、2013 起曾入选 HLTV 年度 Top 20、或全生涯 Major 出场 `>= M` 次（默认 `6`）。
-- 维护策略：阶段一首发优先录全默认参数内成员以跑通完整切片，其余低次参赛队按同一 Schema 持续增量补录；后续每届 Major 结束后按赛历增量更新。
+- 维护策略：阶段一首发通过离线同步脚本全量生成截止当前最新完赛 Major（`dataAsOf`）的默认参数内双池成员及全部被引用战队；每届新 Major 结束后，在同步配置中追加 1 条届次记录并运行 `npm run sync:data` 与 `npm run validate:data` 即可完成增量更新。
 
 ## 本地记录与本游戏验收要点
 

@@ -13,7 +13,8 @@
     "validate:data": "vitest run tests/data",
     "test": "vitest run",
     "build": "vite build",
-    "check": "npm run typecheck && npm run validate:data && npm run test && npm run build"
+    "check": "npm run typecheck && npm run validate:data && npm run test && npm run build",
+    "sync:data": "node tools/cs-guess-sync/sync.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

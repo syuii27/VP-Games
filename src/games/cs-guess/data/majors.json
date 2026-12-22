@@ -1,0 +1,152 @@
+[
+  {
+    "id": "dreamhack-winter-2013",
+    "name": "DreamHack Winter 2013",
+    "year": 2013,
+    "startDate": "2013-11-28"
+  },
+  {
+    "id": "katowice-2014",
+    "name": "ESL Major Series One Katowice 2014",
+    "year": 2014,
+    "startDate": "2014-03-13"
+  },
+  {
+    "id": "cologne-2014",
+    "name": "ESL One: Cologne 2014",
+    "year": 2014,
+    "startDate": "2014-08-14"
+  },
+  {
+    "id": "dreamhack-winter-2014",
+    "name": "DreamHack Winter 2014",
+    "year": 2014,
+    "startDate": "2014-11-27"
+  },
+  {
+    "id": "katowice-2015",
+    "name": "ESL One: Katowice 2015",
+    "year": 2015,
+    "startDate": "2015-03-12"
+  },
+  {
+    "id": "cologne-2015",
+    "name": "ESL One: Cologne 2015",
+    "year": 2015,
+    "startDate": "2015-08-20"
+  },
+  {
+    "id": "cluj-napoca-2015",
+    "name": "DreamHack Open Cluj-Napoca 2015",
+    "year": 2015,
+    "startDate": "2015-10-28"
+  },
+  {
+    "id": "columbus-2016",
+    "name": "MLG Major Championship: Columbus 2016",
+    "year": 2016,
+    "startDate": "2016-03-29"
+  },
+  {
+    "id": "cologne-2016",
+    "name": "ESL One: Cologne 2016",
+    "year": 2016,
+    "startDate": "2016-07-05"
+  },
+  {
+    "id": "atlanta-2017",
+    "name": "ELEAGUE Major Atlanta 2017",
+    "year": 2017,
+    "startDate": "2017-01-22"
+  },
+  {
+    "id": "krakow-2017",
+    "name": "PGL Major Kraków 2017",
+    "year": 2017,
+    "startDate": "2017-07-16"
+  },
+  {
+    "id": "boston-2018",
+    "name": "ELEAGUE Major Boston 2018",
+    "year": 2018,
+    "startDate": "2018-01-12"
+  },
+  {
+    "id": "london-2018",
+    "name": "FACEIT Major: London 2018",
+    "year": 2018,
+    "startDate": "2018-09-05"
+  },
+  {
+    "id": "katowice-2019",
+    "name": "Intel Extreme Masters XIII - Katowice Major 2019",
+    "year": 2019,
+    "startDate": "2019-02-13"
+  },
+  {
+    "id": "berlin-2019",
+    "name": "StarLadder Berlin Major 2019",
+    "year": 2019,
+    "startDate": "2019-08-23"
+  },
+  {
+    "id": "stockholm-2021",
+    "name": "PGL Major Stockholm 2021",
+    "year": 2021,
+    "startDate": "2021-10-26"
+  },
+  {
+    "id": "antwerp-2022",
+    "name": "PGL Major Antwerp 2022",
+    "year": 2022,
+    "startDate": "2022-05-09"
+  },
+  {
+    "id": "rio-2022",
+    "name": "Intel Extreme Masters Rio Major 2022",
+    "year": 2022,
+    "startDate": "2022-10-31"
+  },
+  {
+    "id": "paris-2023",
+    "name": "BLAST.tv Paris Major 2023",
+    "year": 2023,
+    "startDate": "2023-05-08"
+  },
+  {
+    "id": "copenhagen-2024",
+    "name": "PGL Major Copenhagen 2024",
+    "year": 2024,
+    "startDate": "2024-03-17"
+  },
+  {
+    "id": "shanghai-2024",
+    "name": "Perfect World Shanghai Major 2024",
+    "year": 2024,
+    "startDate": "2024-11-30"
+  },
+  {
+    "id": "austin-2025",
+    "name": "BLAST.tv Austin Major 2025",
+    "year": 2025,
+    "startDate": "2025-06-03"
+  },
+  {
+    "id": "budapest-2025",
+    "name": "StarLadder Budapest Major 2025",
+    "year": 2025,
+    "startDate": "2025-11-24"
+  },
+  {
+    "id": "cologne-2026",
+    "name": "Intel Extreme Masters Cologne Major 2026",
+    "year": 2026,
+    "startDate": "2026-06-02"
+  },
+  {
+    "id": "singapore-2026",
+    "name": "PGL Major Singapore 2026",
+    "year": 2026,
+    "startDate": "2026-11-24"
+  }
+]
