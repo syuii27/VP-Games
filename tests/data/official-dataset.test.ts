@@ -13,13 +13,13 @@ describe('official singapore-2026 cs-guess roster dataset', () => {
     expect(result.dataset.majors.length).toBe(25);
     expect(result.activePool.qualifyingTeamIds.size).toBe(19);
     expect(result.activePool.topCoachTeamIds.size).toBe(9);
-    expect(result.activePool.players.length).toBeGreaterThanOrEqual(200);
-    expect(result.activePool.players.length).toBeLessThanOrEqual(230);
+    expect(result.activePool.players.length).toBeGreaterThanOrEqual(220);
+    expect(result.activePool.players.length).toBeLessThanOrEqual(240);
     expect(
       result.activePool.players.filter((p) => p.role === 'Coach').length,
     ).toBeLessThanOrEqual(28);
     expect(result.activePool.layerIds.L4_CNCS.size).toBeGreaterThanOrEqual(25);
-    expect([...result.activePool.layerIds.L5_TRIBUTE]).toEqual(['friberg']);
+    expect([...result.activePool.layerIds.L5_TRIBUTE]).toEqual(['friberg', 'shroud']);
   });
 
   it('includes expected modern stars, benched/loaned players, legends, CNCS players, and friberg', () => {
@@ -65,15 +65,16 @@ describe('official singapore-2026 cs-guess roster dataset', () => {
       'n1ssim',
       'moseyuh',
       'broky',
-      // L2b pre-2021 HoF & Stewie2K via objective rule (NOT L5)
+      // L2b HoF (including uncrowned 3+ HLTV Top 20 GuardiaN & Stewie2K via objective rule)
       'f0rest',
       'get-right',
       'kennys',
       'olofmeister',
+      'guardian',
       'stewie2k',
       'taz',
       'dev1ce',
-      // L3 modern Stage-3 regulars
+      // L3 modern actual Top-16 regulars (2+ actual Top 16 appearances since 2021)
       'degster',
       'ultimate',
       'osee',
@@ -84,6 +85,12 @@ describe('official singapore-2026 cs-guess roster dataset', () => {
       'sdy',
       'ex3rcice',
       'belchonokk',
+      'alex666',
+      'headtr1ck',
+      'jks',
+      'saadzin',
+      'fl4mus',
+      'chelo',
       // L4 CNCS Major players (legends + active LVG/TYLOO/RA + foreign CN-club stars)
       'captainmo',
       'dd',
@@ -97,14 +104,18 @@ describe('official singapore-2026 cs-guess roster dataset', () => {
       'bntet',
       'xccurate',
       'kaze',
-      // L5 namesake tribute
+      // L5 namesake tribute & rare cultural icon
       'friberg',
+      'shroud',
     ];
     for (const id of mustInclude) {
       expect(byId.has(id), `Expected "${id}" in active pool`).toBe(true);
     }
     expect(result.activePool.layerIds.L2_HONORS.has('stewie2k')).toBe(true);
+    expect(result.activePool.layerIds.L2_HONORS.has('guardian')).toBe(true);
     expect(result.activePool.layerIds.L5_TRIBUTE.has('stewie2k')).toBe(false);
+    expect(byId.get('guardian')?.role).toBe('AWPer');
+    expect(byId.get('shroud')?.isActive).toBe(false);
     expect(byId.get('dank1ng')?.isActive).toBe(true);
     expect(byId.get('dank1ng')?.rosterRole).toBe('bench');
     expect(byId.get('auman')?.isActive).toBe(true);
@@ -138,6 +149,8 @@ describe('official singapore-2026 cs-guess roster dataset', () => {
       'sk0r',
       'br0',
       'history',
+      'floppy',
+      'jottaaa',
     ];
     for (const id of mustExclude) {
       expect(

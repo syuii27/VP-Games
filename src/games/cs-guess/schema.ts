@@ -82,7 +82,7 @@ export const PlayerSchema = z
     playerMajorAppearances: z.number().int().min(0),
     majorsSince2021: z.array(z.string().min(1)),
     playerMajorsSince2021: z.array(z.string().min(1)),
-    stage3PlayerMajorsSince2021: z.array(z.string().min(1)),
+    top16PlayerMajorsSince2021: z.array(z.string().min(1)),
     cnMajorPlayerAppearances: z.number().int().min(0),
     isActive: z.boolean(),
     hltvTop20Years: z.array(z.number().int().min(2013)),
@@ -179,20 +179,20 @@ export const PlayerSchema = z
       }
     }
 
-    const stage3Set = new Set(player.stage3PlayerMajorsSince2021);
-    if (stage3Set.size !== player.stage3PlayerMajorsSince2021.length) {
+    const top16Set = new Set(player.top16PlayerMajorsSince2021);
+    if (top16Set.size !== player.top16PlayerMajorsSince2021.length) {
       ctx.addIssue({
         code: 'custom',
-        path: ['stage3PlayerMajorsSince2021'],
-        message: 'stage3PlayerMajorsSince2021 contains duplicate major ids',
+        path: ['top16PlayerMajorsSince2021'],
+        message: 'top16PlayerMajorsSince2021 contains duplicate major ids',
       });
     }
-    for (const majorId of player.stage3PlayerMajorsSince2021) {
+    for (const majorId of player.top16PlayerMajorsSince2021) {
       if (!playerPost2021Set.has(majorId)) {
         ctx.addIssue({
           code: 'custom',
-          path: ['stage3PlayerMajorsSince2021'],
-          message: `stage3PlayerMajorsSince2021 "${majorId}" must be in playerMajorsSince2021`,
+          path: ['top16PlayerMajorsSince2021'],
+          message: `top16PlayerMajorsSince2021 "${majorId}" must be in playerMajorsSince2021`,
         });
       }
     }

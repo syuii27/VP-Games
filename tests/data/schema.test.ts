@@ -44,9 +44,9 @@ describe('cs-guess dataset schema and integrity validation', () => {
     trophyIdMismatch.players[1]!.majorChampionshipIds = [];
     expect(validateRosterDataset(trophyIdMismatch).ok).toBe(false);
 
-    const stage3NotInPlayerMajors = createSampleDataset();
-    stage3NotInPlayerMajors.players[3]!.stage3PlayerMajorsSince2021 = ['austin-2025'];
-    expect(validateRosterDataset(stage3NotInPlayerMajors).ok).toBe(false);
+    const top16NotInPlayerMajors = createSampleDataset();
+    top16NotInPlayerMajors.players[3]!.top16PlayerMajorsSince2021 = ['austin-2025'];
+    expect(validateRosterDataset(top16NotInPlayerMajors).ok).toBe(false);
 
     const cnExceedsPlayerApps = createSampleDataset();
     cnExceedsPlayerApps.players[7]!.cnMajorPlayerAppearances = 99;
@@ -148,7 +148,7 @@ describe('cs-guess dataset schema and integrity validation', () => {
       playerMajorAppearances: 6,
       majorsSince2021: ['stockholm-2021', 'antwerp-2022', 'paris-2023'],
       playerMajorsSince2021: ['stockholm-2021', 'antwerp-2022', 'paris-2023'],
-      stage3PlayerMajorsSince2021: ['paris-2023'],
+      top16PlayerMajorsSince2021: ['antwerp-2022', 'paris-2023'],
       cnMajorPlayerAppearances: 0,
       isActive: false,
       hltvTop20Years: [],

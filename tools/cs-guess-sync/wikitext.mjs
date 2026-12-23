@@ -304,6 +304,56 @@ export function parseMajorParticipants(wikitext) {
   return teams;
 }
 
+/**
+ * Extracts the Liquipedia subpage title for a post-2021 Major's Top-16 Swiss stage
+ * (Legends Stage / Elimination Stage / Stage 3) from its `==Results==` section.
+ */
+export function extractMajorTop16Subpage(wikitext, majorPageTitle) {
+  const section = extractSection(wikitext, 'Results');
+  if (!section) return null;
+
+  const patterns = [
+    /\{\{\s*ShowStandings\s*\|[^}]*?\bpage\s*=\s*([^|}\n]+(?:Legends Stage|Elimination Stage|Stage 3))/i,
+    /\{\{\s*#section\s*:\s*([^|}\n]+(?:Legends Stage|Elimination Stage|Stage 3))\s*\|/i,
+    /\[\[([^|\]]*(?:Legends Stage|Elimination Stage|Stage 3))(?:\|[^\]]*)?\]\]/i,
+  ];
+
+  for (const pattern of patterns) {
+    const match = pattern.exec(section);
+    if (!match) continue;
+    let raw = match[1].trim().replace(/_/g, ' ');
+    raw = raw.replace(/\{\{\s*PAGENAME\s*\}\}/gi, majorPageTitle);
+    if (raw.startsWith('/')) {
+      raw = `${majorPageTitle}${raw}`;
+    }
+    return decodeHtmlEntities(raw);
+  }
+
+  return null;
+}
+
+/**
+ * Extracts raw team names/abbreviations appearing in `{{TeamOpponent|...}}` /
+ * `{{Opponent|...}}` templates on a Major stage subpage.
+ */
+export function parseMajorTop16Teams(wikitext) {
+  const clean = stripHtmlComments(wikitext);
+  const opps = extractTemplates(clean, ['TeamOpponent', 'Opponent']);
+  const names = new Set();
+
+  for (const opp of opps) {
+    const { positional, named } = parseTemplateArgs(opp.body);
+    const raw = named.team ?? positional[0] ?? '';
+    const name = stripRefsAndFormatting(cleanWikiLinkTarget(raw));
+    if (!name) continue;
+    const upper = name.toUpperCase();
+    if (upper === 'TBD' || upper === 'BYE') continue;
+    names.add(name);
+  }
+
+  return [...names];
+}
+
 export function parseMajorInfobox(wikitext) {
   const clean = stripHtmlComments(wikitext);
   const templates = extractTemplates(clean, ['Infobox league']);

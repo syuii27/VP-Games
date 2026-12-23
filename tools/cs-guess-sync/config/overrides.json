@@ -10,6 +10,7 @@
     "smithzz": { "isActive": false },
     "auman": { "isActive": true },
     "eddie": { "exclude": true },
-    "friberg": { "include": true, "page": "Friberg" }
+    "friberg": { "include": true, "page": "Friberg" },
+    "shroud": { "include": true, "page": "Shroud" }
   }
 }

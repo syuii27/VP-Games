@@ -15,23 +15,23 @@ export interface PoolConfig {
   readonly benchMinCs2PlayerMajors: number;
   /** Layer 1c: Minimum post-2021 player Major appearances (alternative to Stage 3) for bench/loan buffer. */
   readonly benchMinPost2021PlayerMajors: number;
-  /** Layer 1c: Minimum post-2021 Stage 3 player Major appearances (alternative to count) for bench/loan buffer. */
-  readonly benchMinStage3PlayerMajors: number;
-  /** Layer 2b: Minimum career HLTV Top 20 selections for pre-2021 Major player champions. */
+  /** Layer 1c: Minimum post-2021 actual Top-16 player Major appearances (alternative to count) for bench/loan buffer. */
+  readonly benchMinTop16PlayerMajors: number;
+  /** Layer 2b: Minimum career HLTV Top 20 selections for Hall of Fame (independent of Major title). */
   readonly hofMinTop20Count: number;
   /** Layer 2b: Minimum career Majors for pre-2021 player champions who also appeared in a post-2021 Major. */
   readonly hofMinCareerMajorsWithPost2021: number;
-  /** Layer 3: Minimum post-2021 player Major appearances for modern Stage-3 regulars. */
+  /** Layer 3: Minimum post-2021 player Major appearances for modern Top-16 regulars. */
   readonly vetMinPost2021PlayerMajors: number;
-  /** Layer 3: Minimum post-2021 Stage 3 player Major appearances for modern Stage-3 regulars. */
-  readonly vetMinStage3PlayerMajors: number;
-  /** Layer 3: Minimum CS2-era player Major appearances for modern Stage-3 regulars. */
+  /** Layer 3: Minimum post-2021 actual Top-16 player Major appearances for modern Top-16 regulars. */
+  readonly vetMinTop16PlayerMajors: number;
+  /** Layer 3: Minimum CS2-era player Major appearances for modern Top-16 regulars. */
   readonly vetMinCs2PlayerMajors: number;
   /** Layer 3: Fallback career player Major appearances when cs2PlayerMajors is below vetMinCs2PlayerMajors. */
   readonly vetFallbackCareerPlayerMajors: number;
   /** Layer 4: Minimum player Major appearances for a Chinese club. */
   readonly cnMinPlayerMajors: number;
-  /** Layer 5: Explicit namesake tribute player IDs (strictly friberg only by design). */
+  /** Layer 5: Explicit namesake tribute and rare cultural-icon IDs (strictly friberg & shroud). */
   readonly featuredPlayerIds: readonly string[];
   /** Maximum guesses allowed per round. */
   readonly maxGuesses: number;
@@ -50,15 +50,15 @@ export const DEFAULT_POOL_CONFIG: PoolConfig = {
   minRecentStage3ForCoach: 2,
   benchMinCs2PlayerMajors: 2,
   benchMinPost2021PlayerMajors: 3,
-  benchMinStage3PlayerMajors: 1,
+  benchMinTop16PlayerMajors: 1,
   hofMinTop20Count: 3,
   hofMinCareerMajorsWithPost2021: 7,
   vetMinPost2021PlayerMajors: 3,
-  vetMinStage3PlayerMajors: 1,
+  vetMinTop16PlayerMajors: 2,
   vetMinCs2PlayerMajors: 1,
   vetFallbackCareerPlayerMajors: 5,
   cnMinPlayerMajors: 1,
-  featuredPlayerIds: ['friberg'],
+  featuredPlayerIds: ['friberg', 'shroud'],
   maxGuesses: 8,
   recentHistoryCap: 20,
   minActivePoolSize: 8,

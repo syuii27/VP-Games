@@ -69,25 +69,28 @@ describe('5-layer orthogonal pool filtering and parameter reactivity', () => {
     expect(pool.layerIds.L1_ACTIVE_TIER1.has('p-excluded-beta-coach')).toBe(false);
     expect(pool.layerIds.L1_ACTIVE_TIER1.has('p-excluded-asst-coach')).toBe(false);
 
-    // Layer 2: 2021+ honors & pre-2021 player champion HoF
+    // Layer 2: 2021+ honors, uncrowned 3+ HLTV Top 20s, & pre-2021 player champion longevity
     expect(pool.layerIds.L2_HONORS.has('p-awp-ru')).toBe(true);
     expect(pool.layerIds.L2_HONORS.has('p-retired-br')).toBe(true);
     expect(pool.layerIds.L2_HONORS.has('p-free-coach-ca')).toBe(true);
     expect(pool.layerIds.L2_HONORS.has('p-hof-longevity')).toBe(true);
+    expect(pool.layerIds.L2_HONORS.has('p-hof-uncrowned')).toBe(true);
     expect(pool.layerIds.L2_HONORS.has('p-excluded-old-coach')).toBe(false);
     expect(pool.layerIds.L2_HONORS.has('p-excluded-old-vet')).toBe(false);
 
-    // Layer 3: modern Stage-3 regulars (CS2 active OR >= 5 career player Majors)
+    // Layer 3: modern actual Top-16 regulars (>= 2 Top 16s; CS2 active OR >= 5 career player Majors)
     expect(pool.layerIds.L3_MODERN_REGULARS.has('p-twin-au-1')).toBe(true);
     expect(pool.layerIds.L3_MODERN_REGULARS.has('p-twin-au-2')).toBe(true);
+    expect(pool.layerIds.L3_MODERN_REGULARS.has('p-excluded-closed')).toBe(false);
 
     // Layer 4: CNCS club Major players
     expect(pool.layerIds.L4_CNCS.has('p-vet-cn')).toBe(true);
     expect(pool.layerIds.L4_CNCS.has('p-echo-cn-alpha')).toBe(false);
 
-    // Layer 5: namesake tribute strictly friberg
-    expect([...pool.layerIds.L5_TRIBUTE]).toEqual(['friberg']);
+    // Layer 5: namesake tribute & rare cultural icon strictly friberg & shroud
+    expect([...pool.layerIds.L5_TRIBUTE]).toEqual(['friberg', 'shroud']);
     expect(pool.layerIds.L2_HONORS.has('friberg')).toBe(false);
+    expect(pool.layerIds.L2_HONORS.has('shroud')).toBe(false);
 
     // Excluded candidates stay out of active pool
     expect(pool.playerIdSet.has('p-excluded-rookie')).toBe(false);
@@ -140,12 +143,27 @@ describe('5-layer orthogonal pool filtering and parameter reactivity', () => {
     });
     expect(stricterCn.playerIdSet.has('p-vet-cn')).toBe(false);
 
-    // Clearing featuredPlayerIds drops friberg
+    // Lowering vetMinTop16PlayerMajors to 1 admits p-excluded-closed (4 CS2 Majors, 1 Top 16)
+    const looserTop16 = computeActivePool(dataset, {
+      ...DEFAULT_POOL_CONFIG,
+      vetMinTop16PlayerMajors: 1,
+    });
+    expect(looserTop16.playerIdSet.has('p-excluded-closed')).toBe(true);
+
+    // Raising hofMinTop20Count to 4 drops p-hof-uncrowned (3 Top 20s)
+    const stricterTop20 = computeActivePool(dataset, {
+      ...DEFAULT_POOL_CONFIG,
+      hofMinTop20Count: 4,
+    });
+    expect(stricterTop20.playerIdSet.has('p-hof-uncrowned')).toBe(false);
+
+    // Clearing featuredPlayerIds drops friberg & shroud
     const noTribute = computeActivePool(dataset, {
       ...DEFAULT_POOL_CONFIG,
       featuredPlayerIds: [],
     });
     expect(noTribute.playerIdSet.has('friberg')).toBe(false);
+    expect(noTribute.playerIdSet.has('shroud')).toBe(false);
 
     // K=0 safely yields zero recent majors (avoids slice(-0) bug)
     const zeroK = computeActivePool(dataset, {

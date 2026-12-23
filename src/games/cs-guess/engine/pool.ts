@@ -184,8 +184,8 @@ export function computeActivePool(
       player.playerMajorsSince2021,
       majorsSinceStartSet,
     );
-    const stage3PlayerPost2021Count = countUniqueInSet(
-      player.stage3PlayerMajorsSince2021,
+    const top16PlayerPost2021Count = countUniqueInSet(
+      player.top16PlayerMajorsSince2021,
       majorsSinceStartSet,
     );
     const cs2PlayerCount = countUniqueInSet(
@@ -211,29 +211,29 @@ export function computeActivePool(
       player.role !== 'Coach' &&
       cs2PlayerCount >= config.benchMinCs2PlayerMajors &&
       (playerPost2021Count >= config.benchMinPost2021PlayerMajors ||
-        stage3PlayerPost2021Count >= config.benchMinStage3PlayerMajors);
+        top16PlayerPost2021Count >= config.benchMinTop16PlayerMajors);
 
-    // Layer 2: Honors & Hall of Fame (2a modern 2021+ honors + 2b pre-2021 player champions with lasting stature)
+    // Layer 2: Honors & Hall of Fame (2a modern 2021+ honors + 2b 3+ HLTV Top 20s or post-2021 champion longevity)
     const inL2a =
       player.majorChampionshipIds.some((mid) => majorsSinceStartSet.has(mid)) ||
       player.hltvTop20Years.some((year) => year >= poolStartYear);
     const inL2b =
-      player.playerMajorChampionships >= 1 &&
-      (player.hltvTop20Years.length >= config.hofMinTop20Count ||
-        (post2021Count >= 1 &&
-          player.majorAppearances >= config.hofMinCareerMajorsWithPost2021));
+      player.hltvTop20Years.length >= config.hofMinTop20Count ||
+      (player.playerMajorChampionships >= 1 &&
+        post2021Count >= 1 &&
+        player.majorAppearances >= config.hofMinCareerMajorsWithPost2021);
 
-    // Layer 3: Modern Stage-3 Regulars (post-2021 players with Stage 3 experience)
+    // Layer 3: Modern Top-16 Regulars (post-2021 players reaching actual Top 16 at least vetMinTop16PlayerMajors times)
     const inL3 =
       playerPost2021Count >= config.vetMinPost2021PlayerMajors &&
-      stage3PlayerPost2021Count >= config.vetMinStage3PlayerMajors &&
+      top16PlayerPost2021Count >= config.vetMinTop16PlayerMajors &&
       (cs2PlayerCount >= config.vetMinCs2PlayerMajors ||
         player.playerMajorAppearances >= config.vetFallbackCareerPlayerMajors);
 
     // Layer 4: CNCS Major Players (played >= 1 Valve Major as player for a Chinese club)
     const inL4 = player.cnMajorPlayerAppearances >= config.cnMinPlayerMajors;
 
-    // Layer 5: Explicit Namesake Tribute (strictly friberg by default)
+    // Layer 5: Explicit Namesake Tribute & Cultural Icons (strictly friberg & shroud by default)
     const inL5 = featuredPlayerIdSet.has(player.id);
 
     const matched: PoolLayerId[] = [];

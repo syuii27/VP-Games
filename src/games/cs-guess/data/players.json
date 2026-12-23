@@ -34,10 +34,63 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "copenhagen-2024",
+      "shanghai-2024",
       "austin-2025",
       "budapest-2025",
       "cologne-2026"
+    ],
+    "cnMajorPlayerAppearances": 0,
+    "isActive": true,
+    "hltvTop20Years": []
+  },
+  {
+    "id": "acor",
+    "nickname": "acoR",
+    "nationality": "DK",
+    "birthDate": "1997-06-24",
+    "role": "AWPer",
+    "rosterRole": "bench",
+    "isHeadCoach": false,
+    "teamId": null,
+    "teamHistory": [
+      "ecstatic",
+      "efuture-dk",
+      "fuah",
+      "gamerlegion",
+      "infernal-gamerz",
+      "m1x",
+      "mad-lions",
+      "mouz",
+      "north-academy",
+      "sashi-esport",
+      "squared-esports",
+      "team-solomid",
+      "team123",
+      "tricked-esport",
+      "wizards-e-sports-club"
+    ],
+    "majorChampionships": 0,
+    "majorChampionshipIds": [],
+    "playerMajorChampionships": 0,
+    "majorAppearances": 4,
+    "playerMajorAppearances": 4,
+    "majorsSince2021": [
+      "stockholm-2021",
+      "rio-2022",
+      "paris-2023",
+      "copenhagen-2024"
+    ],
+    "playerMajorsSince2021": [
+      "stockholm-2021",
+      "rio-2022",
+      "paris-2023",
+      "copenhagen-2024"
+    ],
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
+      "paris-2023"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -72,7 +125,7 @@
     "playerMajorAppearances": 1,
     "majorsSince2021": [],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 1,
     "isActive": false,
     "hltvTop20Years": []
@@ -127,11 +180,57 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "antwerp-2022",
       "rio-2022",
+      "paris-2023",
       "copenhagen-2024",
       "shanghai-2024",
       "austin-2025",
+      "budapest-2025",
+      "cologne-2026",
+      "singapore-2026"
+    ],
+    "cnMajorPlayerAppearances": 0,
+    "isActive": true,
+    "hltvTop20Years": []
+  },
+  {
+    "id": "alex666",
+    "nickname": "alex666",
+    "nationality": "UA",
+    "birthDate": "2001-08-03",
+    "role": "Rifler",
+    "rosterRole": "starter",
+    "isHeadCoach": false,
+    "teamId": "b8",
+    "teamHistory": [
+      "betera-esports",
+      "cossacks",
+      "esports-club-kyiv",
+      "hauntedfamily",
+      "hellraisers",
+      "majesty",
+      "melbet-team",
+      "okura"
+    ],
+    "majorChampionships": 0,
+    "majorChampionshipIds": [],
+    "playerMajorChampionships": 0,
+    "majorAppearances": 3,
+    "playerMajorAppearances": 3,
+    "majorsSince2021": [
+      "austin-2025",
+      "budapest-2025",
+      "cologne-2026"
+    ],
+    "playerMajorsSince2021": [
+      "austin-2025",
+      "budapest-2025",
+      "cologne-2026"
+    ],
+    "top16PlayerMajorsSince2021": [
+      "budapest-2025",
       "cologne-2026"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -192,8 +291,10 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
+      "antwerp-2022",
+      "rio-2022",
       "paris-2023",
       "copenhagen-2024",
       "shanghai-2024",
@@ -256,10 +357,13 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
       "antwerp-2022",
+      "rio-2022",
       "paris-2023",
+      "copenhagen-2024",
+      "cologne-2026",
       "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -299,7 +403,7 @@
       "singapore-2026"
     ],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -336,7 +440,7 @@
       "austin-2025",
       "budapest-2025"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 6,
     "isActive": true,
     "hltvTop20Years": []
@@ -369,7 +473,7 @@
     "playerMajorAppearances": 1,
     "majorsSince2021": [],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 1,
     "isActive": true,
     "hltvTop20Years": []
@@ -414,9 +518,12 @@
       "austin-2025",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
-      "antwerp-2022"
+      "antwerp-2022",
+      "rio-2022",
+      "copenhagen-2024",
+      "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -463,7 +570,7 @@
       "singapore-2026"
     ],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -512,7 +619,7 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
       "antwerp-2022",
       "rio-2022",
@@ -520,7 +627,9 @@
       "copenhagen-2024",
       "shanghai-2024",
       "austin-2025",
-      "cologne-2026"
+      "budapest-2025",
+      "cologne-2026",
+      "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -563,8 +672,10 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "cologne-2026"
+    "top16PlayerMajorsSince2021": [
+      "budapest-2025",
+      "cologne-2026",
+      "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -606,7 +717,10 @@
       "budapest-2025",
       "cologne-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "copenhagen-2024",
+      "shanghai-2024",
+      "austin-2025",
       "budapest-2025"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -648,7 +762,7 @@
       "budapest-2025",
       "cologne-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": [
@@ -698,7 +812,9 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "copenhagen-2024",
+      "shanghai-2024",
       "austin-2025",
       "budapest-2025",
       "cologne-2026"
@@ -735,7 +851,7 @@
     "playerMajorAppearances": 3,
     "majorsSince2021": [],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 3,
     "isActive": true,
     "hltvTop20Years": []
@@ -780,7 +896,10 @@
       "austin-2025",
       "budapest-2025"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [
+      "austin-2025",
+      "budapest-2025"
+    ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -827,9 +946,11 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
       "antwerp-2022",
+      "copenhagen-2024",
+      "cologne-2026",
       "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -875,11 +996,14 @@
       "shanghai-2024",
       "budapest-2025"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
       "antwerp-2022",
       "rio-2022",
+      "paris-2023",
       "copenhagen-2024",
-      "shanghai-2024"
+      "shanghai-2024",
+      "budapest-2025"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -934,9 +1058,10 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "antwerp-2022",
       "rio-2022",
+      "paris-2023",
       "copenhagen-2024",
       "shanghai-2024",
       "austin-2025",
@@ -979,7 +1104,9 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [
+      "austin-2025"
+    ],
     "cnMajorPlayerAppearances": 4,
     "isActive": true,
     "hltvTop20Years": []
@@ -1030,7 +1157,8 @@
       "rio-2022",
       "paris-2023"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
       "antwerp-2022",
       "rio-2022",
       "paris-2023"
@@ -1065,9 +1193,67 @@
     "playerMajorAppearances": 1,
     "majorsSince2021": [],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 1,
     "isActive": false,
+    "hltvTop20Years": []
+  },
+  {
+    "id": "chelo",
+    "nickname": "chelo",
+    "nationality": "BR",
+    "birthDate": "1998-06-08",
+    "role": "Rifler",
+    "rosterRole": "starter",
+    "isHeadCoach": false,
+    "teamId": "imperial-esports",
+    "teamHistory": [
+      "army5-gaming",
+      "boom-esports",
+      "cyclone",
+      "ex-army5-gaming",
+      "ex-pain-gaming",
+      "furia",
+      "gathers-esports",
+      "influxo-gaming",
+      "innova-e-sports",
+      "intz",
+      "luminosity-gaming",
+      "mad-gaming",
+      "mibr",
+      "nao-tem-como",
+      "notag-ex-nao-tem-como",
+      "pain-gaming",
+      "teammate"
+    ],
+    "majorChampionships": 0,
+    "majorChampionshipIds": [],
+    "playerMajorChampionships": 0,
+    "majorAppearances": 7,
+    "playerMajorAppearances": 7,
+    "majorsSince2021": [
+      "antwerp-2022",
+      "rio-2022",
+      "copenhagen-2024",
+      "shanghai-2024",
+      "budapest-2025",
+      "singapore-2026"
+    ],
+    "playerMajorsSince2021": [
+      "antwerp-2022",
+      "rio-2022",
+      "copenhagen-2024",
+      "shanghai-2024",
+      "budapest-2025",
+      "singapore-2026"
+    ],
+    "top16PlayerMajorsSince2021": [
+      "copenhagen-2024",
+      "shanghai-2024",
+      "budapest-2025"
+    ],
+    "cnMajorPlayerAppearances": 0,
+    "isActive": true,
     "hltvTop20Years": []
   },
   {
@@ -1098,7 +1284,7 @@
       "shanghai-2024",
       "budapest-2025"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 2,
     "isActive": true,
     "hltvTop20Years": []
@@ -1150,7 +1336,8 @@
       "austin-2025",
       "budapest-2025"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "antwerp-2022",
       "rio-2022",
       "copenhagen-2024",
       "shanghai-2024",
@@ -1189,7 +1376,7 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "cologne-2026"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -1236,7 +1423,7 @@
       "rio-2022",
       "copenhagen-2024"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": [
@@ -1274,7 +1461,8 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "cologne-2026",
       "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -1310,7 +1498,7 @@
     "playerMajorsSince2021": [
       "stockholm-2021"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 1,
     "isActive": true,
     "hltvTop20Years": []
@@ -1349,7 +1537,7 @@
       "singapore-2026"
     ],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -1394,7 +1582,8 @@
       "austin-2025",
       "budapest-2025"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "austin-2025",
       "budapest-2025"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -1428,7 +1617,7 @@
     "playerMajorAppearances": 1,
     "majorsSince2021": [],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 1,
     "isActive": false,
     "hltvTop20Years": []
@@ -1468,7 +1657,8 @@
       "paris-2023",
       "shanghai-2024"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "antwerp-2022",
       "shanghai-2024"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -1512,8 +1702,9 @@
       "budapest-2025",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "stockholm-2021"
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
+      "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -1528,6 +1719,56 @@
       2021,
       2023
     ]
+  },
+  {
+    "id": "dexter",
+    "nickname": "dexter",
+    "nationality": "AU",
+    "birthDate": "1994-08-15",
+    "role": "Rifler",
+    "rosterRole": "starter",
+    "isHeadCoach": false,
+    "teamId": "off-chops",
+    "teamHistory": [
+      "chiefs-esports-club",
+      "flyquest",
+      "fnatic",
+      "funky-monkeys",
+      "grayhound-gaming",
+      "jeeves",
+      "mouz",
+      "renegades",
+      "syf-gaming",
+      "tainted-minds",
+      "thunderdownunder",
+      "winterfox"
+    ],
+    "majorChampionships": 0,
+    "majorChampionshipIds": [],
+    "playerMajorChampionships": 0,
+    "majorAppearances": 7,
+    "playerMajorAppearances": 7,
+    "majorsSince2021": [
+      "stockholm-2021",
+      "rio-2022",
+      "paris-2023",
+      "shanghai-2024",
+      "cologne-2026"
+    ],
+    "playerMajorsSince2021": [
+      "stockholm-2021",
+      "rio-2022",
+      "paris-2023",
+      "shanghai-2024",
+      "cologne-2026"
+    ],
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
+      "rio-2022"
+    ],
+    "cnMajorPlayerAppearances": 0,
+    "isActive": true,
+    "hltvTop20Years": []
   },
   {
     "id": "dgt",
@@ -1568,8 +1809,10 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "budapest-2025"
+    "top16PlayerMajorsSince2021": [
+      "austin-2025",
+      "budapest-2025",
+      "cologne-2026"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -1610,11 +1853,12 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "copenhagen-2024",
       "shanghai-2024",
       "austin-2025",
       "budapest-2025",
+      "cologne-2026",
       "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -1664,10 +1908,12 @@
       "shanghai-2024",
       "budapest-2025"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
       "antwerp-2022",
-      "paris-2023"
+      "rio-2022",
+      "paris-2023",
+      "shanghai-2024"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -1714,7 +1960,9 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "austin-2025",
+      "cologne-2026",
       "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -1766,7 +2014,10 @@
       "rio-2022",
       "paris-2023"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
+      "antwerp-2022",
+      "rio-2022",
       "paris-2023"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -1821,8 +2072,11 @@
       "paris-2023",
       "copenhagen-2024"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "rio-2022"
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
+      "antwerp-2022",
+      "rio-2022",
+      "paris-2023"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -1876,11 +2130,13 @@
       "shanghai-2024",
       "austin-2025"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
       "antwerp-2022",
       "rio-2022",
-      "paris-2023"
+      "paris-2023",
+      "copenhagen-2024",
+      "austin-2025"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -1936,10 +2192,14 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
+      "antwerp-2022",
       "rio-2022",
-      "copenhagen-2024"
+      "paris-2023",
+      "copenhagen-2024",
+      "austin-2025",
+      "budapest-2025"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -1984,8 +2244,43 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [
+      "austin-2025"
+    ],
     "cnMajorPlayerAppearances": 5,
+    "isActive": true,
+    "hltvTop20Years": []
+  },
+  {
+    "id": "esenthial",
+    "nickname": "esenthial",
+    "nationality": "UA",
+    "birthDate": "2006-02-26",
+    "role": "Rifler",
+    "rosterRole": "starter",
+    "isHeadCoach": false,
+    "teamId": "b8",
+    "teamHistory": [],
+    "majorChampionships": 0,
+    "majorChampionshipIds": [],
+    "playerMajorChampionships": 0,
+    "majorAppearances": 3,
+    "playerMajorAppearances": 3,
+    "majorsSince2021": [
+      "austin-2025",
+      "budapest-2025",
+      "cologne-2026"
+    ],
+    "playerMajorsSince2021": [
+      "austin-2025",
+      "budapest-2025",
+      "cologne-2026"
+    ],
+    "top16PlayerMajorsSince2021": [
+      "budapest-2025",
+      "cologne-2026"
+    ],
+    "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
   },
@@ -2024,8 +2319,10 @@
       "austin-2025",
       "budapest-2025"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "shanghai-2024"
+    "top16PlayerMajorsSince2021": [
+      "shanghai-2024",
+      "austin-2025",
+      "budapest-2025"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -2065,7 +2362,9 @@
       "austin-2025",
       "budapest-2025"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [
+      "shanghai-2024"
+    ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -2092,7 +2391,7 @@
     "playerMajorAppearances": 12,
     "majorsSince2021": [],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": false,
     "hltvTop20Years": [
@@ -2157,8 +2456,12 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
+      "antwerp-2022",
+      "copenhagen-2024",
+      "shanghai-2024",
+      "austin-2025",
       "budapest-2025",
       "cologne-2026",
       "singapore-2026"
@@ -2207,8 +2510,11 @@
       "austin-2025",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "copenhagen-2024"
+    "top16PlayerMajorsSince2021": [
+      "rio-2022",
+      "copenhagen-2024",
+      "austin-2025",
+      "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -2258,7 +2564,9 @@
       "rio-2022",
       "cologne-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [
+      "antwerp-2022"
+    ],
     "cnMajorPlayerAppearances": 0,
     "isActive": false,
     "hltvTop20Years": [
@@ -2305,8 +2613,59 @@
       "austin-2025",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "copenhagen-2024"
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
+      "antwerp-2022",
+      "rio-2022",
+      "copenhagen-2024",
+      "austin-2025"
+    ],
+    "cnMajorPlayerAppearances": 0,
+    "isActive": true,
+    "hltvTop20Years": []
+  },
+  {
+    "id": "fl4mus",
+    "nickname": "FL4MUS",
+    "nationality": "RU",
+    "birthDate": "2004-08-14",
+    "role": "Rifler",
+    "rosterRole": "starter",
+    "isHeadCoach": false,
+    "teamId": "gamerlegion",
+    "teamHistory": [
+      "163on",
+      "betboom-team",
+      "fade-gaming",
+      "invsn-team",
+      "maybe-russian-team",
+      "nemiga-gaming",
+      "og",
+      "partizan",
+      "polet",
+      "team-spirit-academy",
+      "virtus-pro",
+      "worst-enemy"
+    ],
+    "majorChampionships": 0,
+    "majorChampionshipIds": [],
+    "playerMajorChampionships": 0,
+    "majorAppearances": 3,
+    "playerMajorAppearances": 3,
+    "majorsSince2021": [
+      "shanghai-2024",
+      "austin-2025",
+      "cologne-2026"
+    ],
+    "playerMajorsSince2021": [
+      "shanghai-2024",
+      "austin-2025",
+      "cologne-2026"
+    ],
+    "top16PlayerMajorsSince2021": [
+      "shanghai-2024",
+      "austin-2025",
+      "cologne-2026"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -2357,7 +2716,7 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "copenhagen-2024",
       "shanghai-2024",
       "austin-2025",
@@ -2371,57 +2730,6 @@
       2024,
       2025
     ]
-  },
-  {
-    "id": "floppy",
-    "nickname": "floppy",
-    "nationality": "US",
-    "birthDate": "1999-12-31",
-    "role": "Rifler",
-    "rosterRole": null,
-    "isHeadCoach": false,
-    "teamId": null,
-    "teamHistory": [
-      "atk",
-      "beacon-esports",
-      "blight-gaming",
-      "cloud9",
-      "complexity",
-      "ex-atmosphere-esports",
-      "ex-onclick",
-      "extra-salt",
-      "f1-racecar-peek",
-      "team-singularity",
-      "torqued",
-      "velox-esports",
-      "vireo-pro",
-      "vision-gaming",
-      "vizion",
-      "win-scrims-not-matches"
-    ],
-    "majorChampionships": 0,
-    "majorChampionshipIds": [],
-    "playerMajorChampionships": 0,
-    "majorAppearances": 4,
-    "playerMajorAppearances": 4,
-    "majorsSince2021": [
-      "antwerp-2022",
-      "paris-2023",
-      "copenhagen-2024",
-      "shanghai-2024"
-    ],
-    "playerMajorsSince2021": [
-      "antwerp-2022",
-      "paris-2023",
-      "copenhagen-2024",
-      "shanghai-2024"
-    ],
-    "stage3PlayerMajorsSince2021": [
-      "copenhagen-2024"
-    ],
-    "cnMajorPlayerAppearances": 0,
-    "isActive": true,
-    "hltvTop20Years": []
   },
   {
     "id": "flusha",
@@ -2453,7 +2761,7 @@
     "playerMajorAppearances": 14,
     "majorsSince2021": [],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": false,
     "hltvTop20Years": [
@@ -2491,7 +2799,7 @@
     "playerMajorAppearances": 2,
     "majorsSince2021": [],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 2,
     "isActive": true,
     "hltvTop20Years": []
@@ -2522,7 +2830,7 @@
     "playerMajorAppearances": 9,
     "majorsSince2021": [],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": [
@@ -2574,9 +2882,13 @@
       "budapest-2025",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
+      "rio-2022",
       "copenhagen-2024",
-      "shanghai-2024"
+      "shanghai-2024",
+      "austin-2025",
+      "budapest-2025"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -2609,7 +2921,7 @@
     "playerMajorAppearances": 12,
     "majorsSince2021": [],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": false,
     "hltvTop20Years": [
@@ -2668,7 +2980,9 @@
       "antwerp-2022",
       "copenhagen-2024"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021"
+    ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": [
@@ -2705,8 +3019,10 @@
       "austin-2025",
       "budapest-2025"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "shanghai-2024"
+    "top16PlayerMajorsSince2021": [
+      "shanghai-2024",
+      "austin-2025",
+      "budapest-2025"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -2761,9 +3077,10 @@
       "budapest-2025",
       "cologne-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
-      "copenhagen-2024"
+      "copenhagen-2024",
+      "budapest-2025"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -2789,10 +3106,53 @@
     "playerMajorAppearances": 0,
     "majorsSince2021": [],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
+  },
+  {
+    "id": "guardian",
+    "nickname": "GuardiaN",
+    "nationality": "SK",
+    "birthDate": "1991-07-09",
+    "role": "AWPer",
+    "rosterRole": null,
+    "isHeadCoach": false,
+    "teamId": null,
+    "teamHistory": [
+      "3dmax",
+      "bc-game-esports",
+      "beasts-multigaming",
+      "bez-zp",
+      "eternal-playerz",
+      "ex-beasts",
+      "faze-clan",
+      "mydgb",
+      "natus-vincere",
+      "tcm-gaming",
+      "team-sampi",
+      "team-singularity",
+      "virtus-pro"
+    ],
+    "majorChampionships": 0,
+    "majorChampionshipIds": [],
+    "playerMajorChampionships": 0,
+    "majorAppearances": 14,
+    "playerMajorAppearances": 14,
+    "majorsSince2021": [],
+    "playerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
+    "cnMajorPlayerAppearances": 0,
+    "isActive": false,
+    "hltvTop20Years": [
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018
+    ]
   },
   {
     "id": "hades",
@@ -2838,7 +3198,9 @@
       "copenhagen-2024",
       "austin-2025"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
+      "antwerp-2022",
       "paris-2023",
       "austin-2025"
     ],
@@ -2876,7 +3238,7 @@
       "singapore-2026"
     ],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -2919,8 +3281,9 @@
       "shanghai-2024",
       "budapest-2025"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "copenhagen-2024"
+    "top16PlayerMajorsSince2021": [
+      "copenhagen-2024",
+      "budapest-2025"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -2965,10 +3328,49 @@
       "rio-2022",
       "austin-2025"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
       "antwerp-2022",
       "rio-2022"
+    ],
+    "cnMajorPlayerAppearances": 0,
+    "isActive": true,
+    "hltvTop20Years": []
+  },
+  {
+    "id": "headtr1ck",
+    "nickname": "headtr1ck",
+    "nationality": "UA",
+    "birthDate": "2004-06-30",
+    "role": "Rifler",
+    "rosterRole": "starter",
+    "isHeadCoach": false,
+    "teamId": "ic-esports",
+    "teamHistory": [
+      "b8",
+      "inner-circle-esports",
+      "natus-vincere-youth",
+      "navi-junior",
+      "ninjas-in-pyjamas"
+    ],
+    "majorChampionships": 0,
+    "majorChampionshipIds": [],
+    "playerMajorChampionships": 0,
+    "majorAppearances": 3,
+    "playerMajorAppearances": 3,
+    "majorsSince2021": [
+      "paris-2023",
+      "austin-2025",
+      "budapest-2025"
+    ],
+    "playerMajorsSince2021": [
+      "paris-2023",
+      "austin-2025",
+      "budapest-2025"
+    ],
+    "top16PlayerMajorsSince2021": [
+      "paris-2023",
+      "budapest-2025"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -3013,13 +3415,64 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "austin-2025",
-      "budapest-2025"
+      "budapest-2025",
+      "cologne-2026",
+      "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
+  },
+  {
+    "id": "hen1",
+    "nickname": "HEN1",
+    "nationality": "BR",
+    "birthDate": "1995-07-14",
+    "role": "AWPer",
+    "rosterRole": "bench",
+    "isHeadCoach": false,
+    "teamId": null,
+    "teamHistory": [
+      "00-nation",
+      "100-thieves",
+      "dexterity-team",
+      "furia",
+      "gaimin-gladiators",
+      "games-academy",
+      "godsent",
+      "immortals",
+      "imperial-esports",
+      "kabum-e-sports",
+      "luminosity-gaming",
+      "mibr",
+      "nao-tem-como",
+      "o-plano",
+      "red-canids",
+      "tempo-storm"
+    ],
+    "majorChampionships": 0,
+    "majorChampionshipIds": [],
+    "playerMajorChampionships": 0,
+    "majorAppearances": 3,
+    "playerMajorAppearances": 3,
+    "majorsSince2021": [
+      "copenhagen-2024",
+      "cologne-2026"
+    ],
+    "playerMajorsSince2021": [
+      "copenhagen-2024",
+      "cologne-2026"
+    ],
+    "top16PlayerMajorsSince2021": [
+      "copenhagen-2024"
+    ],
+    "cnMajorPlayerAppearances": 0,
+    "isActive": true,
+    "hltvTop20Years": [
+      2020
+    ]
   },
   {
     "id": "hobbit",
@@ -3061,9 +3514,11 @@
       "copenhagen-2024",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
-      "antwerp-2022"
+      "antwerp-2022",
+      "rio-2022",
+      "copenhagen-2024"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -3116,8 +3571,10 @@
       "budapest-2025",
       "cologne-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
       "antwerp-2022",
+      "paris-2023",
       "copenhagen-2024"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -3166,12 +3623,16 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
+      "antwerp-2022",
+      "paris-2023",
       "copenhagen-2024",
       "shanghai-2024",
       "austin-2025",
-      "budapest-2025"
+      "budapest-2025",
+      "cologne-2026",
+      "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -3214,7 +3675,9 @@
       "shanghai-2024",
       "austin-2025"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [
+      "austin-2025"
+    ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -3260,11 +3723,14 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "paris-2023",
       "copenhagen-2024",
       "shanghai-2024",
       "austin-2025",
-      "cologne-2026"
+      "budapest-2025",
+      "cologne-2026",
+      "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -3306,7 +3772,9 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [
+      "shanghai-2024"
+    ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -3348,9 +3816,10 @@
       "rio-2022",
       "shanghai-2024"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
-      "antwerp-2022"
+      "antwerp-2022",
+      "rio-2022"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -3394,7 +3863,8 @@
       "budapest-2025",
       "cologne-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
       "antwerp-2022",
       "rio-2022",
       "paris-2023"
@@ -3447,8 +3917,12 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
+      "antwerp-2022",
+      "rio-2022",
       "copenhagen-2024",
+      "budapest-2025",
       "cologne-2026"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -3488,7 +3962,7 @@
       "budapest-2025",
       "cologne-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 3,
     "isActive": true,
     "hltvTop20Years": []
@@ -3527,7 +4001,9 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [
+      "shanghai-2024"
+    ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -3559,7 +4035,7 @@
     "playerMajorsSince2021": [
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -3590,7 +4066,53 @@
       "budapest-2025",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [
+      "budapest-2025"
+    ],
+    "cnMajorPlayerAppearances": 0,
+    "isActive": true,
+    "hltvTop20Years": []
+  },
+  {
+    "id": "jdc",
+    "nickname": "JDC",
+    "nationality": "DE",
+    "birthDate": "2000-04-07",
+    "role": "Rifler",
+    "rosterRole": "starter",
+    "isHeadCoach": false,
+    "teamId": "big",
+    "teamHistory": [
+      "00-nation",
+      "bluejays",
+      "expert-esport",
+      "mouz",
+      "mouz-nxt",
+      "panthers-gaming",
+      "team-monarchs",
+      "unicorns-of-love"
+    ],
+    "majorChampionships": 0,
+    "majorChampionshipIds": [],
+    "playerMajorChampionships": 0,
+    "majorAppearances": 4,
+    "playerMajorAppearances": 4,
+    "majorsSince2021": [
+      "rio-2022",
+      "paris-2023",
+      "shanghai-2024",
+      "cologne-2026"
+    ],
+    "playerMajorsSince2021": [
+      "rio-2022",
+      "paris-2023",
+      "shanghai-2024",
+      "cologne-2026"
+    ],
+    "top16PlayerMajorsSince2021": [
+      "rio-2022",
+      "shanghai-2024"
+    ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -3626,7 +4148,7 @@
       "budapest-2025",
       "cologne-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 4,
     "isActive": true,
     "hltvTop20Years": []
@@ -3667,7 +4189,7 @@
       "budapest-2025",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "copenhagen-2024",
       "shanghai-2024",
       "austin-2025",
@@ -3678,6 +4200,55 @@
     "isActive": true,
     "hltvTop20Years": [
       2024
+    ]
+  },
+  {
+    "id": "jks",
+    "nickname": "jks",
+    "nationality": "AU",
+    "birthDate": "1995-12-12",
+    "role": "Rifler",
+    "rosterRole": "starter",
+    "isHeadCoach": false,
+    "teamId": "flyquest",
+    "teamHistory": [
+      "100-thieves",
+      "archaic-esports",
+      "complexity",
+      "g2-esports",
+      "legion",
+      "renegades",
+      "team-liquid",
+      "vox-eminor"
+    ],
+    "majorChampionships": 0,
+    "majorChampionshipIds": [],
+    "playerMajorChampionships": 0,
+    "majorAppearances": 12,
+    "playerMajorAppearances": 12,
+    "majorsSince2021": [
+      "paris-2023",
+      "shanghai-2024",
+      "budapest-2025",
+      "cologne-2026",
+      "singapore-2026"
+    ],
+    "playerMajorsSince2021": [
+      "paris-2023",
+      "shanghai-2024",
+      "budapest-2025",
+      "cologne-2026",
+      "singapore-2026"
+    ],
+    "top16PlayerMajorsSince2021": [
+      "paris-2023",
+      "shanghai-2024"
+    ],
+    "cnMajorPlayerAppearances": 0,
+    "isActive": true,
+    "hltvTop20Years": [
+      2019,
+      2020
     ]
   },
   {
@@ -3715,7 +4286,8 @@
       "shanghai-2024",
       "austin-2025"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "paris-2023",
       "copenhagen-2024",
       "shanghai-2024",
       "austin-2025"
@@ -3753,43 +4325,7 @@
     "playerMajorsSince2021": [
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
-    "cnMajorPlayerAppearances": 0,
-    "isActive": true,
-    "hltvTop20Years": []
-  },
-  {
-    "id": "jottaaa",
-    "nickname": "jottAAA",
-    "nationality": "TR",
-    "birthDate": "2002-07-15",
-    "role": "Rifler",
-    "rosterRole": "starter",
-    "isHeadCoach": false,
-    "teamId": "eternal-fire",
-    "teamHistory": [
-      "aurora-gaming",
-      "eternal-fire-academy",
-      "sangal-esports"
-    ],
-    "majorChampionships": 0,
-    "majorChampionshipIds": [],
-    "playerMajorChampionships": 0,
-    "majorAppearances": 3,
-    "playerMajorAppearances": 3,
-    "majorsSince2021": [
-      "austin-2025",
-      "budapest-2025",
-      "singapore-2026"
-    ],
-    "playerMajorsSince2021": [
-      "austin-2025",
-      "budapest-2025",
-      "singapore-2026"
-    ],
-    "stage3PlayerMajorsSince2021": [
-      "austin-2025"
-    ],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -3837,8 +4373,9 @@
       "budapest-2025",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "copenhagen-2024"
+    "top16PlayerMajorsSince2021": [
+      "copenhagen-2024",
+      "budapest-2025"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -3872,7 +4409,7 @@
     "playerMajorAppearances": 14,
     "majorsSince2021": [],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": [
@@ -3937,11 +4474,15 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
       "antwerp-2022",
       "rio-2022",
+      "paris-2023",
       "copenhagen-2024",
       "shanghai-2024",
+      "austin-2025",
+      "budapest-2025",
       "cologne-2026",
       "singapore-2026"
     ],
@@ -3984,7 +4525,7 @@
       "stockholm-2021"
     ],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 1,
     "isActive": false,
     "hltvTop20Years": []
@@ -4021,7 +4562,10 @@
       "shanghai-2024",
       "budapest-2025"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [
+      "copenhagen-2024",
+      "shanghai-2024"
+    ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -4057,7 +4601,7 @@
     "playerMajorsSince2021": [
       "shanghai-2024"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 3,
     "isActive": true,
     "hltvTop20Years": []
@@ -4092,7 +4636,7 @@
     "playerMajorAppearances": 14,
     "majorsSince2021": [],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": false,
     "hltvTop20Years": [
@@ -4102,6 +4646,48 @@
       2016,
       2017
     ]
+  },
+  {
+    "id": "kensizor",
+    "nickname": "kensizor",
+    "nationality": "UA",
+    "birthDate": "2006-02-02",
+    "role": "Rifler",
+    "rosterRole": "starter",
+    "isHeadCoach": false,
+    "teamId": "b8",
+    "teamHistory": [
+      "eneida",
+      "ex-eneida",
+      "ikla",
+      "ikla-ua",
+      "iron-branch",
+      "kono-ecf",
+      "natus-vincere-youth",
+      "tba-ecf"
+    ],
+    "majorChampionships": 0,
+    "majorChampionshipIds": [],
+    "playerMajorChampionships": 0,
+    "majorAppearances": 3,
+    "playerMajorAppearances": 3,
+    "majorsSince2021": [
+      "austin-2025",
+      "budapest-2025",
+      "cologne-2026"
+    ],
+    "playerMajorsSince2021": [
+      "austin-2025",
+      "budapest-2025",
+      "cologne-2026"
+    ],
+    "top16PlayerMajorsSince2021": [
+      "budapest-2025",
+      "cologne-2026"
+    ],
+    "cnMajorPlayerAppearances": 0,
+    "isActive": true,
+    "hltvTop20Years": []
   },
   {
     "id": "krimbo",
@@ -4137,8 +4723,11 @@
       "shanghai-2024",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "antwerp-2022"
+    "top16PlayerMajorsSince2021": [
+      "antwerp-2022",
+      "rio-2022",
+      "shanghai-2024",
+      "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -4182,7 +4771,8 @@
       "shanghai-2024",
       "budapest-2025"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "rio-2022",
       "paris-2023"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -4247,10 +4837,14 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
       "antwerp-2022",
+      "rio-2022",
       "paris-2023",
+      "copenhagen-2024",
+      "shanghai-2024",
+      "austin-2025",
       "budapest-2025",
       "cologne-2026",
       "singapore-2026"
@@ -4295,7 +4889,7 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "budapest-2025",
       "cologne-2026",
       "singapore-2026"
@@ -4343,7 +4937,9 @@
       "budapest-2025",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "paris-2023",
+      "copenhagen-2024",
       "shanghai-2024",
       "budapest-2025",
       "singapore-2026"
@@ -4382,7 +4978,7 @@
       "shanghai-2024",
       "budapest-2025"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 2,
     "isActive": true,
     "hltvTop20Years": []
@@ -4418,7 +5014,7 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -4463,7 +5059,9 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "austin-2025",
+      "cologne-2026",
       "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -4506,7 +5104,7 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -4542,7 +5140,7 @@
     "playerMajorAppearances": 1,
     "majorsSince2021": [],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 1,
     "isActive": false,
     "hltvTop20Years": []
@@ -4588,8 +5186,53 @@
       "austin-2025",
       "budapest-2025"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "shanghai-2024"
+    "top16PlayerMajorsSince2021": [
+      "shanghai-2024",
+      "austin-2025",
+      "budapest-2025"
+    ],
+    "cnMajorPlayerAppearances": 0,
+    "isActive": true,
+    "hltvTop20Years": []
+  },
+  {
+    "id": "lux",
+    "nickname": "lux",
+    "nationality": "BR",
+    "birthDate": "2002-04-18",
+    "role": "Rifler",
+    "rosterRole": "starter",
+    "isHeadCoach": false,
+    "teamId": "luminosity-gaming",
+    "teamHistory": [
+      "cruzeiro-esports",
+      "detona-gaming",
+      "ex-paqueta-gaming",
+      "fluxo",
+      "legacy",
+      "pain-gaming"
+    ],
+    "majorChampionships": 0,
+    "majorChampionshipIds": [],
+    "playerMajorChampionships": 0,
+    "majorAppearances": 4,
+    "playerMajorAppearances": 4,
+    "majorsSince2021": [
+      "copenhagen-2024",
+      "shanghai-2024",
+      "austin-2025",
+      "budapest-2025"
+    ],
+    "playerMajorsSince2021": [
+      "copenhagen-2024",
+      "shanghai-2024",
+      "austin-2025",
+      "budapest-2025"
+    ],
+    "top16PlayerMajorsSince2021": [
+      "copenhagen-2024",
+      "shanghai-2024",
+      "austin-2025"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -4638,7 +5281,9 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "antwerp-2022",
+      "paris-2023",
       "copenhagen-2024",
       "shanghai-2024",
       "budapest-2025",
@@ -4689,7 +5334,7 @@
       "singapore-2026"
     ],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -4743,7 +5388,10 @@
       "budapest-2025",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
+      "antwerp-2022",
+      "rio-2022",
       "paris-2023"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -4795,11 +5443,13 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "antwerp-2022",
       "rio-2022",
       "copenhagen-2024",
       "shanghai-2024",
       "austin-2025",
+      "cologne-2026",
       "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -4835,7 +5485,8 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "cologne-2026",
       "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -4880,7 +5531,8 @@
       "budapest-2025",
       "cologne-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "copenhagen-2024",
       "austin-2025",
       "cologne-2026"
     ],
@@ -4926,8 +5578,10 @@
       "austin-2025",
       "budapest-2025"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "shanghai-2024"
+    "top16PlayerMajorsSince2021": [
+      "shanghai-2024",
+      "austin-2025",
+      "budapest-2025"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -4961,8 +5615,10 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "cologne-2026"
+    "top16PlayerMajorsSince2021": [
+      "budapest-2025",
+      "cologne-2026",
+      "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -5008,7 +5664,7 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "shanghai-2024",
       "austin-2025",
       "budapest-2025"
@@ -5053,7 +5709,7 @@
     "playerMajorsSince2021": [
       "budapest-2025"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 1,
     "isActive": true,
     "hltvTop20Years": []
@@ -5092,8 +5748,10 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "budapest-2025"
+    "top16PlayerMajorsSince2021": [
+      "budapest-2025",
+      "cologne-2026",
+      "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -5129,7 +5787,7 @@
       "budapest-2025",
       "cologne-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 3,
     "isActive": true,
     "hltvTop20Years": []
@@ -5182,7 +5840,8 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "rio-2022",
       "paris-2023",
       "copenhagen-2024",
       "shanghai-2024",
@@ -5230,7 +5889,8 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "austin-2025",
       "budapest-2025",
       "cologne-2026",
       "singapore-2026"
@@ -5271,7 +5931,7 @@
       "budapest-2025",
       "cologne-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 3,
     "isActive": true,
     "hltvTop20Years": []
@@ -5313,7 +5973,9 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "copenhagen-2024",
+      "shanghai-2024",
       "austin-2025",
       "budapest-2025",
       "cologne-2026"
@@ -5356,7 +6018,8 @@
       "copenhagen-2024",
       "shanghai-2024"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "rio-2022",
       "copenhagen-2024"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -5399,7 +6062,11 @@
       "budapest-2025",
       "cologne-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [
+      "copenhagen-2024",
+      "austin-2025",
+      "cologne-2026"
+    ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -5452,10 +6119,14 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
+      "antwerp-2022",
       "rio-2022",
-      "austin-2025"
+      "paris-2023",
+      "shanghai-2024",
+      "austin-2025",
+      "budapest-2025"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -5501,9 +6172,11 @@
       "rio-2022",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
-      "antwerp-2022"
+      "antwerp-2022",
+      "rio-2022",
+      "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -5547,7 +6220,9 @@
       "copenhagen-2024",
       "shanghai-2024"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [
+      "paris-2023"
+    ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -5587,7 +6262,7 @@
     "playerMajorAppearances": 14,
     "majorsSince2021": [],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": [
@@ -5624,7 +6299,7 @@
     "playerMajorsSince2021": [
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -5662,7 +6337,7 @@
       "singapore-2026"
     ],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": [
@@ -5713,9 +6388,14 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "paris-2023",
+      "copenhagen-2024",
       "shanghai-2024",
-      "austin-2025"
+      "austin-2025",
+      "budapest-2025",
+      "cologne-2026",
+      "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -5762,7 +6442,7 @@
       "rio-2022",
       "copenhagen-2024"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
       "copenhagen-2024"
     ],
@@ -5814,9 +6494,12 @@
       "copenhagen-2024",
       "austin-2025"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
       "antwerp-2022",
-      "paris-2023"
+      "rio-2022",
+      "paris-2023",
+      "copenhagen-2024"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -5870,8 +6553,10 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
+      "antwerp-2022",
+      "paris-2023",
       "copenhagen-2024",
       "shanghai-2024",
       "budapest-2025",
@@ -5930,7 +6615,7 @@
       "budapest-2025",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -5971,8 +6656,10 @@
       "austin-2025",
       "cologne-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "rio-2022"
+    "top16PlayerMajorsSince2021": [
+      "antwerp-2022",
+      "rio-2022",
+      "paris-2023"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -6008,8 +6695,46 @@
       "budapest-2025",
       "cologne-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "budapest-2025",
       "cologne-2026"
+    ],
+    "cnMajorPlayerAppearances": 0,
+    "isActive": true,
+    "hltvTop20Years": []
+  },
+  {
+    "id": "noway",
+    "nickname": "noway",
+    "nationality": "BR",
+    "birthDate": "2005-05-12",
+    "role": "Rifler",
+    "rosterRole": "starter",
+    "isHeadCoach": false,
+    "teamId": "imperial-esports",
+    "teamHistory": [],
+    "majorChampionships": 0,
+    "majorChampionshipIds": [],
+    "playerMajorChampionships": 0,
+    "majorAppearances": 5,
+    "playerMajorAppearances": 5,
+    "majorsSince2021": [
+      "copenhagen-2024",
+      "shanghai-2024",
+      "austin-2025",
+      "budapest-2025",
+      "singapore-2026"
+    ],
+    "playerMajorsSince2021": [
+      "copenhagen-2024",
+      "shanghai-2024",
+      "austin-2025",
+      "budapest-2025",
+      "singapore-2026"
+    ],
+    "top16PlayerMajorsSince2021": [
+      "copenhagen-2024",
+      "budapest-2025"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -6045,8 +6770,10 @@
       "budapest-2025",
       "cologne-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "paris-2023"
+    "top16PlayerMajorsSince2021": [
+      "paris-2023",
+      "budapest-2025",
+      "cologne-2026"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -6094,7 +6821,10 @@
       "budapest-2025",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "copenhagen-2024",
+      "shanghai-2024",
+      "austin-2025",
       "budapest-2025"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -6132,7 +6862,9 @@
     "playerMajorsSince2021": [
       "stockholm-2021"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021"
+    ],
     "cnMajorPlayerAppearances": 0,
     "isActive": false,
     "hltvTop20Years": [
@@ -6188,8 +6920,10 @@
       "austin-2025",
       "cologne-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "rio-2022"
+    "top16PlayerMajorsSince2021": [
+      "antwerp-2022",
+      "rio-2022",
+      "paris-2023"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -6232,11 +6966,12 @@
       "paris-2023",
       "copenhagen-2024"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
       "antwerp-2022",
       "rio-2022",
-      "paris-2023"
+      "paris-2023",
+      "copenhagen-2024"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -6279,7 +7014,10 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [
+      "shanghai-2024",
+      "singapore-2026"
+    ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -6317,7 +7055,7 @@
       "antwerp-2022",
       "austin-2025"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
       "antwerp-2022"
     ],
@@ -6357,7 +7095,7 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -6402,7 +7140,11 @@
       "rio-2022",
       "budapest-2025"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
+      "antwerp-2022",
+      "rio-2022"
+    ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -6435,7 +7177,9 @@
       "budapest-2025",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [
+      "singapore-2026"
+    ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -6486,11 +7230,15 @@
       "austin-2025",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
       "antwerp-2022",
       "rio-2022",
+      "paris-2023",
       "copenhagen-2024",
-      "shanghai-2024"
+      "shanghai-2024",
+      "austin-2025",
+      "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -6535,10 +7283,11 @@
       "budapest-2025",
       "cologne-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
       "antwerp-2022",
-      "rio-2022"
+      "rio-2022",
+      "paris-2023"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -6582,8 +7331,11 @@
       "paris-2023",
       "shanghai-2024"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "paris-2023"
+    "top16PlayerMajorsSince2021": [
+      "antwerp-2022",
+      "rio-2022",
+      "paris-2023",
+      "shanghai-2024"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -6637,9 +7389,11 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
       "antwerp-2022",
       "rio-2022",
+      "paris-2023",
       "copenhagen-2024",
       "shanghai-2024",
       "austin-2025",
@@ -6690,7 +7444,9 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [
+      "singapore-2026"
+    ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -6743,11 +7499,12 @@
       "austin-2025",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
       "antwerp-2022",
       "rio-2022",
-      "paris-2023"
+      "paris-2023",
+      "austin-2025"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -6801,7 +7558,9 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [
+      "rio-2022"
+    ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -6838,9 +7597,51 @@
       "austin-2025",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "antwerp-2022",
       "rio-2022",
       "singapore-2026"
+    ],
+    "cnMajorPlayerAppearances": 0,
+    "isActive": true,
+    "hltvTop20Years": []
+  },
+  {
+    "id": "saadzin",
+    "nickname": "saadzin",
+    "nationality": "BR",
+    "birthDate": "2004-05-14",
+    "role": "AWPer",
+    "rosterRole": "starter",
+    "isHeadCoach": false,
+    "teamId": "imperial-esports",
+    "teamHistory": [
+      "alpha-united",
+      "legacy",
+      "os-carecas",
+      "w7m-academy",
+      "w7m-esports"
+    ],
+    "majorChampionships": 0,
+    "majorChampionshipIds": [],
+    "playerMajorChampionships": 0,
+    "majorAppearances": 4,
+    "playerMajorAppearances": 4,
+    "majorsSince2021": [
+      "austin-2025",
+      "budapest-2025",
+      "cologne-2026",
+      "singapore-2026"
+    ],
+    "playerMajorsSince2021": [
+      "austin-2025",
+      "budapest-2025",
+      "cologne-2026",
+      "singapore-2026"
+    ],
+    "top16PlayerMajorsSince2021": [
+      "austin-2025",
+      "cologne-2026"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -6884,9 +7685,11 @@
       "austin-2025",
       "cologne-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "antwerp-2022",
-      "paris-2023"
+      "rio-2022",
+      "paris-2023",
+      "shanghai-2024"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -6931,7 +7734,7 @@
       "singapore-2026"
     ],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -6969,8 +7772,9 @@
       "rio-2022",
       "paris-2023"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "rio-2022"
+    "top16PlayerMajorsSince2021": [
+      "rio-2022",
+      "paris-2023"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -7011,7 +7815,9 @@
       "austin-2025",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "copenhagen-2024",
+      "shanghai-2024",
       "austin-2025"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -7066,13 +7872,15 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
       "antwerp-2022",
+      "rio-2022",
       "copenhagen-2024",
       "shanghai-2024",
       "austin-2025",
       "budapest-2025",
+      "cologne-2026",
       "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -7128,8 +7936,9 @@
       "stockholm-2021",
       "antwerp-2022"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "stockholm-2021"
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
+      "antwerp-2022"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -7139,6 +7948,33 @@
       2015,
       2016
     ]
+  },
+  {
+    "id": "shroud",
+    "nickname": "shroud",
+    "nationality": "CA",
+    "birthDate": "1994-06-02",
+    "role": "Rifler",
+    "rosterRole": null,
+    "isHeadCoach": false,
+    "teamId": null,
+    "teamHistory": [
+      "cloud9",
+      "exertus-esports",
+      "manajuma",
+      "slow-motion"
+    ],
+    "majorChampionships": 0,
+    "majorChampionshipIds": [],
+    "playerMajorChampionships": 0,
+    "majorAppearances": 7,
+    "playerMajorAppearances": 7,
+    "majorsSince2021": [],
+    "playerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
+    "cnMajorPlayerAppearances": 0,
+    "isActive": false,
+    "hltvTop20Years": []
   },
   {
     "id": "sidde",
@@ -7169,7 +8005,7 @@
       "singapore-2026"
     ],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -7215,10 +8051,13 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "paris-2023",
       "copenhagen-2024",
       "shanghai-2024",
-      "austin-2025"
+      "austin-2025",
+      "budapest-2025",
+      "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -7266,11 +8105,14 @@
       "budapest-2025",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
       "antwerp-2022",
       "rio-2022",
       "paris-2023",
-      "shanghai-2024"
+      "copenhagen-2024",
+      "shanghai-2024",
+      "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -7316,7 +8158,10 @@
       "shanghai-2024",
       "budapest-2025"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [
+      "shanghai-2024",
+      "budapest-2025"
+    ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -7358,7 +8203,7 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "rio-2022"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -7391,7 +8236,7 @@
     "playerMajorsSince2021": [
       "stockholm-2021"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 1,
     "isActive": false,
     "hltvTop20Years": []
@@ -7443,8 +8288,11 @@
       "paris-2023",
       "budapest-2025"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "rio-2022"
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
+      "antwerp-2022",
+      "rio-2022",
+      "paris-2023"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -7492,7 +8340,7 @@
       "austin-2025",
       "cologne-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "shanghai-2024",
       "austin-2025"
     ],
@@ -7537,7 +8385,9 @@
       "budapest-2025",
       "cologne-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "shanghai-2024",
+      "austin-2025",
       "budapest-2025"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -7574,7 +8424,7 @@
       "stockholm-2021",
       "shanghai-2024"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 5,
     "isActive": true,
     "hltvTop20Years": []
@@ -7626,7 +8476,10 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
+      "antwerp-2022",
+      "rio-2022",
       "paris-2023",
       "copenhagen-2024",
       "shanghai-2024",
@@ -7677,8 +8530,9 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "rio-2022"
+    "top16PlayerMajorsSince2021": [
+      "rio-2022",
+      "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -7730,8 +8584,9 @@
       "shanghai-2024",
       "austin-2025"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "stockholm-2021"
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
+      "shanghai-2024"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -7771,7 +8626,9 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [
+      "austin-2025"
+    ],
     "cnMajorPlayerAppearances": 5,
     "isActive": true,
     "hltvTop20Years": []
@@ -7812,10 +8669,12 @@
       "paris-2023",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
       "antwerp-2022",
       "rio-2022",
-      "paris-2023"
+      "paris-2023",
+      "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -7859,7 +8718,7 @@
     "playerMajorsSince2021": [
       "stockholm-2021"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -7898,7 +8757,7 @@
       "shanghai-2024",
       "budapest-2025"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 6,
     "isActive": true,
     "hltvTop20Years": []
@@ -7948,9 +8807,12 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "rio-2022",
-      "budapest-2025"
+      "paris-2023",
+      "budapest-2025",
+      "cologne-2026",
+      "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -8000,7 +8862,7 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -8048,7 +8910,7 @@
       "singapore-2026"
     ],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -8094,8 +8956,10 @@
       "rio-2022",
       "shanghai-2024"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "antwerp-2022"
+    "top16PlayerMajorsSince2021": [
+      "antwerp-2022",
+      "rio-2022",
+      "shanghai-2024"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -8143,8 +9007,10 @@
       "shanghai-2024",
       "cologne-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "antwerp-2022"
+    "top16PlayerMajorsSince2021": [
+      "antwerp-2022",
+      "rio-2022",
+      "shanghai-2024"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -8188,7 +9054,7 @@
       "stockholm-2021",
       "rio-2022"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -8229,7 +9095,7 @@
       "singapore-2026"
     ],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -8274,7 +9140,9 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "copenhagen-2024",
+      "shanghai-2024",
       "austin-2025",
       "budapest-2025",
       "cologne-2026"
@@ -8332,10 +9200,12 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
       "antwerp-2022",
       "rio-2022",
       "paris-2023",
+      "copenhagen-2024",
       "shanghai-2024",
       "budapest-2025",
       "cologne-2026",
@@ -8373,7 +9243,7 @@
     "playerMajorsSince2021": [
       "budapest-2025"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 1,
     "isActive": true,
     "hltvTop20Years": []
@@ -8414,7 +9284,8 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "cologne-2026",
       "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -8449,7 +9320,7 @@
     "playerMajorsSince2021": [
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -8496,7 +9367,8 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "rio-2022",
       "copenhagen-2024",
       "shanghai-2024",
       "austin-2025",
@@ -8547,7 +9419,8 @@
       "budapest-2025",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "budapest-2025",
       "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -8597,9 +9470,12 @@
       "austin-2025",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
       "antwerp-2022",
       "rio-2022",
+      "paris-2023",
+      "shanghai-2024",
       "austin-2025"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -8650,8 +9526,10 @@
       "budapest-2025",
       "cologne-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "austin-2025"
+    "top16PlayerMajorsSince2021": [
+      "shanghai-2024",
+      "austin-2025",
+      "budapest-2025"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -8688,7 +9566,7 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -8735,8 +9613,11 @@
       "budapest-2025",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "stockholm-2021"
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
+      "antwerp-2022",
+      "copenhagen-2024",
+      "budapest-2025"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -8780,8 +9661,9 @@
       "copenhagen-2024",
       "shanghai-2024"
     ],
-    "stage3PlayerMajorsSince2021": [
-      "paris-2023"
+    "top16PlayerMajorsSince2021": [
+      "paris-2023",
+      "shanghai-2024"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -8829,12 +9711,14 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "rio-2022",
       "copenhagen-2024",
       "shanghai-2024",
       "austin-2025",
-      "cologne-2026"
+      "budapest-2025",
+      "cologne-2026",
+      "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -8871,7 +9755,9 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [
+      "austin-2025"
+    ],
     "cnMajorPlayerAppearances": 5,
     "isActive": true,
     "hltvTop20Years": []
@@ -8912,7 +9798,8 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "copenhagen-2024",
       "austin-2025",
       "cologne-2026",
       "singapore-2026"
@@ -8964,7 +9851,8 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "copenhagen-2024",
       "austin-2025",
       "cologne-2026",
       "singapore-2026"
@@ -9010,7 +9898,8 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "copenhagen-2024",
       "austin-2025",
       "cologne-2026",
       "singapore-2026"
@@ -9046,7 +9935,7 @@
     "playerMajorAppearances": 2,
     "majorsSince2021": [],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 2,
     "isActive": false,
     "hltvTop20Years": []
@@ -9076,7 +9965,7 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "cologne-2026",
       "singapore-2026"
     ],
@@ -9123,7 +10012,8 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "rio-2022",
       "copenhagen-2024",
       "shanghai-2024",
       "austin-2025",
@@ -9167,7 +10057,8 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "budapest-2025",
       "cologne-2026"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -9204,7 +10095,7 @@
       "singapore-2026"
     ],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": [
@@ -9249,7 +10140,7 @@
       "singapore-2026"
     ],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -9292,7 +10183,9 @@
       "stockholm-2021",
       "antwerp-2022"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021"
+    ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": [
@@ -9346,8 +10239,13 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "stockholm-2021",
+      "antwerp-2022",
       "rio-2022",
+      "paris-2023",
+      "shanghai-2024",
+      "austin-2025",
       "budapest-2025",
       "cologne-2026",
       "singapore-2026"
@@ -9407,10 +10305,14 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
       "antwerp-2022",
+      "rio-2022",
       "paris-2023",
+      "copenhagen-2024",
+      "shanghai-2024",
+      "austin-2025",
       "budapest-2025",
       "cologne-2026",
       "singapore-2026"
@@ -9453,7 +10355,9 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [
+      "austin-2025"
+    ],
     "cnMajorPlayerAppearances": 5,
     "isActive": true,
     "hltvTop20Years": []
@@ -9481,7 +10385,7 @@
     "playerMajorsSince2021": [
       "cologne-2026"
     ],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 1,
     "isActive": true,
     "hltvTop20Years": []
@@ -9518,7 +10422,7 @@
       "cologne-2026"
     ],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 1,
     "isActive": true,
     "hltvTop20Years": []
@@ -9561,7 +10465,7 @@
       "singapore-2026"
     ],
     "playerMajorsSince2021": [],
-    "stage3PlayerMajorsSince2021": [],
+    "top16PlayerMajorsSince2021": [],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
@@ -9600,10 +10504,11 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "copenhagen-2024",
       "shanghai-2024",
       "austin-2025",
+      "cologne-2026",
       "singapore-2026"
     ],
     "cnMajorPlayerAppearances": 0,
@@ -9647,8 +10552,50 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "cologne-2026",
       "singapore-2026"
+    ],
+    "cnMajorPlayerAppearances": 0,
+    "isActive": true,
+    "hltvTop20Years": []
+  },
+  {
+    "id": "ztr",
+    "nickname": "ztr",
+    "nationality": "SE",
+    "birthDate": "2003-08-02",
+    "role": "Rifler",
+    "rosterRole": "bench",
+    "isHeadCoach": false,
+    "teamId": null,
+    "teamHistory": [
+      "backbenimboy",
+      "fokus",
+      "gamerlegion",
+      "godsent",
+      "kpi-gaming",
+      "metizport",
+      "prima-esport",
+      "represent-gaming",
+      "valorix-esport",
+      "young-ninjas"
+    ],
+    "majorChampionships": 0,
+    "majorChampionshipIds": [],
+    "playerMajorChampionships": 0,
+    "majorAppearances": 2,
+    "playerMajorAppearances": 2,
+    "majorsSince2021": [
+      "shanghai-2024",
+      "budapest-2025"
+    ],
+    "playerMajorsSince2021": [
+      "shanghai-2024",
+      "budapest-2025"
+    ],
+    "top16PlayerMajorsSince2021": [
+      "shanghai-2024"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -9687,7 +10634,8 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
+      "austin-2025",
       "budapest-2025",
       "cologne-2026"
     ],
@@ -9744,8 +10692,10 @@
       "cologne-2026",
       "singapore-2026"
     ],
-    "stage3PlayerMajorsSince2021": [
+    "top16PlayerMajorsSince2021": [
       "stockholm-2021",
+      "antwerp-2022",
+      "rio-2022",
       "paris-2023",
       "copenhagen-2024",
       "shanghai-2024",

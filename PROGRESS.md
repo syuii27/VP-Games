@@ -9,15 +9,15 @@
 
 ## 当前状态
 
-阶段一纯前端垂直切片已完成全部核心功能、视觉物理光学精修、审查修复及第 1 款游戏「弗一把」名录 5 层正交规则优化，达成可部署静态站点形态：主页 `src/playroom/` 3D 书桌窗景、`src/app/` 视图过渡与焦点管理、昼夜双态与减弱动效闭环、2D 降级排版及「弗一把」（截止 `singapore-2026`，215 人活跃名录、19 支现役一线队、9 位顶尖主教练、30 位中国战队 Major 选手）均已通过 `npm run check`（8 个测试文件、50 项测试）。
+阶段一纯前端垂直切片已完成全部核心功能、视觉物理光学精修、审查修复及第 1 款游戏「弗一把」名录 5 层正交规则优化，达成可部署静态站点形态：主页 `src/playroom/` 3D 书桌窗景、`src/app/` 视图过渡与焦点管理、昼夜双态与减弱动效闭环、2D 降级排版及「弗一把」（截止 `singapore-2026`，230 人活跃名录、19 支现役一线队、9 位顶尖主教练、30 位中国战队 Major 选手）均已通过 `npm run check`（8 个测试文件、50 项测试）。
 
 ## 最近完成
 
-完成第 1 款游戏「弗一把」名录筛选规则与数据同步管线重构（不改动游戏 UI 代码）：
+完成第 1 款游戏「弗一把」名录 5 层规则的精准度增量升级（不改动游戏 UI 代码）：
 
-- 规则与文档（`docs/game-cs-guess.md`、`docs/architecture.md`、`DECISIONS.md`）：由旧双池升级为职责清晰的 5 层正交筛选架构（现役一线阵营主力/顶尖主教练/下放与外租缓冲、2021 起现代荣誉与早期名人堂、现代 Stage 3 常客、中国战队 Major 选手、仅限 `friberg` 1 人的冠名致敬），消除 2021 前冷门选手与非 8 强教练膨胀，补齐近期下放/外租主力与 CNCS 元老/现役阵容。
-- 同步工具与数据（`tools/cs-guess-sync/`、`src/games/cs-guess/data/`）：解析 2021 起全部 Major 参赛页 `===` 阶段种子层级（Stage 2/3）与 HLTV Top 20 逐年年份；区分主教练与副教练（`isHeadCoach`）并识别外租状态（`rosterRole: 'loan'`）；修复 `Team Envy` 与 `Team Singularity` 别名归并以及下放选手被误判退役的问题；补充 `flash-gaming` 与中国俱乐部标记并重新同步生成 215 人正式名录。
-- 校验、出题池与测试（`src/games/cs-guess/schema.ts`、`poolConfig.ts`、`engine/pool.ts`、`tests/`）：新增全部跨字段赛事统计不变量与单队唯一主教练校验；升级合成样例、Schema 校验、引擎参数联动与正式名录单测，全部通过 `npm run check`。
+- 规则与文档（`docs/game-cs-guess.md`、`DECISIONS.md`）：L2b 名人堂拆出独立的 `hltvTop20Years >= 3` 条件以认可无冕超级巨星（精准纳入 `GuardiaN`）；L3 现代常客与 L1c 下放/外租缓冲由赛前 Stage 3 种子升级为基于实际打进 Major 16 强（`top16PlayerMajorsSince2021`）口径（L3 门槛 `>= 2`，纳入 `alex666`、`headtr1ck`、`jks`、`saadzin` 等实际 16 强常客并剔除单次 16 强选手 `floppy`/`jottAAA`）；L5 显式特例严格限定为 2 人（冠名致敬 `friberg` 与跨圈文化传奇 `shroud`）。
+- 同步工具与数据（`tools/cs-guess-sync/`、`src/games/cs-guess/data/`）：新增 2021–2026 全部 10 届 Major 实际 16 强阶段子页（`Legends Stage`/`Elimination Stage`/`Stage 3`）自动提取与严格 16 队断言校验，重新同步生成 230 人正式名录。
+- 校验、出题池与测试（`src/games/cs-guess/schema.ts`、`poolConfig.ts`、`engine/pool.ts`、`tests/`）：将人员字段升级为 `top16PlayerMajorsSince2021` 并更新全部合成样例、Schema 校验、引擎单测与正式名录断言，全部通过 `npm run check`。
 
 ## 下一步
 

@@ -26,6 +26,16 @@
     "isOperatingCs2": false
   },
   {
+    "id": "163on",
+    "name": "163ON",
+    "shortName": "163ON",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "1win-team",
     "name": "1win Team",
     "shortName": "1win",
@@ -355,6 +365,16 @@
     "isOperatingCs2": false
   },
   {
+    "id": "alpha-united",
+    "name": "Alpha United",
+    "shortName": "Alpha United",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "alter-ego",
     "name": "Alter Ego",
     "shortName": "Alter Ego",
@@ -529,6 +549,16 @@
     "id": "aravt",
     "name": "Aravt",
     "shortName": "Aravt",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "archaic-esports",
+    "name": "Archaic eSports",
+    "shortName": "Archaic",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -742,6 +772,16 @@
     "isOperatingCs2": true
   },
   {
+    "id": "backbenimboy",
+    "name": "Backbenimboy",
+    "shortName": "Backbenimboy",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "bad-news-bears",
     "name": "Bad News Bears",
     "shortName": "BNB",
@@ -787,16 +827,6 @@
     "isOperatingCs2": false
   },
   {
-    "id": "beacon-esports",
-    "name": "Beacon eSports",
-    "shortName": "Beacon",
-    "aliases": [],
-    "majorsSince2021": [],
-    "stage23MajorsSince2021": [],
-    "stage3MajorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
     "id": "bears-concept",
     "name": "Bears Concept",
     "shortName": "BC",
@@ -810,6 +840,16 @@
     "id": "bears-e-sports",
     "name": "Bears e-Sports",
     "shortName": "Bears",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "beasts-multigaming",
+    "name": "BEASTS MULTIGAMING",
+    "shortName": "BM",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -880,6 +920,16 @@
     "id": "betclic-apogee-esports",
     "name": "Betclic Apogee Esports",
     "shortName": "BAE",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "betera-esports",
+    "name": "Betera Esports",
+    "shortName": "Betera",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -1001,16 +1051,6 @@
     "isOperatingCs2": false
   },
   {
-    "id": "blight-gaming",
-    "name": "Blight Gaming",
-    "shortName": "Blight",
-    "aliases": [],
-    "majorsSince2021": [],
-    "stage23MajorsSince2021": [],
-    "stage3MajorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
     "id": "bluejays",
     "name": "BLUEJAYS",
     "shortName": "BLUEJAYS",
@@ -1024,6 +1064,16 @@
     "id": "boca-juniors-gaming",
     "name": "Boca Juniors Gaming",
     "shortName": "Boca Juniors",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "boom-esports",
+    "name": "BOOM Esports",
+    "shortName": "BOOM",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -1261,6 +1311,16 @@
     "isOperatingCs2": false
   },
   {
+    "id": "chiefs-esports-club",
+    "name": "Chiefs Esports Club",
+    "shortName": "Chiefs",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "chill-guys",
     "name": "Chill guys",
     "shortName": "Chill guys",
@@ -1475,6 +1535,16 @@
     "isOperatingCs2": false
   },
   {
+    "id": "cossacks",
+    "name": "Cossacks",
+    "shortName": "Cossacks",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "counterpoint",
     "name": "CounterPoint",
     "shortName": "CounterPoint",
@@ -1580,6 +1650,16 @@
     "isOperatingCs2": false
   },
   {
+    "id": "cruzeiro-esports",
+    "name": "Cruzeiro Esports",
+    "shortName": "Cruzeiro",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "cryptova",
     "name": "Cryptova",
     "shortName": "Cryptova",
@@ -1623,6 +1703,16 @@
     "id": "cyborg-factory",
     "name": "Cyborg Factory",
     "shortName": "CF",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "cyclone",
+    "name": "Cyclone",
+    "shortName": "Cyclone",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -2110,6 +2200,16 @@
     "isOperatingCs2": false
   },
   {
+    "id": "eneida",
+    "name": "ENEIDA",
+    "shortName": "ENEIDA",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "enso",
     "name": "Enso",
     "shortName": "Enso",
@@ -2222,6 +2322,16 @@
     "isOperatingCs2": false
   },
   {
+    "id": "esports-club-kyiv",
+    "name": "Esports Club Kyiv",
+    "shortName": "Kyiv",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "eternal-fire",
     "name": "Eternal Fire",
     "shortName": "EF",
@@ -2239,6 +2349,16 @@
     "id": "eternal-fire-academy",
     "name": "Eternal Fire Academy",
     "shortName": "EFA",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "eternal-playerz",
+    "name": "eternal Playerz",
+    "shortName": "EP",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -2384,9 +2504,9 @@
     "isOperatingCs2": false
   },
   {
-    "id": "ex-atmosphere-esports",
-    "name": "ex-Atmosphere Esports",
-    "shortName": "EE",
+    "id": "ex-beasts",
+    "name": "ex-BEASTS",
+    "shortName": "ex-BEASTS",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -2457,6 +2577,16 @@
     "id": "ex-elevate",
     "name": "ex-eLevate",
     "shortName": "ex-eLevate",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "ex-eneida",
+    "name": "ex-ENEIDA",
+    "shortName": "ex-ENEIDA",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -2574,9 +2704,19 @@
     "isOperatingCs2": false
   },
   {
-    "id": "ex-onclick",
-    "name": "ex-Onclick",
-    "shortName": "ex-Onclick",
+    "id": "ex-pain-gaming",
+    "name": "ex-paiN Gaming",
+    "shortName": "ex-paiN",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "ex-paqueta-gaming",
+    "name": "ex-Paquetá Gaming",
+    "shortName": "ex-Paquetá",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -2684,9 +2824,29 @@
     "isOperatingCs2": false
   },
   {
+    "id": "exertus-esports",
+    "name": "Exertus eSports",
+    "shortName": "Exertus",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "exes-esport",
     "name": "eXeS-eSport",
     "shortName": "eXeS-eSport",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "expert-esport",
+    "name": "expert eSport",
+    "shortName": "EE",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -2734,9 +2894,9 @@
     "isOperatingCs2": false
   },
   {
-    "id": "f1-racecar-peek",
-    "name": "F1-racecar-PEEK",
-    "shortName": "F1-racecar-P",
+    "id": "fade-gaming",
+    "name": "Fade Gaming",
+    "shortName": "Fade",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -3127,9 +3287,29 @@
     "isOperatingCs2": false
   },
   {
+    "id": "fuah",
+    "name": "FUAH",
+    "shortName": "FUAH",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "full-send",
     "name": "FULL SEND",
     "shortName": "FULL SEND",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "funky-monkeys",
+    "name": "Funky Monkeys",
+    "shortName": "FM",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -3700,6 +3880,16 @@
     "isOperatingCs2": false
   },
   {
+    "id": "hauntedfamily",
+    "name": "HauntedFamily",
+    "shortName": "HauntedFamil",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "havus",
     "name": "HAVU Gaming",
     "shortName": "HAVU",
@@ -3875,6 +4065,16 @@
     "isOperatingCs2": false
   },
   {
+    "id": "ic-esports",
+    "name": "IC Esports",
+    "shortName": "IC",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "icsu",
     "name": "icsu",
     "shortName": "icsu",
@@ -3903,6 +4103,26 @@
       "antwerp-2022",
       "rio-2022"
     ],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "ikla",
+    "name": "IKLA",
+    "shortName": "IKLA",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "ikla-ua",
+    "name": "IKLA UA",
+    "shortName": "IKLA UA",
+    "aliases": [],
+    "majorsSince2021": [],
     "stage23MajorsSince2021": [],
     "stage3MajorsSince2021": [],
     "isOperatingCs2": false
@@ -3968,6 +4188,16 @@
     "isOperatingCs2": false
   },
   {
+    "id": "immortals",
+    "name": "Immortals",
+    "shortName": "IMT",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "imperial-esports",
     "name": "Imperial Esports",
     "shortName": "Imperial",
@@ -3996,6 +4226,16 @@
     "id": "ination",
     "name": "iNation",
     "shortName": "iNation",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "infernal-gamerz",
+    "name": "Infernal Gamerz",
+    "shortName": "IG",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -4046,6 +4286,16 @@
     "id": "inner-circle-esports",
     "name": "Inner Circle Esports",
     "shortName": "Inner Circle",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "innova-e-sports",
+    "name": "Innova e-Sports",
+    "shortName": "Innova",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -4133,6 +4383,16 @@
     "isOperatingCs2": false
   },
   {
+    "id": "invsn-team",
+    "name": "INVSN Team",
+    "shortName": "INVSN",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "ionic",
     "name": "Ionic",
     "shortName": "Ionic",
@@ -4206,6 +4466,16 @@
     "id": "jas",
     "name": "JAS",
     "shortName": "JAS",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "jeeves",
+    "name": "Jeeves",
+    "shortName": "Jeeves",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -4407,6 +4677,16 @@
     "isOperatingCs2": false
   },
   {
+    "id": "kono-ecf",
+    "name": "kONO.ECF",
+    "shortName": "kONO.ECF",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "kpi-gaming",
     "name": "KPI Gaming",
     "shortName": "KPI",
@@ -4516,6 +4796,16 @@
       "singapore-2026"
     ],
     "isOperatingCs2": true
+  },
+  {
+    "id": "legion",
+    "name": "Legion",
+    "shortName": "Legion",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
   },
   {
     "id": "let-us-cook",
@@ -4726,6 +5016,16 @@
     "isOperatingCs2": true
   },
   {
+    "id": "m1x",
+    "name": "M1X",
+    "shortName": "M1X",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "m80",
     "name": "M80",
     "shortName": "M80",
@@ -4823,6 +5123,16 @@
     "isOperatingCs2": false
   },
   {
+    "id": "manajuma",
+    "name": "Manajuma",
+    "shortName": "Manajuma",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "mans-not-hot",
     "name": "MANS NOT HOT",
     "shortName": "MANS NOT HOT",
@@ -4863,6 +5173,16 @@
     "isOperatingCs2": false
   },
   {
+    "id": "maybe-russian-team",
+    "name": "MayBe (Russian team)",
+    "shortName": "MayBe",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "maycam-evolve-gaming",
     "name": "Maycam Evolve Gaming",
     "shortName": "MEG",
@@ -4896,6 +5216,16 @@
     "id": "megazord",
     "name": "MEGAZORD",
     "shortName": "MEGAZORD",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "melbet-team",
+    "name": "MelBet Team",
+    "shortName": "MelBet",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -5213,6 +5543,16 @@
     "id": "mvp-karnal",
     "name": "MVP Karnal",
     "shortName": "MVP Karnal",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "mydgb",
+    "name": "myDGB",
+    "shortName": "myDGB",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -5653,6 +5993,16 @@
     "isOperatingCs2": false
   },
   {
+    "id": "notag-ex-nao-tem-como",
+    "name": "NoTag (ex-Não Tem Como)",
+    "shortName": "NoTag",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "novaq",
     "name": "NOVAQ",
     "shortName": "NOVAQ",
@@ -5699,9 +6049,29 @@
     "isOperatingCs2": false
   },
   {
+    "id": "o-plano",
+    "name": "O Plano",
+    "shortName": "O Plano",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "oddik",
     "name": "ODDIK",
     "shortName": "ODDIK",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "off-chops",
+    "name": "Off Chops",
+    "shortName": "Off Chops",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -5724,6 +6094,16 @@
     ],
     "stage3MajorsSince2021": [],
     "isOperatingCs2": true
+  },
+  {
+    "id": "okura",
+    "name": "okura",
+    "shortName": "okura",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
   },
   {
     "id": "onethree",
@@ -5816,6 +6196,16 @@
     "isOperatingCs2": false
   },
   {
+    "id": "os-carecas",
+    "name": "Os Carecas",
+    "shortName": "Os Carecas",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "osef",
     "name": "OSEF",
     "shortName": "OSEF",
@@ -5884,6 +6274,16 @@
     "isOperatingCs2": true
   },
   {
+    "id": "panthers-gaming",
+    "name": "PANTHERS Gaming",
+    "shortName": "PANTHERS",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "paperplanes",
     "name": "PAPERPLANES",
     "shortName": "PAPERPLANES",
@@ -5934,6 +6334,16 @@
       "cologne-2026"
     ],
     "isOperatingCs2": true
+  },
+  {
+    "id": "partizan",
+    "name": "PARTIZAN",
+    "shortName": "PARTIZAN",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
   },
   {
     "id": "party",
@@ -6533,6 +6943,16 @@
     "isOperatingCs2": false
   },
   {
+    "id": "represent-gaming",
+    "name": "Represent Gaming",
+    "shortName": "Represent",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "revenant-esports",
     "name": "Revenant Esports",
     "shortName": "Revenant",
@@ -6705,6 +7125,16 @@
     "isOperatingCs2": false
   },
   {
+    "id": "sashi-esport",
+    "name": "Sashi Esport",
+    "shortName": "Sashi Esport",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "saw",
     "name": "SAW",
     "shortName": "SAW",
@@ -6852,6 +7282,16 @@
     "id": "skullz-gaming",
     "name": "SkullZ Gaming",
     "shortName": "SkullZ",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "slow-motion",
+    "name": "Slow Motion",
+    "shortName": "Slow Motion",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -7055,6 +7495,16 @@
     "isOperatingCs2": false
   },
   {
+    "id": "syf-gaming",
+    "name": "SYF Gaming",
+    "shortName": "SYF",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "syman-gaming",
     "name": "Syman Gaming",
     "shortName": "Syman",
@@ -7075,9 +7525,29 @@
     "isOperatingCs2": false
   },
   {
+    "id": "tainted-minds",
+    "name": "Tainted Minds",
+    "shortName": "TM",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "takemeaway-gaming",
     "name": "TakeMeAway Gaming",
     "shortName": "TakeMeAway",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "tba-ecf",
+    "name": "TBA.ECF",
+    "shortName": "TBA.ECF",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -7417,6 +7887,16 @@
     "id": "team-menace-fi",
     "name": "Team Menace.fi",
     "shortName": "Menace.fi",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "team-monarchs",
+    "name": "Team Monarchs",
+    "shortName": "Monarchs",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -7766,8 +8246,8 @@
   },
   {
     "id": "team123",
-    "name": "team123",
-    "shortName": "team123",
+    "name": "Team123",
+    "shortName": "Team123",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -7798,6 +8278,16 @@
     "id": "teamglobal",
     "name": "TEAMGLOBAL",
     "shortName": "TEAMGLOBAL",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "teammate",
+    "name": "TEAMMATE",
+    "shortName": "TEAMMATE",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -8293,6 +8783,16 @@
     "isOperatingCs2": false
   },
   {
+    "id": "unicorns-of-love",
+    "name": "Unicorns of Love",
+    "shortName": "UOL",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "uniquestars",
     "name": "uniquestars",
     "shortName": "uniquestars",
@@ -8363,6 +8863,16 @@
     "isOperatingCs2": false
   },
   {
+    "id": "valorix-esport",
+    "name": "Valorix Esport",
+    "shortName": "VE",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "vaselineworms",
     "name": "VaselineWorms",
     "shortName": "VaselineWorm",
@@ -8376,16 +8886,6 @@
     "id": "vega-squadron",
     "name": "Vega Squadron",
     "shortName": "Vega",
-    "aliases": [],
-    "majorsSince2021": [],
-    "stage23MajorsSince2021": [],
-    "stage3MajorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
-    "id": "velox-esports",
-    "name": "VeloX eSports",
-    "shortName": "VeloX",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -8457,16 +8957,6 @@
     "isOperatingCs2": false
   },
   {
-    "id": "vireo-pro",
-    "name": "Vireo.pro",
-    "shortName": "Vireo.pro",
-    "aliases": [],
-    "majorsSince2021": [],
-    "stage23MajorsSince2021": [],
-    "stage3MajorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
     "id": "virtue-gaming",
     "name": "Virtue Gaming",
     "shortName": "Virtue",
@@ -8502,29 +8992,19 @@
     "isOperatingCs2": true
   },
   {
-    "id": "vision-gaming",
-    "name": "Vision Gaming",
-    "shortName": "Vision",
-    "aliases": [],
-    "majorsSince2021": [],
-    "stage23MajorsSince2021": [],
-    "stage3MajorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
-    "id": "vizion",
-    "name": "Vizion",
-    "shortName": "Vizion",
-    "aliases": [],
-    "majorsSince2021": [],
-    "stage23MajorsSince2021": [],
-    "stage3MajorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
     "id": "volt-european-team",
     "name": "VOLT (European team)",
     "shortName": "VOLT",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "vox-eminor",
+    "name": "Vox Eminor",
+    "shortName": "Vox Eminor",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -8555,6 +9035,26 @@
     "id": "w2c",
     "name": "w2c",
     "shortName": "w2c",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "w7m-academy",
+    "name": "w7m Academy",
+    "shortName": "w7m Academy",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "w7m-esports",
+    "name": "w7m esports",
+    "shortName": "w7m",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
@@ -8728,16 +9228,6 @@
     "isOperatingCs2": true
   },
   {
-    "id": "win-scrims-not-matches",
-    "name": "Win Scrims Not Matches",
-    "shortName": "WSNM",
-    "aliases": [],
-    "majorsSince2021": [],
-    "stage23MajorsSince2021": [],
-    "stage3MajorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
     "id": "wind-and-rain",
     "name": "Wind and Rain",
     "shortName": "WAR",
@@ -8788,6 +9278,16 @@
     "isOperatingCs2": false
   },
   {
+    "id": "winterfox",
+    "name": "Winterfox",
+    "shortName": "Winterfox",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "wis-a-krakow",
     "name": "Wisła Kraków",
     "shortName": "Wisła Kraków",
@@ -8808,9 +9308,29 @@
     "isOperatingCs2": false
   },
   {
+    "id": "wizards-e-sports-club",
+    "name": "Wizards e-Sports Club",
+    "shortName": "Wizards",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
     "id": "wlwj",
     "name": "WLWJ",
     "shortName": "WLWJ",
+    "aliases": [],
+    "majorsSince2021": [],
+    "stage23MajorsSince2021": [],
+    "stage3MajorsSince2021": [],
+    "isOperatingCs2": false
+  },
+  {
+    "id": "worst-enemy",
+    "name": "Worst Enemy",
+    "shortName": "Worst Enemy",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
