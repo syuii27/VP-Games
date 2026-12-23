@@ -312,7 +312,7 @@ export function StatsModal({ stats, lastWinStep, onClose }: StatsModalProps) {
 interface RulesModalProps {
   readonly dataAsOfName: string;
   readonly activePoolSize: number;
-  readonly subpool1Teams: number;
+  readonly tier1Teams: number;
   readonly maxGuesses: number;
   readonly onClose: () => void;
 }
@@ -320,7 +320,7 @@ interface RulesModalProps {
 export function RulesModal({
   dataAsOfName,
   activePoolSize,
-  subpool1Teams,
+  tier1Teams,
   maxGuesses,
   onClose,
 }: RulesModalProps) {
@@ -348,7 +348,7 @@ export function RulesModal({
         </ul>
 
         <p className={styles.attribution}>
-          截止 {dataAsOfName}（{activePoolSize} 人，含 {subpool1Teams} 支现役强队与荣誉老将），源自{' '}
+          截止 {dataAsOfName}（{activePoolSize} 人，含 {tier1Teams} 支现役一线队、荣誉名宿与 CNCS 选手），源自{' '}
           <a
             className={styles.extLink}
             href="https://liquipedia.net/counterstrike/"

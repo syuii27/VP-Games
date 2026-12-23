@@ -3,11 +3,46 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#F3EDE2" />
     <meta
       name="description"
       content="VP — Virtual Playroom，哑光低模书桌交互场景与轻思考小游戏合集。"
     />
+    <script>
+      (function () {
+        var theme = 'day';
+        try {
+          var stored = window.localStorage.getItem('vp:theme:v1');
+          if (stored === 'day' || stored === 'night') {
+            theme = stored;
+          } else if (
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches
+          ) {
+            theme = 'night';
+          }
+        } catch (e) {
+          if (
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches
+          ) {
+            theme = 'night';
+          }
+        }
+        var isNight = theme === 'night';
+        var scheme = isNight ? 'dark' : 'only light';
+        var bg = isNight ? '#222A38' : '#F3EDE2';
+        var root = document.documentElement;
+        root.dataset.theme = theme;
+        root.style.colorScheme = scheme;
+        root.style.backgroundColor = bg;
+        var cs = document.querySelector('meta[name="color-scheme"]');
+        if (cs) cs.setAttribute('content', scheme);
+        var tc = document.querySelector('meta[name="theme-color"]');
+        if (tc) tc.setAttribute('content', bg);
+      })();
+    </script>
     <link
       rel="icon"
       type="image/svg+xml"

@@ -1,4 +1,5 @@
 :root {
+  color-scheme: only light;
   --radius-tile: 6px;
   --radius-control: 10px;
   --radius-surface: 16px;
@@ -12,6 +13,13 @@
   --text-sub: 13px;
   --text-caption: 12px;
   --text-micro: 11px;
+
+  /* Pre-baked 64x64 2-bit neutral matte grain tile avoids runtime SVG feTurbulence rasterization over WebGL/animations. */
+  --grain-tile: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABAAgMAAADXB5lNAAAADFBMVEUAAAAoKCjc3NyAgICodFHzAAAABHRSTlMA0qpuw3yf+AAABEtJREFUeNoBQAS/+wCWyWYKnzuHt5QMp1oL9rIvAOdI+ButJU3GA7A+PTysNbQAc71/HwTw6AXvfIQgrH3HzgAxOhseVX2D5YEc6T8/4RMuAEotP7y5wEoMPtGbI+ng97AAFsQlLToeQ62Lpdwawzs0WQBRaSF2+hBhVI/tA72DAhVkAITUrrdHsS1GsvueuxGz5tgAggB12mE/RSm9UiJtbyw/NwA79Eo0/FjJAXOoCvIC7+J6AAIjxaCSCWlZCOCswjAVWxIAivToyf4sy8qD28qXkvJA9QBLGX8tiwE310trSKWoHfDWACuoXo535ExPhzSabSkslU8ALeqRpcqmluFxk8sj58NK/wCDcAPcI/uqyHkFG4mBv4DdAOc8FgvjIuNkSFLoiDkr0RoA7L2ffxWqvElNhFn0psnmjwB40fOIfya5V6kmpQkfsV8sAF6jAzGsJNefTdsBg7cjaoYA8ipPwA+I5rfKEQn8Z1+eZACvembNKp2+A4LcQWVOMxpnAJa2O2lumiOOT6cwE+2PTLEAY2BSChWUbE5d/z9ATDDgZQDWap/GJ1zE3KLEB+X2gLYKABav9VYFOUGoi38rsFZeomsAUv/HXd3OYr1HODIALd1xrAAp9L08CIBBNaJlBGfG2yu4AIzQm7I33y8WqWHg6GFCQFgAPMnN8m8oYmtGBysEqCSgGQBcBQhf3ABmxR9cQldpfncuAHMMChj+JdWfLXdwtXZBZK8APqmS0lRERRRpIWgEaDKk0AAsupeXDKM5wOeW+OmV3OEKANPU+JZ+cir+9e8roTYgoSkAex3Bt60l6H/c+m7rxq6g5ACQ7vsanDYWSr796q1uXaA7AD97BKIaoDCmJfRK+S9njeQAt+PT6a7sjQrQqAJDgVQDugDjPR0rcdGbLd8X0Wp3wvH8ACd6/KTY/0i6vt4mQa4eWSsAjjFGiNZeI49AjEvpDbLbMAABa/eUUKQGl9dRmxIBwPvmAGD5VdAgQuw7pMh4FDb8NLgAigwXTpHlFTEjM5ZFjhjUrABP5a4K2j2Wla41CGW+A/cKACNANWULd5JuS1ydR6ERAvYAk8lENft6wBm4tXcNJB9y+gB9n2mbuRE44aFLKrHN7mMoALpG+Ap+YSDEy5XeCSuWV/kAifRjycGrMSfGpnHY28uZqwDp6Lf6v1X8pzUgpNMaev0DAHroMxcA7MjNiUGVdF49+hwAHQcHgtG7L4oFi4KnNT61lQA3/VG1d0TKWddzr/JhGdUkABf/bs2KfYqmZ4NV1LrctQwAZow6CeDOEnXiVUPD6+lzagA+DkB5l4RYlLL6D38uDswoAEPzKSu/VJUXYY6mn+AgXKAAX2LopvUvXtR9wYWUpXLQBgDNx6vIXnMXWMA6uob9hNBeAORdn96Ziiw3NvD48ToVh68AQF/UBz7DuBklb1H2VPCuBgDXzB38TCnzrgped+nheV8DQKTy8usEyfEAAAAASUVORK5CYII=");
+}
+
+:root[data-theme='night'] {
+  color-scheme: dark;
 }
 
 *,

@@ -3,12 +3,9 @@ import { prefersReducedMotion } from '../../../styles/motion';
 import { getTheme, subscribeTheme, toggleTheme } from '../../../styles/theme';
 import type { ThemeMode } from '../../../styles/tokens';
 import type { GameComponentProps } from '../../registry';
-import { CS_GUESS_DATASET } from '../data';
+import { CS_GUESS_DATASET, getDefaultCsGuessData } from '../data';
 import {
   applyRoundOutcomeToStats,
-  buildDatasetIndex,
-  buildDisambiguatedLabels,
-  computeActivePool,
   restoreSavedRound,
   revealAnswer,
   startNewRound,
@@ -29,6 +26,23 @@ import { useVisualViewport } from './useVisualViewport';
 const RESTART_CONFIRM_MS = 3500;
 const WIN_MODAL_DELAY_MS = 580;
 const END_MODAL_DELAY_MS = 520;
+
+// Warm derived dataset indices during browser idle time when the module is prefetched,
+// preventing a synchronous CPU spike during the 3D-to-2D camera handoff.
+if (typeof window !== 'undefined') {
+  const win = window as Window & {
+    requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+  };
+  if (typeof win.requestIdleCallback === 'function') {
+    win.requestIdleCallback(() => {
+      getDefaultCsGuessData();
+    }, { timeout: 1000 });
+  } else {
+    window.setTimeout(() => {
+      getDefaultCsGuessData();
+    }, 50);
+  }
+}
 
 type ActiveModal = 'none' | 'settlement' | 'stats' | 'rules';
 
@@ -75,19 +89,8 @@ function ProgressTrack({ usedCount, maxGuesses, outcome }: ProgressTrackProps) {
 
 export default function CsGuessGame({ onExit }: GameComponentProps) {
   const storage = useMemo(() => createCsGuessStorage(), []);
-  const activePool = useMemo(
-    () => computeActivePool(CS_GUESS_DATASET, DEFAULT_POOL_CONFIG),
-    [],
-  );
-  const index = useMemo(() => buildDatasetIndex(CS_GUESS_DATASET), []);
-  const labels = useMemo(
-    () => buildDisambiguatedLabels(activePool.players, index),
-    [activePool.players, index],
-  );
-  const dataAsOfName = useMemo(() => {
-    const major = index.majorsById.get(CS_GUESS_DATASET.meta.dataAsOf);
-    return major ? major.name : CS_GUESS_DATASET.meta.dataAsOf;
-  }, [index]);
+  const preparedData = useMemo(() => getDefaultCsGuessData(), []);
+  const { activePool, labels, dataAsOfName } = preparedData;
 
   const [stats, setStats] = useState<GameStats>(() => storage.loadStats());
   const [round, setRound] = useState<RoundState>(() => {
@@ -97,6 +100,7 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
         existing,
         CS_GUESS_DATASET,
         DEFAULT_POOL_CONFIG,
+        preparedData,
       );
       if (restored) {
         return restored;
@@ -109,6 +113,8 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
       new Date(),
       Math.random,
       DEFAULT_POOL_CONFIG,
+      undefined,
+      preparedData,
     ).round;
   });
 
@@ -189,6 +195,7 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
         playerId,
         CS_GUESS_DATASET,
         DEFAULT_POOL_CONFIG,
+        preparedData,
       );
       if (!result.ok) {
         return;
@@ -217,14 +224,14 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
         }
       }
     },
-    [round, stats, activePool.players.length, storage, scheduleSettlementModal],
+    [round, stats, activePool.players.length, preparedData, storage, scheduleSettlementModal],
   );
 
   const handleRevealAnswer = useCallback(() => {
     if (round.outcome !== 'playing') {
       return;
     }
-    const revealed = revealAnswer(round, CS_GUESS_DATASET);
+    const revealed = revealAnswer(round, CS_GUESS_DATASET, preparedData);
     setConfirmingRestart(false);
     setRound(revealed);
 
@@ -240,7 +247,7 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
     storage.saveStats(nextStats);
     setLastWinStep(null);
     scheduleSettlementModal(END_MODAL_DELAY_MS);
-  }, [round, stats, activePool.players.length, storage, scheduleSettlementModal]);
+  }, [round, stats, activePool.players.length, preparedData, storage, scheduleSettlementModal]);
 
   const startFreshRound = useCallback(() => {
     clearScheduledModal();
@@ -251,13 +258,14 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
       Math.random,
       DEFAULT_POOL_CONFIG,
       new Set([round.targetId]),
+      preparedData,
     );
     setRound(fresh);
     setRoundVersion((v) => v + 1);
     setLastSubmittedIndex(null);
     setActiveModal('none');
     setConfirmingRestart(false);
-  }, [clearScheduledModal, stats.recentTargetIds, round.targetId]);
+  }, [clearScheduledModal, stats.recentTargetIds, round.targetId, preparedData]);
 
   const handleHeaderRestart = useCallback(() => {
     const needsConfirm = round.outcome === 'playing' && round.guessIds.length > 0;
@@ -292,7 +300,7 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
               aria-label="返回主页"
             >
               <IconBack className={styles.backIcon} />
-              <span>主页</span>
+              <span className={styles.backLabel}>主页</span>
             </button>
             <button
               type="button"
@@ -435,7 +443,7 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
         <RulesModal
           dataAsOfName={dataAsOfName}
           activePoolSize={activePool.players.length}
-          subpool1Teams={activePool.qualifyingTeamIds.size}
+          tier1Teams={activePool.qualifyingTeamIds.size}
           maxGuesses={DEFAULT_POOL_CONFIG.maxGuesses}
           onClose={() => openModalExclusive('none')}
         />

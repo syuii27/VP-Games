@@ -34,7 +34,7 @@ export function IconStats({ className }: IconProps) {
       aria-hidden="true"
     >
       <path
-        d="M3.5 14.5V9.5M9 14.5V4M14.5 14.5V7"
+        d="M3.5 14V9M9 14V4M14.5 14V6.8"
         stroke="currentColor"
         strokeWidth="1.75"
         strokeLinecap="round"
@@ -76,13 +76,13 @@ export function IconRestart({ className }: IconProps) {
       aria-hidden="true"
     >
       <path
-        d="M14.25 9A5.25 5.25 0 1 1 12.7 5.25"
+        d="M14.25 9.5A5.25 5.25 0 1 1 12.7 5.75"
         stroke="currentColor"
         strokeWidth="1.65"
         strokeLinecap="round"
       />
       <path
-        d="M12.9 2.75V5.55H10.1"
+        d="M12.9 3.25V6.05H10.1"
         stroke="currentColor"
         strokeWidth="1.65"
         strokeLinecap="round"
@@ -207,7 +207,7 @@ export function IconMoon({ className }: IconProps) {
       aria-hidden="true"
     >
       <path
-        d="M14.8 10.9A6.1 6.1 0 0 1 7.1 3.2A6.2 6.2 0 1 0 14.8 10.9Z"
+        d="M14.8 10.2A6.1 6.1 0 0 1 7.1 2.5A6.2 6.2 0 1 0 14.8 10.2Z"
         stroke="currentColor"
         strokeWidth="1.6"
         strokeLinecap="round"

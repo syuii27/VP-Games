@@ -509,6 +509,7 @@ function buildFloatingShelf(
   // 12 minimalist hour markers (cardinal ticks slightly larger for easy reading).
   const cardinalTickGeo = geos.track(new RoundedBoxGeometry(0.012, 0.024, 0.004, 1, 0.002));
   const minorPipGeo = geos.track(new THREE.CircleGeometry(0.007, 8));
+  const dialMarks: THREE.Mesh[] = [];
   for (let h = 0; h < 12; h++) {
     const angle = (h / 12) * Math.PI * 2;
     const radius = 0.122;
@@ -519,15 +520,20 @@ function buildFloatingShelf(
       tick.position.set(x, 0.21 + y, 0.06);
       tick.rotation.z = -angle;
       clockPivot.add(tick);
+      dialMarks.push(tick);
     } else {
       const pip = new THREE.Mesh(minorPipGeo, materials.slotBorder);
       pip.position.set(x, 0.21 + y, 0.06);
       clockPivot.add(pip);
+      dialMarks.push(pip);
     }
   }
 
   enableShadows(clockPivot, true, true);
   clockFace.castShadow = false;
+  for (const mark of dialMarks) {
+    mark.castShadow = false;
+  }
   shelfGroup.add(clockPivot);
 
   scene.add(shelfGroup);
@@ -906,25 +912,31 @@ function buildOpenNotebookEntry(
   leftPage.position.set(-pageW / 2, 0.012, 0);
   leftPageGroup.add(leftPage);
 
+  const flatPageDetails: THREE.Mesh[] = [];
+
   const headerBarGeo = geos.track(new RoundedBoxGeometry(0.64, 0.014, 0.085, 2, 0.004));
   const leftHeader = new THREE.Mesh(headerBarGeo, materials.boardFrame);
   leftHeader.position.set(-pageW / 2, 0.026, -0.39);
   leftPageGroup.add(leftHeader);
+  flatPageDetails.push(leftHeader);
 
   const avatarFrameGeo = geos.track(new RoundedBoxGeometry(0.28, 0.014, 0.3, 2, 0.005));
   const avatarCard = new THREE.Mesh(avatarFrameGeo, materials.pieceBlue);
   avatarCard.position.set(-pageW / 2 - 0.17, 0.026, -0.11);
   leftPageGroup.add(avatarCard);
+  flatPageDetails.push(avatarCard);
 
   const avatarHeadGeo = geos.track(new THREE.CylinderGeometry(0.05, 0.05, 0.01, 14));
   const avatarHead = new THREE.Mesh(avatarHeadGeo, materials.boardSurface);
   avatarHead.position.set(-pageW / 2 - 0.17, 0.036, -0.155);
   leftPageGroup.add(avatarHead);
+  flatPageDetails.push(avatarHead);
 
   const avatarBodyGeo = geos.track(new RoundedBoxGeometry(0.15, 0.01, 0.09, 2, 0.004));
   const avatarBody = new THREE.Mesh(avatarBodyGeo, materials.boardSurface);
   avatarBody.position.set(-pageW / 2 - 0.17, 0.036, -0.045);
   leftPageGroup.add(avatarBody);
+  flatPageDetails.push(avatarBody);
 
   const shortLineGeo = geos.track(new RoundedBoxGeometry(0.28, 0.012, 0.052, 2, 0.004));
   for (let i = 0; i < 3; i++) {
@@ -934,6 +946,7 @@ function buildOpenNotebookEntry(
     );
     line.position.set(-pageW / 2 + 0.17, 0.026, -0.21 + i * 0.105);
     leftPageGroup.add(line);
+    flatPageDetails.push(line);
   }
 
   const wideLineGeo = geos.track(new RoundedBoxGeometry(0.62, 0.012, 0.055, 2, 0.004));
@@ -941,6 +954,7 @@ function buildOpenNotebookEntry(
     const line = new THREE.Mesh(wideLineGeo, materials.slotRecessed);
     line.position.set(-pageW / 2, 0.026, 0.16 + i * 0.13);
     leftPageGroup.add(line);
+    flatPageDetails.push(line);
   }
   liftGroup.add(leftPageGroup);
 
@@ -955,6 +969,7 @@ function buildOpenNotebookEntry(
   const rightHeader = new THREE.Mesh(headerBarGeo, materials.slotRecessed);
   rightHeader.position.set(pageW / 2, 0.026, -0.39);
   rightPageGroup.add(rightHeader);
+  flatPageDetails.push(rightHeader);
 
   const tileGeo = geos.track(new RoundedBoxGeometry(0.115, 0.016, 0.125, 2, 0.004));
   const cluePattern: ReadonlyArray<ReadonlyArray<'miss' | 'near' | 'hit'>> = [
@@ -983,6 +998,7 @@ function buildOpenNotebookEntry(
       const tile = new THREE.Mesh(tileGeo, mat);
       tile.position.set(gridStartX + c * colSpacing, 0.027, gridStartZ + r * rowSpacing);
       rightPageGroup.add(tile);
+      flatPageDetails.push(tile);
     }
   }
   liftGroup.add(rightPageGroup);
@@ -991,6 +1007,7 @@ function buildOpenNotebookEntry(
   const gutter = new THREE.Mesh(gutterGeo, materials.borderSubtle);
   gutter.position.set(0, coverThickness + stackHeight + 0.01, 0);
   liftGroup.add(gutter);
+  flatPageDetails.push(gutter);
 
   const ribbonShape = new THREE.Shape();
   ribbonShape.moveTo(-0.075, 0);
@@ -1046,6 +1063,11 @@ function buildOpenNotebookEntry(
   enableShadows(root, true, true);
   contactShadow.castShadow = false;
   contactShadow.receiveShadow = false;
+  // Flat 1cm page markings sit flush on top of pages and cast no visible shadows;
+  // skipping them trims ~30 redundant meshes from the shadow depth pass.
+  for (const detail of flatPageDetails) {
+    detail.castShadow = false;
+  }
 
   scene.add(root);
 

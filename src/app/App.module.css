@@ -47,12 +47,12 @@
 }
 
 .gameLayerEntering {
-  animation: gameLayerIn 320ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
+  animation: gameLayerIn 240ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
 }
 
 .gameLayerExiting {
   pointer-events: none;
-  animation: gameLayerOut 300ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
+  animation: gameLayerOut 220ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
 }
 
 .loadingSurface {

@@ -11,7 +11,14 @@ import {
   buildDatasetIndex,
   computeActivePool,
   computeEffectiveRecentCap,
+  type ActivePoolResult,
+  type DatasetIndex,
 } from './pool';
+
+export interface PreparedDataset {
+  readonly activePool: ActivePoolResult;
+  readonly index: DatasetIndex;
+}
 
 export type Rng = () => number;
 export type RoundOutcome = 'playing' | 'won' | 'lost' | 'revealed';
@@ -167,8 +174,9 @@ export function startNewRound(
   rng: Rng,
   config: PoolConfig = DEFAULT_POOL_CONFIG,
   extraExcludeIds?: ReadonlySet<string>,
+  prepared?: PreparedDataset,
 ): { readonly round: RoundState; readonly saved: SavedRound } {
-  const activePool = computeActivePool(dataset, config);
+  const activePool = prepared?.activePool ?? computeActivePool(dataset, config);
   const targetId = selectNextTargetId(
     activePool.playerIds,
     recentTargetIds,
@@ -202,12 +210,13 @@ export function submitGuess(
   guessId: string,
   dataset: RosterDataset,
   config: PoolConfig = DEFAULT_POOL_CONFIG,
+  prepared?: PreparedDataset,
 ): SubmitGuessResult {
   if (round.outcome !== 'playing') {
     return { ok: false, error: 'round-finished', round };
   }
 
-  const activePool = computeActivePool(dataset, config);
+  const activePool = prepared?.activePool ?? computeActivePool(dataset, config);
   if (!activePool.playerIdSet.has(guessId)) {
     return { ok: false, error: 'not-in-pool', round };
   }
@@ -216,7 +225,7 @@ export function submitGuess(
     return { ok: false, error: 'duplicate-guess', round };
   }
 
-  const index = buildDatasetIndex(dataset);
+  const index = prepared?.index ?? buildDatasetIndex(dataset);
   const guessPlayer = index.playersById.get(guessId);
   const targetPlayer = index.playersById.get(round.targetId);
   if (!guessPlayer || !targetPlayer) {
@@ -256,11 +265,12 @@ export function submitGuess(
 export function revealAnswer(
   round: RoundState,
   dataset: RosterDataset,
+  prepared?: PreparedDataset,
 ): RoundState {
   if (round.outcome !== 'playing') {
     return round;
   }
-  const index = buildDatasetIndex(dataset);
+  const index = prepared?.index ?? buildDatasetIndex(dataset);
   const targetPlayer = index.playersById.get(round.targetId);
   if (!targetPlayer) {
     throw new Error(`Unknown target id: "${round.targetId}"`);
@@ -330,6 +340,7 @@ export function restoreSavedRound(
   saved: SavedRound,
   dataset: RosterDataset,
   config: PoolConfig = DEFAULT_POOL_CONFIG,
+  prepared?: PreparedDataset,
 ): RoundState | null {
   if (saved.dataAsOf !== dataset.meta.dataAsOf) {
     return null;
@@ -341,7 +352,7 @@ export function restoreSavedRound(
     return null;
   }
 
-  const activePool = computeActivePool(dataset, config);
+  const activePool = prepared?.activePool ?? computeActivePool(dataset, config);
   if (!activePool.playerIdSet.has(saved.targetId)) {
     return null;
   }
@@ -358,7 +369,7 @@ export function restoreSavedRound(
     seenGuesses.add(guessId);
   }
 
-  const index = buildDatasetIndex(dataset);
+  const index = prepared?.index ?? buildDatasetIndex(dataset);
   const targetPlayer = index.playersById.get(saved.targetId);
   if (!targetPlayer || compareCalendarDates(saved.startDate, targetPlayer.birthDate) < 0) {
     return null;

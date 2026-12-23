@@ -17,6 +17,11 @@ export interface SearchCandidatesOptions {
   readonly includeAllWhenEmpty?: boolean;
 }
 
+export interface HighlightRange {
+  readonly start: number;
+  readonly end: number;
+}
+
 /**
  * Normalizes text for case-insensitive, diacritic-insensitive matching (Unicode NFKD).
  */
@@ -26,6 +31,94 @@ export function normalizeSearchText(input: string): string {
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase()
     .trim();
+}
+
+/**
+ * Finds the UTF-16 slice [start, end) in `label` matching `query` using the same
+ * case-insensitive, NFKD diacritic-insensitive, and space-tolerant rules as candidate search.
+ */
+export function findHighlightRange(
+  label: string,
+  query: string,
+): HighlightRange | null {
+  const normalizedQuery = normalizeSearchText(query);
+  if (!normalizedQuery) {
+    return null;
+  }
+
+  interface NormalizedCharEntry {
+    readonly ch: string;
+    readonly origStart: number;
+    readonly origEnd: number;
+  }
+
+  const entries: NormalizedCharEntry[] = [];
+  let cursor = 0;
+  while (cursor < label.length) {
+    const codePoint = label.codePointAt(cursor);
+    if (codePoint === undefined) {
+      break;
+    }
+    const unitLen = codePoint > 0xffff ? 2 : 1;
+    const rawUnit = label.slice(cursor, cursor + unitLen);
+    const cleaned = rawUnit
+      .normalize('NFKD')
+      .replace(/\p{Diacritic}/gu, '')
+      .toLowerCase();
+    for (const ch of cleaned) {
+      entries.push({ ch, origStart: cursor, origEnd: cursor + unitLen });
+    }
+    cursor += unitLen;
+  }
+
+  const extendOverTrailingDiacritics = (end: number): number => {
+    let next = end;
+    while (next < label.length) {
+      const cp = label.codePointAt(next);
+      if (cp === undefined) {
+        break;
+      }
+      const len = cp > 0xffff ? 2 : 1;
+      if (!/\p{Diacritic}/u.test(label.slice(next, next + len))) {
+        break;
+      }
+      next += len;
+    }
+    return next;
+  };
+
+  const normalizedLabel = entries.map((e) => e.ch).join('');
+  const directIdx = normalizedLabel.indexOf(normalizedQuery);
+  if (directIdx !== -1) {
+    const first = entries[directIdx];
+    const last = entries[directIdx + normalizedQuery.length - 1];
+    if (first && last) {
+      return {
+        start: first.origStart,
+        end: extendOverTrailingDiacritics(last.origEnd),
+      };
+    }
+  }
+
+  const compactQuery = normalizedQuery.replace(/\s+/g, '');
+  if (!compactQuery) {
+    return null;
+  }
+  const compactEntries = entries.filter((e) => !/\s/.test(e.ch));
+  const compactLabel = compactEntries.map((e) => e.ch).join('');
+  const compactIdx = compactLabel.indexOf(compactQuery);
+  if (compactIdx !== -1) {
+    const first = compactEntries[compactIdx];
+    const last = compactEntries[compactIdx + compactQuery.length - 1];
+    if (first && last) {
+      return {
+        start: first.origStart,
+        end: extendOverTrailingDiacritics(last.origEnd),
+      };
+    }
+  }
+
+  return null;
 }
 
 function getTeamShortLabel(player: Player, index: DatasetIndex): string {

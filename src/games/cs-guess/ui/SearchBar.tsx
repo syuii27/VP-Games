@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  findHighlightRange,
   normalizeSearchText,
   searchCandidates,
   type CandidateOption,
@@ -38,19 +39,15 @@ const INVALID_SHAKE_MS = 300;
 const MAX_VISIBLE_OPTIONS = 40;
 
 function renderHighlightedLabel(label: string, rawQuery: string): ReactNode {
-  const q = rawQuery.trim();
-  if (!q) return label;
-  const lowerLabel = label.toLowerCase();
-  const lowerQ = q.toLowerCase();
-  const idx = lowerLabel.indexOf(lowerQ);
-  if (idx === -1) {
+  const range = findHighlightRange(label, rawQuery);
+  if (!range) {
     return label;
   }
   return (
     <>
-      {label.slice(0, idx)}
-      <strong className={styles.matchMark}>{label.slice(idx, idx + q.length)}</strong>
-      {label.slice(idx + q.length)}
+      {label.slice(0, range.start)}
+      <strong className={styles.matchMark}>{label.slice(range.start, range.end)}</strong>
+      {label.slice(range.end)}
     </>
   );
 }

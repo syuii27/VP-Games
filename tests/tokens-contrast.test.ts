@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { resolveInitialTheme } from '../src/styles/theme';
 import {
   MOTION_TOKENS,
   THEME_PALETTES,
@@ -125,5 +126,56 @@ describe('motion token synchronization with reduced-motion preference', () => {
     expect(props.get('--motion-press')).toBe(`${MOTION_TOKENS.pressMs}ms`);
     expect(props.get('--motion-transition')).toBe(`${MOTION_TOKENS.transitionMs}ms`);
     expect(props.get('--motion-invalid')).toBe(`${MOTION_TOKENS.invalidMs}ms`);
+  });
+
+  it('syncs color-scheme (only light / dark), backdrop color, and meta tags on theme updates', () => {
+    const props = new Map<string, string>();
+    const metaValues = new Map<string, string>();
+    const styleObj = {
+      colorScheme: '',
+      backgroundColor: '',
+      setProperty(name: string, value: string) {
+        props.set(name, value);
+      },
+    };
+    const el = {
+      dataset: { reducedMotion: 'false' } as Record<string, string | undefined>,
+      style: styleObj,
+      ownerDocument: {
+        querySelector(selector: string) {
+          return {
+            setAttribute(_attr: string, value: string) {
+              metaValues.set(selector, value);
+            },
+          };
+        },
+      },
+    } as unknown as HTMLElement;
+
+    applyThemeTokens('day', el);
+    expect(el.dataset.theme).toBe('day');
+    expect(styleObj.colorScheme).toBe('only light');
+    expect(styleObj.backgroundColor).toBe(THEME_PALETTES.day['env-backdrop']);
+    expect(metaValues.get('meta[name="color-scheme"]')).toBe('only light');
+    expect(metaValues.get('meta[name="theme-color"]')).toBe(
+      THEME_PALETTES.day['env-backdrop'],
+    );
+
+    applyThemeTokens('night', el);
+    expect(el.dataset.theme).toBe('night');
+    expect(styleObj.colorScheme).toBe('dark');
+    expect(styleObj.backgroundColor).toBe(THEME_PALETTES.night['env-backdrop']);
+    expect(metaValues.get('meta[name="color-scheme"]')).toBe('dark');
+    expect(metaValues.get('meta[name="theme-color"]')).toBe(
+      THEME_PALETTES.night['env-backdrop'],
+    );
+  });
+
+  it('resolves initial theme from explicit stored preference or system prefers-color-scheme', () => {
+    expect(resolveInitialTheme(null, false)).toBe('day');
+    expect(resolveInitialTheme(null, true)).toBe('night');
+    expect(resolveInitialTheme('invalid', true)).toBe('night');
+    expect(resolveInitialTheme('day', true)).toBe('day');
+    expect(resolveInitialTheme('night', false)).toBe('night');
   });
 });

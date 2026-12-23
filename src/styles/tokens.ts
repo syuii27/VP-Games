@@ -195,7 +195,14 @@ export function applyThemeTokens(
           typeof window.matchMedia === 'function' &&
           window.matchMedia(REDUCED_MOTION_MEDIA_QUERY).matches;
   applyMotionTokens(reduced, root);
+  const colorScheme = theme === 'night' ? 'dark' : 'only light';
   root.dataset.theme = theme;
+  root.style.colorScheme = colorScheme;
+  root.style.backgroundColor = palette['env-backdrop'];
+  const colorSchemeMeta = root.ownerDocument?.querySelector('meta[name="color-scheme"]');
+  if (colorSchemeMeta) {
+    colorSchemeMeta.setAttribute('content', colorScheme);
+  }
   const themeColorMeta = root.ownerDocument?.querySelector('meta[name="theme-color"]');
   if (themeColorMeta) {
     themeColorMeta.setAttribute('content', palette['env-backdrop']);

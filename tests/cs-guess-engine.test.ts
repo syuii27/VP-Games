@@ -8,6 +8,7 @@ import {
   computeEffectiveRecentCap,
   createEmptyStats,
   evaluateGuess,
+  findHighlightRange,
   getWinRate,
   normalizeSearchText,
   parseCalendarDate,
@@ -252,9 +253,27 @@ describe('8-column guess evaluation', () => {
 });
 
 describe('search normalization and multi-tier disambiguation', () => {
-  it('normalizes case and Unicode NFKD diacritics', () => {
+  it('normalizes case and Unicode NFKD diacritics and highlights matching slices', () => {
     expect(normalizeSearchText('Éclair')).toBe('eclair');
     expect(normalizeSearchText('  NiKo ')).toBe('niko');
+    expect(findHighlightRange('Éclair（以色列）', 'eclair')).toEqual({
+      start: 0,
+      end: 6,
+    });
+    expect(findHighlightRange('e\u0301clair', 'e')).toEqual({
+      start: 0,
+      end: 2,
+    });
+    expect(findHighlightRange('NiKo（波黑）', 'ik')).toEqual({
+      start: 1,
+      end: 3,
+    });
+    expect(findHighlightRange('f0rest', 'f0 re')).toEqual({
+      start: 0,
+      end: 4,
+    });
+    expect(findHighlightRange('SniperX', '')).toBeNull();
+    expect(findHighlightRange('SniperX', 'zzz')).toBeNull();
   });
 
   it('disambiguates by country, then team shortName, then birth year', () => {

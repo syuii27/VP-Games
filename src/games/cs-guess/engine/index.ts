@@ -57,9 +57,11 @@ export {
 export {
   buildDisambiguatedLabels,
   findDisambiguationCollisions,
+  findHighlightRange,
   normalizeSearchText,
   searchCandidates,
   type CandidateOption,
   type DisambiguationCollision,
+  type HighlightRange,
   type SearchCandidatesOptions,
 } from './search';

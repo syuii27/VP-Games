@@ -21,8 +21,8 @@ import { getTheme } from '../styles/theme';
 import styles from './App.module.css';
 import { formatHashRoute, parseHashRoute, type AppRoute } from './router';
 
-const GAME_ENTER_DISSOLVE_MS = 320;
-const GAME_EXIT_DISSOLVE_MS = 300;
+const GAME_ENTER_DISSOLVE_MS = 240;
+const GAME_EXIT_DISSOLVE_MS = 220;
 
 type GameModule = { default: ComponentType<GameComponentProps> };
 type GameLayerPhase = 'hidden' | 'entering' | 'open' | 'exiting';
@@ -70,12 +70,12 @@ function scheduleIdleWork(task: () => void): () => void {
     cancelIdleCallback?: (id: number) => void;
   };
   if (typeof win.requestIdleCallback === 'function') {
-    const id = win.requestIdleCallback(task, { timeout: 2000 });
+    const id = win.requestIdleCallback(task, { timeout: 800 });
     return () => {
       win.cancelIdleCallback?.(id);
     };
   }
-  const timer = window.setTimeout(task, 500);
+  const timer = window.setTimeout(task, 180);
   return () => {
     window.clearTimeout(timer);
   };

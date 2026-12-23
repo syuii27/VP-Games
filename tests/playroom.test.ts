@@ -77,6 +77,14 @@ describe('playroom 3D scene builder', () => {
       const lights = built.scene.children.filter((obj) => obj instanceof THREE.Light);
       expect(lights.some((l) => l instanceof THREE.DirectionalLight)).toBe(true);
       expect(lights.some((l) => l instanceof THREE.HemisphereLight)).toBe(true);
+
+      // Flat notebook page markings skip shadow casting while structural covers/pages cast shadows.
+      const notebookRig = built.entries.get('notebook-cs-guess');
+      expect(notebookRig).toBeDefined();
+      const casters = notebookRig!.pickTargets.filter((obj) => obj.castShadow);
+      const nonCasters = notebookRig!.pickTargets.filter((obj) => !obj.castShadow);
+      expect(casters.length).toBeGreaterThan(0);
+      expect(nonCasters.length).toBeGreaterThanOrEqual(25);
     } finally {
       built.dispose();
     }

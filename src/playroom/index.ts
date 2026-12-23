@@ -70,11 +70,11 @@ interface CameraTransition {
 const TAP_DRAG_THRESHOLD_PX = 10;
 const SETTLE_EPSILON = 0.0005;
 const MIN_OVERLAY_TOUCH_PX = 48;
-const FOCUS_GLIDE_DURATION_SEC = 0.56;
-const FOCUS_HANDOFF_PROGRESS = 0.44;
-const RETURN_GLIDE_DURATION_SEC = 0.54;
-const RETURN_OVERLAY_REVEAL_PROGRESS = 0.64;
-const FOCUS_SAFETY_TIMEOUT_MS = 650;
+const FOCUS_GLIDE_DURATION_SEC = 0.42;
+const FOCUS_HANDOFF_PROGRESS = 0.72;
+const RETURN_GLIDE_DURATION_SEC = 0.44;
+const RETURN_OVERLAY_REVEAL_PROGRESS = 0.62;
+const FOCUS_SAFETY_TIMEOUT_MS = 550;
 
 // Critically-damped spring constants for smooth clay-toy prop feel (zero harsh bounce).
 const PROP_SPRING_STIFFNESS = 140;
@@ -130,8 +130,8 @@ function renderThemeIconSvg(theme: ThemeMode): string {
     // Sun icon indicates switching back to day mode.
     return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>';
   }
-  // Crescent moon icon indicates switching to warm lamp night mode.
-  return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 14.8A8.4 8.4 0 0 1 9.2 3.6a8.5 8.5 0 1 0 11.2 11.2Z"/></svg>';
+  // Crescent moon icon indicates switching to warm lamp night mode (optically centered).
+  return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 14.0A8.4 8.4 0 0 1 9.2 2.8a8.5 8.5 0 1 0 11.2 11.2Z"/></svg>';
 }
 
 function buildThemeToggleButton(
@@ -392,7 +392,12 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   let rafId: number | null = null;
   let lastFrameTime = 0;
   let renderedFrames = 0;
+  let shadowDirty = true;
   let clockTimerId: number | null = null;
+
+  const markShadowDirty = (): void => {
+    shadowDirty = true;
+  };
 
   const setOverlayVisible = (visible: boolean): void => {
     const hiddenCls = styles.overlayLayerHidden;
@@ -591,6 +596,8 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
 
   const stepAndRender = (dt: number, snap: boolean): boolean => {
     let needsMoreFrames = false;
+    let anyCasterMoved = false;
+    const hadActiveTransition = activeTransition !== null;
 
     // 1. Update camera: either deterministic smooth transition glide or damped micro-tilt.
     if (activeTransition) {
@@ -606,6 +613,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
           setOverlayVisible(true);
         }
         activeTransition = null;
+        markShadowDirty();
       } else {
         activeTransition.elapsedSec += dt;
         const rawProgress = Math.min(1, activeTransition.elapsedSec / activeTransition.durationSec);
@@ -637,6 +645,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
           currentCamPos.copy(activeTransition.toPos);
           currentCamTarget.copy(activeTransition.toTarget);
           activeTransition = null;
+          markShadowDirty();
         }
       }
     } else {
@@ -704,6 +713,8 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     // 2. Damp interactive entry rigs (hover / focus / press).
     for (const binding of overlayBindings) {
       const { rig } = binding;
+      const prevHover = rig.hoverAmount;
+      const prevPress = rig.pressAmount;
       const targetHover = focusedEntryId ? 0 : binding.hovered || binding.focused ? 1 : 0;
       const targetPress = focusedEntryId ? 0 : binding.pressed ? 1 : 0;
 
@@ -729,11 +740,20 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
           rig.pressAmount = targetPress;
         }
       }
+      if (
+        Math.abs(rig.hoverAmount - prevHover) > 0.0001 ||
+        Math.abs(rig.pressAmount - prevPress) > 0.0001
+      ) {
+        anyCasterMoved = true;
+      }
       applyEntryRigTransforms(rig);
     }
 
     // 3. Step tactile spring & hover/press states on desk lamp, potted plant, and shelf props.
     for (const prop of built.placeholders) {
+      const prevHover = prop.hoverAmount;
+      const prevPress = prop.pressAmount;
+      const prevSpring = prop.spring.value;
       const targetHover = focusedEntryId || reducedMotion ? 0 : prop.hovered ? 1 : 0;
       const targetPress = focusedEntryId || reducedMotion ? 0 : prop.pressed ? 1 : 0;
 
@@ -758,7 +778,24 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
           prop.pressAmount = targetPress;
         }
       }
+      if (
+        Math.abs(prop.hoverAmount - prevHover) > 0.0001 ||
+        Math.abs(prop.pressAmount - prevPress) > 0.0001 ||
+        Math.abs(prop.spring.value - prevSpring) > 0.0001
+      ) {
+        anyCasterMoved = true;
+      }
       applyPlaceholderTransforms(prop);
+    }
+
+    // Skip expensive 1024x1024 shadow map rebuilds during pure camera glides/micro-tilt;
+    // shadow maps refresh only when lighting/clock changes, props move at rest, or a glide lands.
+    if (anyCasterMoved && !hadActiveTransition && !activeTransition) {
+      shadowDirty = true;
+    }
+    if (shadowDirty) {
+      renderer.shadowMap.needsUpdate = true;
+      shadowDirty = false;
     }
 
     renderer.render(built.scene, camera);
@@ -776,6 +813,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
       window.cancelAnimationFrame(rafId);
       rafId = null;
     }
+    lastFrameTime = 0;
     stage.dataset.renderState = 'idle';
     stage.dataset.renderCount = String(renderedFrames);
   };
@@ -785,20 +823,25 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
       return;
     }
     stage.dataset.renderState = 'active';
-    lastFrameTime = performance.now();
+    lastFrameTime = 0;
     const tick = (now: number): void => {
       rafId = null;
       if (disposed || paused || contextLost) {
+        lastFrameTime = 0;
         stage.dataset.renderState = 'idle';
         stage.dataset.renderCount = String(renderedFrames);
         return;
       }
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+      const dt =
+        lastFrameTime === 0
+          ? 1 / 60
+          : Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
       lastFrameTime = now;
       const keepGoing = stepAndRender(dt, reducedMotion);
       if (keepGoing) {
         rafId = window.requestAnimationFrame(tick);
       } else {
+        lastFrameTime = 0;
         stage.dataset.renderState = 'idle';
         stage.dataset.renderCount = String(renderedFrames);
       }
@@ -822,6 +865,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     activeTheme = next;
     themeToggle.sync(next);
     built.applyTheme(next);
+    markShadowDirty();
     if (!disposed && !paused && !contextLost) {
       renderImmediate(false);
       scheduleFrame();
@@ -837,6 +881,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   onContextRestoredHandler = () => {
     if (!disposed && !paused) {
       built.updateClock(new Date());
+      markShadowDirty();
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(viewportWidth, viewportHeight, false);
       renderImmediate(true);
@@ -1250,6 +1295,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
         return;
       }
       built.updateClock(new Date());
+      markShadowDirty();
       renderImmediate(false);
       scheduleNextClockTick();
     }, Math.max(250, msUntilNextMinute));
@@ -1258,6 +1304,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   const onVisibilityChange = (): void => {
     if (document.visibilityState === 'visible' && !disposed && !paused && !contextLost) {
       built.updateClock(new Date());
+      markShadowDirty();
       renderImmediate(false);
       scheduleNextClockTick();
     } else if (document.visibilityState !== 'visible') {
@@ -1324,6 +1371,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
       }
       paused = false;
       built.updateClock(new Date());
+      markShadowDirty();
       const wasFocused = focusedEntryId !== null;
       focusedEntryId = null;
       targetTiltX = 0;
