@@ -807,7 +807,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
       applyPlaceholderTransforms(prop);
     }
 
-    // Refresh shadow map only when lighting/clock changes or an actual shadow-casting prop moves;
+    // Refresh shadow map only when lighting changes or an actual shadow-casting prop moves;
     // never skip while a caster moves, preventing stale self-shadows during transitions.
     if (anyShadowCasterMoved) {
       shadowDirty = true;
@@ -906,9 +906,13 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   };
 
   onContextRestoredHandler = () => {
-    if (!disposed && !paused) {
+    if (disposed) {
+      return;
+    }
+    // Three.js restores shadowMap.needsUpdate = false on context restore, so mark dirty even while paused.
+    markShadowDirty();
+    if (!paused) {
       built.updateClock(new Date());
-      markShadowDirty();
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(viewportWidth, viewportHeight, false);
       renderImmediate(true);
@@ -1160,6 +1164,13 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   const onStagePointerMove = (e: PointerEvent): void => {
     if (e.pointerType === 'mouse') {
       if (reducedMotion) {
+        if (!focusedEntryId && !activeTransition && activeDragPointerId === null) {
+          applyHoveredPlaceholder(
+            e.target === renderer.domElement
+              ? pickPlaceholderAtClientPoint(e.clientX, e.clientY)
+              : null,
+          );
+        }
         return;
       }
       updateTiltFromClientPoint(e.clientX, e.clientY);
@@ -1168,7 +1179,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
       pendingHoverOnCanvas = !focusedEntryId && e.target === renderer.domElement;
       pendingHoverDirty = true;
       scheduleFrame();
-    } else if (activeDragPointerId === e.pointerId) {
+    } else if (activeDragPointerId === e.pointerId && !reducedMotion) {
       const dx = (e.clientX - canvasDownX) / Math.max(120, viewportWidth * 0.45);
       const dy = (e.clientY - canvasDownY) / Math.max(120, viewportHeight * 0.45);
       targetTiltX = THREE.MathUtils.clamp(-dx, -1, 1);

@@ -1178,7 +1178,7 @@ function createThemeLights(theme: ThemeMode): LightRigBundle {
     spotLight.castShadow = true;
     spotLight.shadow.mapSize.set(shadowSize, shadowSize);
     spotLight.shadow.camera.near = 0.25;
-    spotLight.shadow.camera.far = 5.5;
+    spotLight.shadow.camera.far = 9.2;
     spotLight.shadow.bias = -0.0006;
     spotLight.shadow.normalBias = 0.02;
     spotLight.shadow.radius = 3.5;

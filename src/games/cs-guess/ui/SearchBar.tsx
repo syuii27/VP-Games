@@ -81,7 +81,7 @@ export function SearchBar({
   const shakeRafRef = useRef<number | null>(null);
   const shakeTimerRef = useRef<number | null>(null);
   const composingRef = useRef(false);
-  const compositionEndAtRef = useRef(0);
+  const compositionEndAtRef = useRef(Number.NEGATIVE_INFINITY);
 
   const candidates = useMemo<readonly CandidateOption[]>(
     () => searchCandidates(query, pool, guessedIds, labels),
@@ -214,7 +214,7 @@ export function SearchBar({
       return;
     }
 
-    if (event.key === 'Escape') {
+    if (event.key === 'Escape' || event.key === 'Tab') {
       setIsOpen(false);
       return;
     }
@@ -310,7 +310,8 @@ export function SearchBar({
       className={styles.root}
       ref={containerRef}
       onBlur={(event) => {
-        if (!containerRef.current?.contains(event.relatedTarget as Node | null)) {
+        const next = event.relatedTarget as Node | null;
+        if (next && !containerRef.current?.contains(next)) {
           setIsOpen(false);
         }
       }}

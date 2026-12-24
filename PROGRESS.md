@@ -16,7 +16,7 @@
 完成全库多维度审查与按极简原则筛选后的两批针对性修复及性能优化：
 
 - 应用容错、交互修复与线上缓存（`public/_headers`、`vite.config.ts`、`src/app/App.tsx`、`App.module.css`、`src/games/cs-guess/storage.ts`、`ui/SearchBar.tsx`、`SearchBar.module.css`、`Modals.tsx`、`useVisualViewport.ts`、`CsGuessGame.module.css`、`package.json`、`README.md`、`docs/architecture.md`、`docs/game-cs-guess.md`）：新增 `/assets/*` `immutable` 缓存头与 `vendor-react`/`vendor-three` 拆包（直达 `/friberg` 不预加载 Three.js）；补游戏层 `GameErrorBoundary` 与失败清理 `lazyComponentCache`、退出重入早退与仅在过渡期启用 `.gameLayer` `will-change`；输入字号调整为 `16px` 防 iOS Safari 自动放大破坏软键盘适配，`useVisualViewport` 增加浅相等早退；修复 `SearchBar` Tab 穿透/失焦收起/Safari IME 选词回车与激活项边框、修复 `ModalShell` `onClose` 依赖抢焦点与遮罩划选误关、移除 `storage.ts` 写入探针、修正 `.notebook::before` 颗粒层级；对齐 `engines.node` 至 `22.12+` 与文档 UI 现状。
-- 3D 渲染精简与交互边界修复（`src/playroom/renderer.ts`、`sceneBuilder.ts`、`index.ts`）：改用 `THREE.PCFShadowMap` 消除 Three.js 0.188 废弃警告；降低微米级装饰与拱窗/叶片冗余分段将全场景三角面由 27,534 降至 13,403（-51.3%）且保留大件圆角外观；关闭钟表指针阴影并移除钟表走字与 `resume()` 的无条件阴影重绘、夜间跳过聚光灯背面搁板阴影更新、收紧昼夜阴影视锥并在粗指针移动端使用 `512×512` 阴影；修复 `lostpointercapture`、`onContextLost` 交互态清理、多指触控隔离、`resume()` 清理挂起 focus Promise、后台标签时钟守卫及 `reducedMotion` 空转重绘。
+- 3D 渲染精简与交互边界修复（`src/playroom/renderer.ts`、`sceneBuilder.ts`、`index.ts`）：改用 `THREE.PCFShadowMap` 消除 Three.js 0.188 废弃警告；降低微米级装饰与拱窗/叶片冗余分段将全场景三角面由 27,534 降至 13,403（-51.3%）且保留大件圆角外观；关闭钟表指针阴影并移除钟表走字与 `resume()` 的无条件阴影重绘（保留后台上下文恢复标脏）、夜间跳过聚光灯背面搁板阴影更新、收紧日间阴影视锥并在粗指针移动端使用 `512×512` 阴影；修复 `lostpointercapture`、`onContextLost` 交互态清理、多指触控隔离、`resume()` 清理挂起 focus Promise、后台标签时钟守卫及 `reducedMotion` 空转重绘。
 
 ## 下一步
 

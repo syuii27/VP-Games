@@ -46,7 +46,7 @@
 ## WebGL 生命周期与降级
 
 - renderer 为模块单例，整页只创建一次；React 组件只负责挂载与卸载其 canvas，避免 StrictMode 双挂载与移动端 WebGL context 数量上限导致重复创建。
-- 按需渲染：仅在动画、过渡或交互期间运行渲染循环，静止时不重绘；阴影贴图关闭每帧自动更新（`shadowMap.autoUpdate = false`），仅在光源/时钟变化或投射阴影的物体位移时按需刷新；进入 2D 游戏后暂停循环并保留 canvas，返回主页直接恢复。
+- 按需渲染：仅在动画、过渡或交互期间运行渲染循环，静止时不重绘；阴影贴图关闭每帧自动更新（`shadowMap.autoUpdate = false`），仅在光源变化、上下文恢复或投射阴影的物体位移时按需刷新；进入 2D 游戏后暂停循环并保留 canvas，返回主页直接恢复。
 - devicePixelRatio 上限为 2；只用单一主光源投射阴影（日间方向光 / 夜间台灯聚光灯），配合接触阴影与烘焙或伪 AO，不启用实时 SSAO 后处理。
 - 阶段一几何体用程序化方式生成（如 `RoundedBoxGeometry`），不引入 glTF 资源管线；以后若引入 glTF，按 mesh 名重新绑定语义材质，不沿用模型自带颜色。
 - 处理 `webglcontextlost` 与 `webglcontextrestored`；WebGL 不可用或 context 创建失败时，显示同色板的静态 2D 入口，仍可进入游戏。
