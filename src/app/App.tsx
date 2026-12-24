@@ -19,7 +19,7 @@ import type { PlayroomController } from '../playroom';
 import { prefersReducedMotion } from '../styles/motion';
 import { getTheme } from '../styles/theme';
 import styles from './App.module.css';
-import { formatHashRoute, parseHashRoute, type AppRoute } from './router';
+import { formatRoutePath, parseLocationRoute, type AppRoute } from './router';
 
 const GAME_ENTER_DISSOLVE_MS = 240;
 const GAME_EXIT_DISSOLVE_MS = 220;
@@ -82,10 +82,10 @@ function scheduleIdleWork(task: () => void): () => void {
 }
 
 export function App() {
-  const initialRoute = useMemo(() => parseHashRoute(window.location.hash), []);
+  const initialRoute = useMemo(() => parseLocationRoute(window.location), []);
 
   const [route, setRoute] = useState<AppRoute>(initialRoute);
-  // Keep playroom unmounted on direct #/<gameId> visits so Three.js is not fetched upfront.
+  // Keep playroom unmounted on direct /<slug> visits so Three.js is not fetched upfront.
   const [playroomEnabled, setPlayroomEnabled] = useState<boolean>(
     initialRoute.view === 'home',
   );
@@ -159,15 +159,25 @@ export function App() {
     timerIdsRef.current.push(id);
   }, []);
 
-  const syncHash = useCallback((next: AppRoute): void => {
-    const nextHash = formatHashRoute(next);
-    if (window.location.hash !== nextHash) {
-      window.location.hash = nextHash;
+  const syncLocation = useCallback((next: AppRoute, mode: 'push' | 'replace' = 'push'): void => {
+    const nextPath = formatRoutePath(next);
+    if (window.location.pathname === nextPath && window.location.hash === '') {
+      return;
+    }
+    if (mode === 'replace') {
+      window.history.replaceState(null, '', nextPath);
+    } else {
+      window.history.pushState(null, '', nextPath);
     }
   }, []);
 
+  // Normalize unknown paths, trailing slashes, and legacy #/<id> links on initial entry.
+  useEffect(() => {
+    syncLocation(initialRoute, 'replace');
+  }, [initialRoute, syncLocation]);
+
   const enterGame = useCallback(
-    async (gameId: string, updateHash: boolean): Promise<void> => {
+    async (gameId: string, updateHistory: boolean): Promise<void> => {
       const entry = findGameById(gameId);
       if (!entry || inFlightEnterGameIdRef.current === entry.id) {
         return;
@@ -207,8 +217,8 @@ export function App() {
       displayedGameIdRef.current = entry.id;
       setRoute(nextRoute);
       setDisplayedGameId(entry.id);
-      if (updateHash) {
-        syncHash(nextRoute);
+      if (updateHistory) {
+        syncLocation(nextRoute, 'push');
       }
 
       if (reduced) {
@@ -232,11 +242,11 @@ export function App() {
         inFlightEnterGameIdRef.current = null;
       }, GAME_ENTER_DISSOLVE_MS);
     },
-    [clearTransitionTimers, scheduleTimer, syncHash],
+    [clearTransitionTimers, scheduleTimer, syncLocation],
   );
 
   const exitToHome = useCallback(
-    (updateHash: boolean): void => {
+    (updateHistory: boolean): void => {
       const seq = ++transitionSeqRef.current;
       clearTransitionTimers();
       inFlightEnterGameIdRef.current = null;
@@ -252,8 +262,8 @@ export function App() {
       setRoute(nextRoute);
       setPlayroomEnabled(true);
       setPlayroomHidden(false);
-      if (updateHash) {
-        syncHash(nextRoute);
+      if (updateHistory) {
+        syncLocation(nextRoute, 'push');
       }
 
       // Resume mounted playroom immediately so camera pullback accompanies 2D fade-out.
@@ -276,7 +286,7 @@ export function App() {
         setDisplayedGameId(null);
       }, GAME_EXIT_DISSOLVE_MS);
     },
-    [clearTransitionTimers, scheduleTimer, syncHash],
+    [clearTransitionTimers, scheduleTimer, syncLocation],
   );
 
   const enterGameRef = useRef(enterGame);
@@ -342,8 +352,9 @@ export function App() {
 
   // Synchronize browser back/forward navigation with the orchestrated view transitions.
   useEffect(() => {
-    const onHashChange = (): void => {
-      const next = parseHashRoute(window.location.hash);
+    const onPopState = (): void => {
+      const next = parseLocationRoute(window.location);
+      syncLocation(next, 'replace');
       const current = routeRef.current;
       const inFlightGameId = inFlightEnterGameIdRef.current;
       if (next.view === 'home') {
@@ -361,11 +372,11 @@ export function App() {
       }
       void enterGameRef.current(next.gameId, false);
     };
-    window.addEventListener('hashchange', onHashChange);
+    window.addEventListener('popstate', onPopState);
     return () => {
-      window.removeEventListener('hashchange', onHashChange);
+      window.removeEventListener('popstate', onPopState);
     };
-  }, []);
+  }, [syncLocation]);
 
   useEffect(() => {
     return () => {

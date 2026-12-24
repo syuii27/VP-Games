@@ -16,7 +16,7 @@
 ## 目录
 
 - `docs/`：专题规范文档。
-- `src/app/`：入口、Hash 视图切换与主页和游戏之间的过渡及焦点编排。
+- `src/app/`：入口、原生 History 视图切换与主页和游戏之间的过渡及焦点编排。
 - `src/styles/`：`tokens.ts`（语义 Token、动效与灯光的单一来源）、`theme.ts`（昼夜状态管理、持久化与订阅）、`motion.ts`（减少动效订阅）与全局样式。
 - `src/playroom/`：主页 Three.js 场景，包括程序化几何、灯光、拾取、入口物件与占位物件。
 - `src/games/registry.ts`：游戏登记表。
@@ -31,7 +31,7 @@
 - playroom 只读 registry，不 import 任何游戏模块；占位物件属于 playroom 内部，不进 registry。
 - 游戏模块不 import playroom。
 - engine 为纯函数，当前日期 `now` 与随机源 `rng` 由调用方注入，不接触 React、DOM 与 `localStorage`。
-- registry 每项只含：`id`、展示名、主页入口物件标识、`load: () => import(...)`；`load` 返回的默认导出为 React 组件，接收 `onExit` 回调。
+- registry 每项只含：`id`、`slug`（URL 路径段）、展示名、主页入口物件标识、`load: () => import(...)`；`load` 返回的默认导出为 React 组件，接收 `onExit` 回调。
 - playroom 对外暴露挂载、暂停、恢复、`focusOn(entryId): Promise<void>`、`setTheme(theme)` 与卸载，并通过 `onEnter(gameId)` 通知入口被触发；app 负责编排镜头推近、切入 2D 纸面与返回主页的重叠阻尼过渡。
 - 后续多人接缝只留不建：engine 状态可序列化，操作只用 id，`rng` 可注入种子；阶段一不建传输层抽象，registry 不加多人字段。
 
@@ -54,14 +54,14 @@
 
 ## 静态部署与路由
 
-- Vite 设置 `base: './'`，产物可部署到任意静态托管与子路径。
-- 视图用 Hash 切换：`#/` 为主页，`#/<gameId>`（如 `#/cs-guess`）为游戏，未知值回到主页；刷新后停留在当前视图。后续房间码可沿用 `#/room/<code>`，阶段一不实现。
+- Vite 设置 `base: '/'`，面向独立根路径或独立子域名及支持 SPA 回退的静态托管（如 Cloudflare Pages）部署，确保多级路径下静态资源寻址正确。
+- 视图用原生 History API 切换（不引入 `react-router`）：`/` 为主页，`/<slug>`（如 `/friberg`）为游戏，未知路径归一化回主页，并兼容旧 `#/<id>` 书签与旧 `/<id>` 路径重定向至规范路径；刷新后停留在当前视图。后续房间码可沿用 `/room/<code>`，阶段一不实现。
 - 名录 JSON 通过静态 `import` 打包（文件名带内容 hash），不放 `public/` 运行时 fetch。
 
 ## 拆包
 
 - 分为三块：app shell（React、Token 与壳层）、playroom（Three.js 场景）、cs-guess（UI、engine 与名录，动态 import，主页渲染完成后空闲时预取）。
-- 直接打开或刷新 `#/cs-guess` 时只加载游戏块，不等 Three.js。
+- 直接打开或刷新 `/friberg` 时只加载游戏块，不等 Three.js。
 - Three.js 就绪前先用 `env-backdrop` 纯色底占位，避免白屏。
 
 ## 本地存储
