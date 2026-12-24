@@ -27,9 +27,6 @@ function getDefaultBackend(): StorageLike | null {
     if (typeof window === 'undefined' || !window.localStorage) {
       return null;
     }
-    const probeKey = 'vp:cs-guess:__probe__';
-    window.localStorage.setItem(probeKey, '1');
-    window.localStorage.removeItem(probeKey);
     return window.localStorage;
   } catch {
     return null;

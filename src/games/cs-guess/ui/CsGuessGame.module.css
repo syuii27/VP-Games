@@ -11,6 +11,7 @@
 
 .notebook {
   position: relative;
+  isolation: isolate;
   width: 100%;
   height: 100%;
   display: flex;
@@ -20,11 +21,12 @@
   transition: background-color var(--motion-transition) var(--motion-easing);
 }
 
-/* Pre-baked matte paper grain on the carrier surface; opaque cells naturally shield text */
+/* Pre-baked matte paper grain strictly behind content layers */
 .notebook::before {
   content: '';
   position: absolute;
   inset: 0;
+  z-index: -1;
   pointer-events: none;
   opacity: 0.045;
   background-image: var(--grain-tile);

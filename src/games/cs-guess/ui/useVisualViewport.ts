@@ -39,7 +39,13 @@ export function useVisualViewport(): VisualViewportMetrics {
   useEffect(() => {
     const vv = window.visualViewport;
     const handleUpdate = (): void => {
-      setMetrics(readMetrics());
+      const next = readMetrics();
+      setMetrics((prev) =>
+        prev.viewportHeight === next.viewportHeight &&
+        prev.keyboardOffset === next.keyboardOffset
+          ? prev
+          : next,
+      );
     };
 
     window.addEventListener('resize', handleUpdate);

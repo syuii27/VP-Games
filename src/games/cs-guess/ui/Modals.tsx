@@ -25,6 +25,9 @@ const FOCUSABLE_SELECTOR =
 function ModalShell({ ariaLabel, title, onClose, children }: ModalShellProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
   const closedByKeyboardRef = useRef(false);
+  const pointerDownOnScrimRef = useRef(false);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     const previouslyFocused =
@@ -39,7 +42,7 @@ function ModalShell({ ariaLabel, title, onClose, children }: ModalShellProps) {
       if (event.key === 'Escape') {
         event.preventDefault();
         closedByKeyboardRef.current = true;
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (event.key === 'Tab' && card) {
@@ -65,20 +68,24 @@ function ModalShell({ ariaLabel, title, onClose, children }: ModalShellProps) {
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
-      if (openedByKeyboard || closedByKeyboardRef.current) {
-        previouslyFocused?.focus();
+      if ((openedByKeyboard || closedByKeyboardRef.current) && previouslyFocused?.isConnected) {
+        previouslyFocused.focus();
       }
     };
-  }, [onClose]);
+  }, []);
 
   return (
     <div
       className={styles.scrim}
       role="presentation"
+      onPointerDown={(event) => {
+        pointerDownOnScrimRef.current = event.target === event.currentTarget;
+      }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) {
+        if (pointerDownOnScrimRef.current && event.target === event.currentTarget) {
           onClose();
         }
+        pointerDownOnScrimRef.current = false;
       }}
     >
       <div

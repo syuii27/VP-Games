@@ -80,6 +80,8 @@ export function SearchBar({
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const shakeRafRef = useRef<number | null>(null);
   const shakeTimerRef = useRef<number | null>(null);
+  const composingRef = useRef(false);
+  const compositionEndAtRef = useRef(0);
 
   const candidates = useMemo<readonly CandidateOption[]>(
     () => searchCandidates(query, pool, guessedIds, labels),
@@ -201,8 +203,14 @@ export function SearchBar({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
-    // Do not hijack Enter while an IME (e.g. Chinese Pinyin) is composing.
-    if (event.nativeEvent.isComposing || event.keyCode === 229) {
+    // Do not hijack Enter while an IME (e.g. Chinese Pinyin) is composing,
+    // including Safari/WebKit where compositionend fires immediately before keydown(Enter).
+    if (
+      event.nativeEvent.isComposing ||
+      event.keyCode === 229 ||
+      composingRef.current ||
+      (event.key === 'Enter' && performance.now() - compositionEndAtRef.current < 80)
+    ) {
       return;
     }
 
@@ -298,7 +306,15 @@ export function SearchBar({
       : undefined;
 
   return (
-    <div className={styles.root} ref={containerRef}>
+    <div
+      className={styles.root}
+      ref={containerRef}
+      onBlur={(event) => {
+        if (!containerRef.current?.contains(event.relatedTarget as Node | null)) {
+          setIsOpen(false);
+        }
+      }}
+    >
       {showDropdown && (
         <div
           id={listboxId}
@@ -326,6 +342,7 @@ export function SearchBar({
                     id={`${listboxId}-opt-${option.playerId}`}
                     type="button"
                     role="option"
+                    tabIndex={-1}
                     aria-selected={isHighlighted}
                     className={`${styles.option} ${isHighlighted ? styles.optionActive : ''}`}
                     onMouseEnter={() => setActiveIndex(idx)}
@@ -387,6 +404,13 @@ export function SearchBar({
               if (query.trim().length > 0) {
                 setIsOpen(true);
               }
+            }}
+            onCompositionStart={() => {
+              composingRef.current = true;
+            }}
+            onCompositionEnd={() => {
+              composingRef.current = false;
+              compositionEndAtRef.current = performance.now();
             }}
             onKeyDown={handleKeyDown}
             className={styles.input}

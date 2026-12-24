@@ -6,7 +6,7 @@
 
 ## 安装与运行
 
-前置依赖：Node.js 20.19+ 或 22.12+（自带 npm）。
+前置依赖：Node.js 22.12+（自带 npm，项目根目录 `.nvmrc` 默认指定 Node 22）。
 
 - `npm install`：按 `package-lock.json` 安装依赖。
 - `npm run dev`：启动本地开发服务器。

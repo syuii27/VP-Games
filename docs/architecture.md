@@ -11,7 +11,7 @@
 - Three.js（原生，锁定 minor 版本）：主页 3D 场景，各 minor 版本之间常有破坏性变更，升级需单独验证。
 - Vitest：引擎单测、名录校验与静态守卫，运行于 node 环境。
 - Zod：名录 schema 与 TS 类型的单一来源（`z.infer`），只在测试与校验中运行；应用代码只做 `import type`，Zod 不进运行时包。
-- npm 与 `package-lock.json`：Node.js 版本下限写在 `package.json` 的 `engines`，由 Vite 的要求决定（当前为 20.19+ 或 22.12+）。
+- npm 与 `package-lock.json`：Node.js 版本下限写在 `package.json` 的 `engines`，由 Vite 与 Vitest 共同决定（当前为 `22.12+`，根目录 `.nvmrc` 指定 `22`）。
 
 ## 目录
 
@@ -23,7 +23,7 @@
 - `src/games/cs-guess/`：`engine/`（纯逻辑）、`data/`（名录 JSON）、`schema.ts`（Zod schema 与导出类型）、`poolConfig.ts`（5 层筛选可调参数）、`storage.ts`（本地存储与会话内存降级适配）、`ui/`（2D 纸面界面）。
 - `tests/`：Vitest 测试；`tests/data/` 为名录校验，`validate:data` 即运行 `vitest run tests/data`，不另设校验脚本。
 - `tools/cs-guess-sync/`：离线名录同步工具与种子配置，从 Liquipedia MediaWiki API 限速拉取并生成 `src/games/cs-guess/data/`（不进入前端运行时打包，API 原始响应缓存于 `tmp/liquipedia-cache/`）。
-- `public/`：确有不经打包的静态文件时再建。
+- `public/`：存放不经打包的静态部署文件（当前为 `_headers`，配置 `/assets/*` 长缓存）。
 - `.gitignore` 需忽略 `node_modules/`、`dist/`、`coverage/`。
 
 ## 依赖方向与契约
@@ -60,7 +60,7 @@
 
 ## 拆包
 
-- 分为三块：app shell（React、Token 与壳层）、playroom（Three.js 场景）、cs-guess（UI、engine 与名录，动态 import，主页渲染完成后空闲时预取）。
+- 分为应用与稳定依赖块：`app shell`（React 拆出 `vendor-react`，壳层代码独立）、`playroom`（Three.js 拆出异步 `vendor-three`，场景代码独立）、`cs-guess`（UI、engine 与名录，动态 import，主页渲染完成后空闲时预取）。
 - 直接打开或刷新 `/friberg` 时只加载游戏块，不等 Three.js。
 - Three.js 就绪前先用 `env-backdrop` 纯色底占位，避免白屏。
 

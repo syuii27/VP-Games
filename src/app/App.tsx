@@ -1,4 +1,5 @@
 import {
+  Component,
   Suspense,
   lazy,
   useCallback,
@@ -8,6 +9,7 @@ import {
   useState,
   type ComponentType,
   type LazyExoticComponent,
+  type ReactNode,
 } from 'react';
 import {
   GAME_REGISTRY,
@@ -51,6 +53,7 @@ function preloadGameEntry(entry: GameRegistryEntry): Promise<GameModule> {
       })
       .catch((error: unknown) => {
         modulePromiseCache.delete(entry.id);
+        lazyComponentCache.delete(entry.id);
         throw error;
       });
     modulePromiseCache.set(entry.id, promise);
@@ -90,6 +93,47 @@ function scheduleIdleWork(task: () => void): () => void {
   };
 }
 
+interface GameErrorBoundaryProps {
+  readonly gameName: string;
+  readonly onRetry: () => void;
+  readonly onExit: () => void;
+  readonly children: ReactNode;
+}
+
+class GameErrorBoundary extends Component<GameErrorBoundaryProps, { hasError: boolean }> {
+  override state = { hasError: false };
+
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+
+  override render(): ReactNode {
+    if (!this.state.hasError) {
+      return this.props.children;
+    }
+    return (
+      <div className={styles.playroomErrorOverlay} role="alert">
+        <p className={styles.errorMessage}>「{this.props.gameName}」资源加载失败，请重试或返回主页。</p>
+        <div className={styles.errorActions}>
+          <button
+            type="button"
+            className={styles.errorRetryButton}
+            onClick={() => {
+              this.setState({ hasError: false });
+              this.props.onRetry();
+            }}
+          >
+            重试加载
+          </button>
+          <button type="button" className={styles.errorRetryButton} onClick={this.props.onExit}>
+            返回主页
+          </button>
+        </div>
+      </div>
+    );
+  }
+}
+
 export function App() {
   const initialRoute = useMemo(() => parseRoutePath(window.location.pathname), []);
 
@@ -109,6 +153,7 @@ export function App() {
   );
   const [playroomLoadError, setPlayroomLoadError] = useState(false);
   const [playroomRetryKey, setPlayroomRetryKey] = useState(0);
+  const [gameRetryKey, setGameRetryKey] = useState(0);
 
   const playroomStageRef = useRef<HTMLElement | null>(null);
   const playroomHostRef = useRef<HTMLDivElement | null>(null);
@@ -263,6 +308,9 @@ export function App() {
 
   const exitToHome = useCallback(
     (updateHistory: boolean): void => {
+      if (routeRef.current.view === 'home' && inFlightEnterGameIdRef.current === null) {
+        return;
+      }
       const seq = ++transitionSeqRef.current;
       clearTransitionTimers();
       inFlightEnterGameIdRef.current = null;
@@ -412,7 +460,7 @@ export function App() {
       entry,
       Component: getGameComponent(entry),
     };
-  }, [displayedGameId]);
+  }, [displayedGameId, gameRetryKey]);
 
   const handleExit = useCallback(() => {
     exitToHome(true);
@@ -504,9 +552,16 @@ export function App() {
           aria-hidden={gameLayerInert || undefined}
           inert={gameLayerInert || undefined}
         >
-          <Suspense fallback={<div className={styles.loadingSurface} aria-busy="true" />}>
-            <displayedGame.Component onExit={handleExit} />
-          </Suspense>
+          <GameErrorBoundary
+            key={`${displayedGame.entry.id}-${gameRetryKey}`}
+            gameName={displayedGame.entry.name}
+            onRetry={() => setGameRetryKey((k) => k + 1)}
+            onExit={handleExit}
+          >
+            <Suspense fallback={<div className={styles.loadingSurface} aria-busy="true" />}>
+              <displayedGame.Component onExit={handleExit} />
+            </Suspense>
+          </GameErrorBoundary>
         </main>
       )}
     </div>
