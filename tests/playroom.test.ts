@@ -78,13 +78,28 @@ describe('playroom 3D scene builder', () => {
       expect(lights.some((l) => l instanceof THREE.DirectionalLight)).toBe(true);
       expect(lights.some((l) => l instanceof THREE.HemisphereLight)).toBe(true);
 
-      // Flat notebook page markings skip shadow casting while structural covers/pages cast shadows.
+      // Lifting notebook relies on dynamic contactShadow (no shadow-map casting) to keep
+      // hover/unhover smooth and prevent stale self-shadowing on entry glides, while still
+      // receiving key lights and shadows; static desk pencil keeps shadow casting.
       const notebookRig = built.entries.get('notebook-cs-guess');
       expect(notebookRig).toBeDefined();
-      const casters = notebookRig!.pickTargets.filter((obj) => obj.castShadow);
-      const nonCasters = notebookRig!.pickTargets.filter((obj) => !obj.castShadow);
-      expect(casters.length).toBeGreaterThan(0);
-      expect(nonCasters.length).toBeGreaterThanOrEqual(25);
+      const liftMeshes: THREE.Mesh[] = [];
+      notebookRig!.liftGroup.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) {
+          liftMeshes.push(obj);
+        }
+      });
+      expect(liftMeshes.length).toBeGreaterThan(20);
+      expect(liftMeshes.every((mesh) => !mesh.castShadow && mesh.receiveShadow)).toBe(true);
+      expect(notebookRig!.pickTargets.length).toBe(5);
+
+      const rootShadowCasters: THREE.Mesh[] = [];
+      notebookRig!.root.traverse((obj) => {
+        if (obj instanceof THREE.Mesh && obj.castShadow) {
+          rootShadowCasters.push(obj);
+        }
+      });
+      expect(rootShadowCasters.length).toBeGreaterThan(0);
     } finally {
       built.dispose();
     }

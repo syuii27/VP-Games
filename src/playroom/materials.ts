@@ -263,7 +263,7 @@ export function createPlayroomMaterials(initialTheme: ThemeMode = 'day'): Playro
       color: shadowTint.clone(),
       map: rectShadowTex,
       transparent: true,
-      opacity: initialTheme === 'day' ? 0.22 : 0.38,
+      opacity: initialTheme === 'day' ? 0.26 : 0.42,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -1,
@@ -309,7 +309,7 @@ export function createPlayroomMaterials(initialTheme: ThemeMode = 'day'): Playro
       materials.contactShadowRadial.color.copy(nextShadowTint);
       materials.contactShadowRadial.opacity = nextTheme === 'day' ? 0.18 : 0.34;
       materials.contactShadowRect.color.copy(nextShadowTint);
-      materials.contactShadowRect.opacity = nextTheme === 'day' ? 0.22 : 0.38;
+      materials.contactShadowRect.opacity = nextTheme === 'day' ? 0.26 : 0.42;
       materials.aoStrip.color.copy(nextShadowTint);
       materials.aoStrip.opacity = nextTheme === 'day' ? 0.11 : 0.24;
 

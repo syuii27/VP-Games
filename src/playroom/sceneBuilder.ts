@@ -912,31 +912,25 @@ function buildOpenNotebookEntry(
   leftPage.position.set(-pageW / 2, 0.012, 0);
   leftPageGroup.add(leftPage);
 
-  const flatPageDetails: THREE.Mesh[] = [];
-
   const headerBarGeo = geos.track(new RoundedBoxGeometry(0.64, 0.014, 0.085, 2, 0.004));
   const leftHeader = new THREE.Mesh(headerBarGeo, materials.boardFrame);
   leftHeader.position.set(-pageW / 2, 0.026, -0.39);
   leftPageGroup.add(leftHeader);
-  flatPageDetails.push(leftHeader);
 
   const avatarFrameGeo = geos.track(new RoundedBoxGeometry(0.28, 0.014, 0.3, 2, 0.005));
   const avatarCard = new THREE.Mesh(avatarFrameGeo, materials.pieceBlue);
   avatarCard.position.set(-pageW / 2 - 0.17, 0.026, -0.11);
   leftPageGroup.add(avatarCard);
-  flatPageDetails.push(avatarCard);
 
   const avatarHeadGeo = geos.track(new THREE.CylinderGeometry(0.05, 0.05, 0.01, 14));
   const avatarHead = new THREE.Mesh(avatarHeadGeo, materials.boardSurface);
   avatarHead.position.set(-pageW / 2 - 0.17, 0.036, -0.155);
   leftPageGroup.add(avatarHead);
-  flatPageDetails.push(avatarHead);
 
   const avatarBodyGeo = geos.track(new RoundedBoxGeometry(0.15, 0.01, 0.09, 2, 0.004));
   const avatarBody = new THREE.Mesh(avatarBodyGeo, materials.boardSurface);
   avatarBody.position.set(-pageW / 2 - 0.17, 0.036, -0.045);
   leftPageGroup.add(avatarBody);
-  flatPageDetails.push(avatarBody);
 
   const shortLineGeo = geos.track(new RoundedBoxGeometry(0.28, 0.012, 0.052, 2, 0.004));
   for (let i = 0; i < 3; i++) {
@@ -946,7 +940,6 @@ function buildOpenNotebookEntry(
     );
     line.position.set(-pageW / 2 + 0.17, 0.026, -0.21 + i * 0.105);
     leftPageGroup.add(line);
-    flatPageDetails.push(line);
   }
 
   const wideLineGeo = geos.track(new RoundedBoxGeometry(0.62, 0.012, 0.055, 2, 0.004));
@@ -954,7 +947,6 @@ function buildOpenNotebookEntry(
     const line = new THREE.Mesh(wideLineGeo, materials.slotRecessed);
     line.position.set(-pageW / 2, 0.026, 0.16 + i * 0.13);
     leftPageGroup.add(line);
-    flatPageDetails.push(line);
   }
   liftGroup.add(leftPageGroup);
 
@@ -969,7 +961,6 @@ function buildOpenNotebookEntry(
   const rightHeader = new THREE.Mesh(headerBarGeo, materials.slotRecessed);
   rightHeader.position.set(pageW / 2, 0.026, -0.39);
   rightPageGroup.add(rightHeader);
-  flatPageDetails.push(rightHeader);
 
   const tileGeo = geos.track(new RoundedBoxGeometry(0.115, 0.016, 0.125, 2, 0.004));
   const cluePattern: ReadonlyArray<ReadonlyArray<'miss' | 'near' | 'hit'>> = [
@@ -998,7 +989,6 @@ function buildOpenNotebookEntry(
       const tile = new THREE.Mesh(tileGeo, mat);
       tile.position.set(gridStartX + c * colSpacing, 0.027, gridStartZ + r * rowSpacing);
       rightPageGroup.add(tile);
-      flatPageDetails.push(tile);
     }
   }
   liftGroup.add(rightPageGroup);
@@ -1007,7 +997,6 @@ function buildOpenNotebookEntry(
   const gutter = new THREE.Mesh(gutterGeo, materials.borderSubtle);
   gutter.position.set(0, coverThickness + stackHeight + 0.01, 0);
   liftGroup.add(gutter);
-  flatPageDetails.push(gutter);
 
   const ribbonShape = new THREE.Shape();
   ribbonShape.moveTo(-0.075, 0);
@@ -1063,20 +1052,15 @@ function buildOpenNotebookEntry(
   enableShadows(root, true, true);
   contactShadow.castShadow = false;
   contactShadow.receiveShadow = false;
-  // Flat 1cm page markings sit flush on top of pages and cast no visible shadows;
-  // skipping them trims ~30 redundant meshes from the shadow depth pass.
-  for (const detail of flatPageDetails) {
-    detail.castShadow = false;
-  }
+  // The lifting notebook uses its dedicated dynamic contactShadow for desk grounding
+  // and hover lift cues; keeping liftGroup off the shadow depth pass avoids both
+  // per-frame full-scene shadow rebuilds on hover and stale self-shadowing on entry glide.
+  enableShadows(liftGroup, false, true);
 
   scene.add(root);
 
-  const pickTargets: THREE.Object3D[] = [];
-  liftGroup.traverse((node) => {
-    if (node instanceof THREE.Mesh) {
-      pickTargets.push(node);
-    }
-  });
+  // Use primary structural slabs for backup canvas picking instead of ~30 flat surface details.
+  const pickTargets: THREE.Object3D[] = [leftCover, rightCover, spine, leftPage, rightPage];
 
   const halfX = pageW + 0.08;
   const halfZ = pageD / 2 + 0.06;

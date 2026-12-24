@@ -13,19 +13,18 @@
 
 ## 最近完成
 
-完成正式部署流第 2 步云端验收与第 3 步代码侧准备：
+完成 Cloudflare Workers 首次自动部署，并修复线上实测反馈的两项 3D 手账本渲染与帧率问题：
 
-- GitHub Actions CI 云端验收通过（`.github/workflows/ci.yml`、`.nvmrc`）：`main` 分支首次云端运行绿色通过。
-- Cloudflare Workers Static Assets 配置（`wrangler.jsonc`、`.gitignore`、`docs/architecture.md`、`DECISIONS.md`）：新增显式静态资源与 `single-page-application` 回退配置（不增加 npm 运行时或开发依赖），忽略本地 `.wrangler/` 缓存，并同步架构与选型决策记录，为后续同项目无缝接入 Durable Objects 联机房间铺路。
+- Cloudflare Workers Static Assets 首次自动上线：通过 GitHub 联动自动构建发布至 `*.workers.dev` 测试域，干净路径 `/friberg` 及基础功能实测可用。
+- 手账本悬浮帧率与进游戏过场光照修复（`src/playroom/sceneBuilder.ts`、`materials.ts`、`index.ts`、`tests/playroom.test.ts`、`docs/architecture.md`）：关闭悬浮书本 `liftGroup` 的主阴影贴图投射（保留 `receiveShadow = true` 与静态铅笔阴影）并改由专属动态 `contactShadow` 承担柔和落地与悬浮反馈，消除点击进游戏回落期间撞入旧阴影贴图导致的昼夜书页光照异常及 hover/unhover 期间的每帧全场景阴影重建；`shadowDirty` 改为仅追踪真实投射阴影的占位道具且不再在过渡期间跳过更新；将鼠标移动的占位物射线拾取合入每帧单次 `rAF` 执行、缓存容器尺寸并精简书本拾取目标至 5 个主体结构件。
 
 ## 下一步
 
-1. 用户推送本地提交至 `origin/main` 并在 Cloudflare Workers 控制台点击 Deploy 完成首次自动部署。
-2. 在生成的 `*.workers.dev` 线上地址完成真机与桌面验收（干净路径刷新与前进后退、桌面顶栏对齐、手机 Edge 深色自动切入与日间防反色、3D 推进流畅度）。
-3. 选购并绑定正式域名（根域名预留给未来个人主页/博客，游戏站部署于独立子域名）。
-4. 部署稳定后，推进「弗一把」跨设备房间码联机模式（在同 Workers 项目中接入 Durable Objects 沉淀实时房间底座，供后续第 2 款 3D 桌面棋盘游戏复用）。
+1. 用户推送修复提交至 `origin/main`，自动部署后复验手账本悬停浮沉流畅度与昼夜点击进游戏过场书本光照。
+2. 选购并绑定正式域名（根域名预留给未来个人主页/博客，游戏站部署于独立子域名，并按需关闭默认 `workers.dev` 地址）。
+3. 部署稳定后，推进「弗一把」跨设备房间码联机模式（在同 Workers 项目中接入 Durable Objects 沉淀实时房间底座，供后续第 2 款 3D 桌面棋盘游戏复用）。
 
-未验证：Cloudflare Workers 云端首次构建、自动部署及 `*.workers.dev` 线上 SPA 回退结果（待用户 `git push` 并在控制台点击 Deploy 后确认）；实体浏览器内的历史前进/后退动画衔接与地址栏归一化体感（路由纯函数单测与 `vite preview` SPA 200 回退已验证），以及前序精修的电脑顶栏对齐观感、手机 Edge 系统深色模式自动切入与手动切回日间防反色实测、3D 镜头推进流畅度真机体感（待线上部署后在实体设备确认）；极端强制覆盖全部网页深色的第三方浏览器实验开关仍可能无视 `color-scheme: only light`。
+未验证：本次 3D 书本悬停浮沉帧率与昼夜点击进游戏过场光照修复的线上实机体感（待用户 `git push` 自动发布至 Workers 后确认）；极端强制覆盖全部网页深色的第三方浏览器实验开关仍可能无视 `color-scheme: only light`。
 
 数据与名录已知限制：`Rkzinho` 在 Liquipedia 尚无个人条目与公开生日暂跳过；同步脚本当前抓取 37 支 2021 起高频且近期参赛俱乐部页面以核实 `isOperatingCs2` 与下放阵容，若后续大幅下调 `poolConfig.ts` 战队门槛需同步放宽抓取范围。
 

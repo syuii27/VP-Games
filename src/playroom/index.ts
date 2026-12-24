@@ -365,6 +365,19 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
 
   let viewportWidth = Math.max(1, stage.clientWidth || window.innerWidth || 375);
   let viewportHeight = Math.max(1, stage.clientHeight || window.innerHeight || 667);
+  let cachedStageRect = stage.getBoundingClientRect();
+
+  const refreshStageRect = (): DOMRect => {
+    cachedStageRect = stage.getBoundingClientRect();
+    return cachedStageRect;
+  };
+
+  const getStageRect = (): DOMRect => {
+    if (cachedStageRect.width <= 0 || cachedStageRect.height <= 0) {
+      return refreshStageRect();
+    }
+    return cachedStageRect;
+  };
 
   let restingPose: CameraPose = computeRestingCameraPose(viewportWidth, viewportHeight);
   const camera = new THREE.PerspectiveCamera(
@@ -594,10 +607,20 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     rig.clockPivot.rotation.z = -impulse * 0.055;
   };
 
+  let pendingHoverClientX = 0;
+  let pendingHoverClientY = 0;
+  let pendingHoverOnCanvas = false;
+  let pendingHoverDirty = false;
+  let flushHoverPick: (() => void) | null = null;
+
   const stepAndRender = (dt: number, snap: boolean): boolean => {
+    if (pendingHoverDirty) {
+      pendingHoverDirty = false;
+      flushHoverPick?.();
+    }
+
     let needsMoreFrames = false;
-    let anyCasterMoved = false;
-    const hadActiveTransition = activeTransition !== null;
+    let anyShadowCasterMoved = false;
 
     // 1. Update camera: either deterministic smooth transition glide or damped micro-tilt.
     if (activeTransition) {
@@ -613,7 +636,6 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
           setOverlayVisible(true);
         }
         activeTransition = null;
-        markShadowDirty();
       } else {
         activeTransition.elapsedSec += dt;
         const rawProgress = Math.min(1, activeTransition.elapsedSec / activeTransition.durationSec);
@@ -645,7 +667,6 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
           currentCamPos.copy(activeTransition.toPos);
           currentCamTarget.copy(activeTransition.toTarget);
           activeTransition = null;
-          markShadowDirty();
         }
       }
     } else {
@@ -711,10 +732,10 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     camera.lookAt(currentCamTarget);
 
     // 2. Damp interactive entry rigs (hover / focus / press).
+    // Entry liftGroups use dynamic contact shadows rather than shadow map casting,
+    // so hovering/sinking stays at full frame rate with zero shadow-map rebuilds.
     for (const binding of overlayBindings) {
       const { rig } = binding;
-      const prevHover = rig.hoverAmount;
-      const prevPress = rig.pressAmount;
       const targetHover = focusedEntryId ? 0 : binding.hovered || binding.focused ? 1 : 0;
       const targetPress = focusedEntryId ? 0 : binding.pressed ? 1 : 0;
 
@@ -739,12 +760,6 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
           rig.hoverAmount = targetHover;
           rig.pressAmount = targetPress;
         }
-      }
-      if (
-        Math.abs(rig.hoverAmount - prevHover) > 0.0001 ||
-        Math.abs(rig.pressAmount - prevPress) > 0.0001
-      ) {
-        anyCasterMoved = true;
       }
       applyEntryRigTransforms(rig);
     }
@@ -783,14 +798,14 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
         Math.abs(prop.pressAmount - prevPress) > 0.0001 ||
         Math.abs(prop.spring.value - prevSpring) > 0.0001
       ) {
-        anyCasterMoved = true;
+        anyShadowCasterMoved = true;
       }
       applyPlaceholderTransforms(prop);
     }
 
-    // Skip expensive 1024x1024 shadow map rebuilds during pure camera glides/micro-tilt;
-    // shadow maps refresh only when lighting/clock changes, props move at rest, or a glide lands.
-    if (anyCasterMoved && !hadActiveTransition && !activeTransition) {
+    // Refresh shadow map only when lighting/clock changes or an actual shadow-casting prop moves;
+    // never skip while a caster moves, preventing stale self-shadows during transitions.
+    if (anyShadowCasterMoved) {
       shadowDirty = true;
     }
     if (shadowDirty) {
@@ -979,6 +994,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   const raycaster = new THREE.Raycaster();
   const pointerNdc = new THREE.Vector2();
   const allPickables: THREE.Object3D[] = [];
+  const placeholderPickables: THREE.Object3D[] = [];
   const pickToEntry = new Map<THREE.Object3D, OverlayBinding>();
   const pickToPlaceholder = new Map<THREE.Object3D, PlayroomPlaceholderRig>();
 
@@ -991,6 +1007,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   for (const placeholder of built.placeholders) {
     for (const mesh of placeholder.pickTargets) {
       allPickables.push(mesh);
+      placeholderPickables.push(mesh);
       pickToPlaceholder.set(mesh, placeholder);
     }
   }
@@ -1002,7 +1019,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     | { kind: 'entry'; binding: OverlayBinding }
     | { kind: 'placeholder'; rig: PlayroomPlaceholderRig }
     | null => {
-    const rect = stage.getBoundingClientRect();
+    const rect = getStageRect();
     if (rect.width <= 0 || rect.height <= 0) {
       return null;
     }
@@ -1025,6 +1042,22 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     return null;
   };
 
+  const pickPlaceholderAtClientPoint = (
+    clientX: number,
+    clientY: number,
+  ): PlayroomPlaceholderRig | null => {
+    const rect = getStageRect();
+    if (rect.width <= 0 || rect.height <= 0) {
+      return null;
+    }
+    pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointerNdc, camera);
+    const hits = raycaster.intersectObjects(placeholderPickables, false);
+    const first = hits[0];
+    return first ? (pickToPlaceholder.get(first.object) ?? null) : null;
+  };
+
   let activeDragPointerId: number | null = null;
   let canvasDownX = 0;
   let canvasDownY = 0;
@@ -1042,6 +1075,8 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
 
   const resetAllInteractiveStates = (): void => {
     activeDragPointerId = null;
+    pendingHoverDirty = false;
+    pendingHoverOnCanvas = false;
     clearCanvasDownHit();
     hoveredPlaceholder = null;
     renderer.domElement.style.cursor = 'default';
@@ -1055,9 +1090,9 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     }
   };
 
-  const setHoveredPlaceholder = (next: PlayroomPlaceholderRig | null): void => {
+  const applyHoveredPlaceholder = (next: PlayroomPlaceholderRig | null): boolean => {
     if (hoveredPlaceholder === next) {
-      return;
+      return false;
     }
     if (hoveredPlaceholder) {
       hoveredPlaceholder.hovered = false;
@@ -1067,14 +1102,30 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
       hoveredPlaceholder.hovered = true;
     }
     renderer.domElement.style.cursor = next ? 'pointer' : 'default';
-    scheduleFrame();
+    return true;
+  };
+
+  flushHoverPick = () => {
+    if (pendingHoverOnCanvas && !focusedEntryId && !activeTransition && activeDragPointerId === null) {
+      applyHoveredPlaceholder(
+        pickPlaceholderAtClientPoint(pendingHoverClientX, pendingHoverClientY),
+      );
+    } else {
+      applyHoveredPlaceholder(null);
+    }
+  };
+
+  const setHoveredPlaceholder = (next: PlayroomPlaceholderRig | null): void => {
+    if (applyHoveredPlaceholder(next)) {
+      scheduleFrame();
+    }
   };
 
   const updateTiltFromClientPoint = (clientX: number, clientY: number): void => {
     if (reducedMotion || focusedEntryId || activeTransition) {
       return;
     }
-    const rect = stage.getBoundingClientRect();
+    const rect = getStageRect();
     if (rect.width <= 0 || rect.height <= 0) {
       return;
     }
@@ -1088,12 +1139,11 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   const onStagePointerMove = (e: PointerEvent): void => {
     if (e.pointerType === 'mouse') {
       updateTiltFromClientPoint(e.clientX, e.clientY);
-      if (!focusedEntryId && e.target === renderer.domElement) {
-        const hit = pickAtClientPoint(e.clientX, e.clientY);
-        setHoveredPlaceholder(hit?.kind === 'placeholder' ? hit.rig : null);
-      } else {
-        setHoveredPlaceholder(null);
-      }
+      pendingHoverClientX = e.clientX;
+      pendingHoverClientY = e.clientY;
+      pendingHoverOnCanvas = !focusedEntryId && e.target === renderer.domElement;
+      pendingHoverDirty = true;
+      scheduleFrame();
     } else if (activeDragPointerId === e.pointerId) {
       const dx = (e.clientX - canvasDownX) / Math.max(120, viewportWidth * 0.45);
       const dy = (e.clientY - canvasDownY) / Math.max(120, viewportHeight * 0.45);
@@ -1104,6 +1154,8 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   };
 
   const onStagePointerLeave = (): void => {
+    pendingHoverDirty = false;
+    pendingHoverOnCanvas = false;
     setHoveredPlaceholder(null);
     if (targetTiltX !== 0 || targetTiltY !== 0) {
       targetTiltX = 0;
@@ -1214,6 +1266,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     if (nextW <= 0 || nextH <= 0) {
       return;
     }
+    refreshStageRect();
     if (nextW === viewportWidth && nextH === viewportHeight) {
       return;
     }
@@ -1379,6 +1432,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
       currentTiltX = 0;
       currentTiltY = 0;
       resetAllInteractiveStates();
+      refreshStageRect();
       handleResize();
       if (contextLost) {
         setOverlayVisible(false);
