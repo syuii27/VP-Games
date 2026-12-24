@@ -406,6 +406,9 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   let lastFrameTime = 0;
   let renderedFrames = 0;
   let shadowDirty = true;
+  let overlayBoxesDirty = true;
+  const lastSyncCamPos = new THREE.Vector3(Number.NaN, Number.NaN, Number.NaN);
+  const lastSyncCamTarget = new THREE.Vector3(Number.NaN, Number.NaN, Number.NaN);
   let clockTimerId: number | null = null;
 
   const markShadowDirty = (): void => {
@@ -794,9 +797,10 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
         }
       }
       if (
-        Math.abs(prop.hoverAmount - prevHover) > 0.0001 ||
-        Math.abs(prop.pressAmount - prevPress) > 0.0001 ||
-        Math.abs(prop.spring.value - prevSpring) > 0.0001
+        (activeTheme !== 'night' || prop.kind !== 'shelf') &&
+        (Math.abs(prop.hoverAmount - prevHover) > 0.0001 ||
+          Math.abs(prop.pressAmount - prevPress) > 0.0001 ||
+          Math.abs(prop.spring.value - prevSpring) > 0.0001)
       ) {
         anyShadowCasterMoved = true;
       }
@@ -816,8 +820,16 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     renderer.render(built.scene, camera);
     renderedFrames += 1;
 
-    if (!focusedEntryId) {
+    if (
+      !focusedEntryId &&
+      (overlayBoxesDirty ||
+        lastSyncCamPos.distanceToSquared(currentCamPos) > 1e-10 ||
+        lastSyncCamTarget.distanceToSquared(currentCamTarget) > 1e-10)
+    ) {
       syncOverlayBoxes();
+      lastSyncCamPos.copy(currentCamPos);
+      lastSyncCamTarget.copy(currentCamTarget);
+      overlayBoxesDirty = false;
     }
 
     return needsMoreFrames;
@@ -883,13 +895,13 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     markShadowDirty();
     if (!disposed && !paused && !contextLost) {
       renderImmediate(false);
-      scheduleFrame();
     }
   };
 
   onContextLostHandler = () => {
     clearClockTimer();
     stopLoop();
+    resetAllInteractiveStates();
     resolvePendingFocus();
   };
 
@@ -1147,6 +1159,9 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
 
   const onStagePointerMove = (e: PointerEvent): void => {
     if (e.pointerType === 'mouse') {
+      if (reducedMotion) {
+        return;
+      }
       updateTiltFromClientPoint(e.clientX, e.clientY);
       pendingHoverClientX = e.clientX;
       pendingHoverClientY = e.clientY;
@@ -1174,7 +1189,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   };
 
   const onCanvasPointerDown = (e: PointerEvent): void => {
-    if (focusedEntryId || (e.pointerType === 'mouse' && e.button !== 0)) {
+    if (focusedEntryId || activeDragPointerId !== null || (e.pointerType === 'mouse' && e.button !== 0)) {
       return;
     }
     clearCanvasDownHit();
@@ -1245,6 +1260,9 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   };
 
   const onCanvasPointerCancel = (e: PointerEvent): void => {
+    if (activeDragPointerId !== null && e.pointerId !== activeDragPointerId) {
+      return;
+    }
     try {
       if (renderer.domElement.hasPointerCapture(e.pointerId)) {
         renderer.domElement.releasePointerCapture(e.pointerId);
@@ -1260,11 +1278,25 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     scheduleFrame();
   };
 
+  const onCanvasLostPointerCapture = (e: PointerEvent): void => {
+    if (activeDragPointerId !== e.pointerId) {
+      return;
+    }
+    activeDragPointerId = null;
+    clearCanvasDownHit();
+    if (e.pointerType !== 'mouse') {
+      targetTiltX = 0;
+      targetTiltY = 0;
+    }
+    scheduleFrame();
+  };
+
   stage.addEventListener('pointermove', onStagePointerMove);
   stage.addEventListener('pointerleave', onStagePointerLeave);
   renderer.domElement.addEventListener('pointerdown', onCanvasPointerDown);
   renderer.domElement.addEventListener('pointerup', onCanvasPointerUp);
   renderer.domElement.addEventListener('pointercancel', onCanvasPointerCancel);
+  renderer.domElement.addEventListener('lostpointercapture', onCanvasLostPointerCapture);
 
   const handleResize = (): void => {
     if (disposed || !stage.isConnected) {
@@ -1281,6 +1313,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     }
     viewportWidth = nextW;
     viewportHeight = nextH;
+    overlayBoxesDirty = true;
     restingPose = computeRestingCameraPose(viewportWidth, viewportHeight);
     camera.fov = restingPose.fov;
     camera.aspect = viewportWidth / viewportHeight;
@@ -1345,7 +1378,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
 
   const scheduleNextClockTick = (): void => {
     clearClockTimer();
-    if (disposed || paused || contextLost) {
+    if (disposed || paused || contextLost || document.visibilityState !== 'visible') {
       return;
     }
     const now = new Date();
@@ -1353,11 +1386,10 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
       (60 - now.getSeconds()) * 1000 - now.getMilliseconds() + 60;
     clockTimerId = window.setTimeout(() => {
       clockTimerId = null;
-      if (disposed || paused || contextLost) {
+      if (disposed || paused || contextLost || document.visibilityState !== 'visible') {
         return;
       }
       built.updateClock(new Date());
-      markShadowDirty();
       renderImmediate(false);
       scheduleNextClockTick();
     }, Math.max(250, msUntilNextMinute));
@@ -1366,7 +1398,6 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   const onVisibilityChange = (): void => {
     if (document.visibilityState === 'visible' && !disposed && !paused && !contextLost) {
       built.updateClock(new Date());
-      markShadowDirty();
       renderImmediate(false);
       scheduleNextClockTick();
     } else if (document.visibilityState !== 'visible') {
@@ -1381,7 +1412,6 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   } else {
     built.updateClock(new Date());
     renderImmediate(true);
-    scheduleFrame();
     scheduleNextClockTick();
   }
 
@@ -1404,6 +1434,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     renderer.domElement.removeEventListener('pointerdown', onCanvasPointerDown);
     renderer.domElement.removeEventListener('pointerup', onCanvasPointerUp);
     renderer.domElement.removeEventListener('pointercancel', onCanvasPointerCancel);
+    renderer.domElement.removeEventListener('lostpointercapture', onCanvasLostPointerCapture);
     renderer.domElement.style.cursor = 'default';
     for (const cleanup of overlayCleanups) {
       cleanup();
@@ -1432,10 +1463,11 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
         return;
       }
       paused = false;
+      resolvePendingFocus();
       built.updateClock(new Date());
-      markShadowDirty();
       const wasFocused = focusedEntryId !== null;
       focusedEntryId = null;
+      overlayBoxesDirty = true;
       targetTiltX = 0;
       targetTiltY = 0;
       currentTiltX = 0;

@@ -231,8 +231,8 @@ function buildWallAndArchedWindow(
       bevelEnabled: true,
       bevelThickness: 0.035,
       bevelSize: 0.035,
-      bevelSegments: 3,
-      curveSegments: 36,
+      bevelSegments: 2,
+      curveSegments: 20,
     }),
   );
   const wallMesh = new THREE.Mesh(wallGeo, materials.wall);
@@ -267,7 +267,7 @@ function buildWallAndArchedWindow(
       bevelThickness: 0.012,
       bevelSize: 0.012,
       bevelSegments: 2,
-      curveSegments: 36,
+      curveSegments: 20,
     }),
   );
   const archFrameMesh = new THREE.Mesh(archFrameGeo, materials.windowFrame);
@@ -467,18 +467,18 @@ function buildFloatingShelf(
   rightFoot.rotation.z = -0.32;
   clockPivot.add(rightFoot);
 
-  const clockBodyGeo = geos.track(new THREE.CylinderGeometry(0.175, 0.175, 0.11, 28));
+  const clockBodyGeo = geos.track(new THREE.CylinderGeometry(0.175, 0.175, 0.11, 22));
   clockBodyGeo.rotateX(Math.PI / 2);
   const clockBody = new THREE.Mesh(clockBodyGeo, materials.placeholderA);
   clockBody.position.y = 0.21;
   clockPivot.add(clockBody);
 
-  const clockBezelGeo = geos.track(new THREE.TorusGeometry(0.168, 0.02, 10, 28));
+  const clockBezelGeo = geos.track(new THREE.TorusGeometry(0.168, 0.02, 6, 20));
   const clockBezel = new THREE.Mesh(clockBezelGeo, materials.placeholderB);
   clockBezel.position.set(0, 0.21, 0.05);
   clockPivot.add(clockBezel);
 
-  const clockFaceGeo = geos.track(new THREE.CircleGeometry(0.148, 26));
+  const clockFaceGeo = geos.track(new THREE.CircleGeometry(0.148, 20));
   const clockFace = new THREE.Mesh(clockFaceGeo, materials.boardSurface);
   clockFace.position.set(0, 0.21, 0.056);
   clockPivot.add(clockFace);
@@ -486,7 +486,7 @@ function buildFloatingShelf(
   // Live analog clock hands pivoted cleanly around dial center (0, 0.21) for local timezone time.
   const clockHourPivot = new THREE.Group();
   clockHourPivot.position.set(0, 0.21, 0.064);
-  const hourHandGeo = geos.track(new RoundedBoxGeometry(0.018, 0.072, 0.01, 1, 0.003));
+  const hourHandGeo = geos.track(new THREE.BoxGeometry(0.018, 0.072, 0.01));
   const hourHand = new THREE.Mesh(hourHandGeo, materials.deskBorder);
   hourHand.position.y = 0.032;
   clockHourPivot.add(hourHand);
@@ -494,20 +494,20 @@ function buildFloatingShelf(
 
   const clockMinutePivot = new THREE.Group();
   clockMinutePivot.position.set(0, 0.21, 0.067);
-  const minHandGeo = geos.track(new RoundedBoxGeometry(0.013, 0.104, 0.01, 1, 0.003));
+  const minHandGeo = geos.track(new THREE.BoxGeometry(0.013, 0.104, 0.01));
   const minHand = new THREE.Mesh(minHandGeo, materials.deskBorder);
   minHand.position.y = 0.048;
   clockMinutePivot.add(minHand);
   clockPivot.add(clockMinutePivot);
 
-  const pinGeo = geos.track(new THREE.CylinderGeometry(0.016, 0.016, 0.014, 12));
+  const pinGeo = geos.track(new THREE.CylinderGeometry(0.016, 0.016, 0.014, 10));
   pinGeo.rotateX(Math.PI / 2);
   const pin = new THREE.Mesh(pinGeo, materials.deskBorder);
   pin.position.set(0, 0.21, 0.07);
   clockPivot.add(pin);
 
   // 12 minimalist hour markers (cardinal ticks slightly larger for easy reading).
-  const cardinalTickGeo = geos.track(new RoundedBoxGeometry(0.012, 0.024, 0.004, 1, 0.002));
+  const cardinalTickGeo = geos.track(new THREE.BoxGeometry(0.012, 0.024, 0.004));
   const minorPipGeo = geos.track(new THREE.CircleGeometry(0.007, 8));
   const dialMarks: THREE.Mesh[] = [];
   for (let h = 0; h < 12; h++) {
@@ -531,6 +531,9 @@ function buildFloatingShelf(
 
   enableShadows(clockPivot, true, true);
   clockFace.castShadow = false;
+  hourHand.castShadow = false;
+  minHand.castShadow = false;
+  pin.castShadow = false;
   for (const mark of dialMarks) {
     mark.castShadow = false;
   }
@@ -594,7 +597,7 @@ function buildDeskLampPlaceholder(
   lowerArm.rotation.z = -0.25;
   lampRoot.add(lowerArm);
 
-  const jointGeo = geos.track(new THREE.SphereGeometry(0.066, 16, 14));
+  const jointGeo = geos.track(new THREE.SphereGeometry(0.066, 12, 10));
   const elbow = new THREE.Mesh(jointGeo, materials.placeholderA);
   elbow.position.set(0.26, 0.94, 0);
   lampRoot.add(elbow);
@@ -633,13 +636,13 @@ function buildDeskLampPlaceholder(
   shadeInner.position.y = -0.07;
   headGroup.add(shadeInner);
 
-  const shadeRimGeo = geos.track(new THREE.TorusGeometry(0.36, 0.022, 10, 28));
+  const shadeRimGeo = geos.track(new THREE.TorusGeometry(0.36, 0.022, 6, 20));
   const shadeRim = new THREE.Mesh(shadeRimGeo, materials.placeholderA);
   shadeRim.rotation.x = Math.PI / 2;
   shadeRim.position.y = -0.24;
   headGroup.add(shadeRim);
 
-  const diffuserGeo = geos.track(new THREE.SphereGeometry(0.115, 16, 12));
+  const diffuserGeo = geos.track(new THREE.SphereGeometry(0.115, 12, 10));
   const diffuser = new THREE.Mesh(diffuserGeo, materials.lampDiffuser);
   diffuser.position.y = -0.14;
   headGroup.add(diffuser);
@@ -693,7 +696,7 @@ function buildPottedPlantPlaceholder(
   pot.position.y = 0.22;
   scaleGroup.add(pot);
 
-  const potRimGeo = geos.track(new THREE.TorusGeometry(0.29, 0.036, 10, 24));
+  const potRimGeo = geos.track(new THREE.TorusGeometry(0.29, 0.036, 6, 18));
   const potRim = new THREE.Mesh(potRimGeo, materials.placeholderA);
   potRim.rotation.x = Math.PI / 2;
   potRim.position.y = 0.43;
@@ -718,8 +721,8 @@ function buildPottedPlantPlaceholder(
       bevelEnabled: true,
       bevelThickness: 0.012,
       bevelSize: 0.01,
-      bevelSegments: 2,
-      curveSegments: 14,
+      bevelSegments: 1,
+      curveSegments: 8,
     }),
   );
   leafGeo.center();
@@ -808,7 +811,7 @@ function buildDesktopSideProps(
   mugBody.position.y = 0.21;
   coasterGroup.add(mugBody);
 
-  const mugHandleGeo = geos.track(new THREE.TorusGeometry(0.095, 0.026, 10, 18, Math.PI));
+  const mugHandleGeo = geos.track(new THREE.TorusGeometry(0.095, 0.026, 6, 14, Math.PI));
   const mugHandle = new THREE.Mesh(mugHandleGeo, materials.placeholderA);
   mugHandle.position.set(0.2, 0.21, 0);
   mugHandle.rotation.z = -Math.PI / 2;
@@ -912,27 +915,27 @@ function buildOpenNotebookEntry(
   leftPage.position.set(-pageW / 2, 0.012, 0);
   leftPageGroup.add(leftPage);
 
-  const headerBarGeo = geos.track(new RoundedBoxGeometry(0.64, 0.014, 0.085, 2, 0.004));
+  const headerBarGeo = geos.track(new THREE.BoxGeometry(0.64, 0.014, 0.085));
   const leftHeader = new THREE.Mesh(headerBarGeo, materials.boardFrame);
   leftHeader.position.set(-pageW / 2, 0.026, -0.39);
   leftPageGroup.add(leftHeader);
 
-  const avatarFrameGeo = geos.track(new RoundedBoxGeometry(0.28, 0.014, 0.3, 2, 0.005));
+  const avatarFrameGeo = geos.track(new THREE.BoxGeometry(0.28, 0.014, 0.3));
   const avatarCard = new THREE.Mesh(avatarFrameGeo, materials.pieceBlue);
   avatarCard.position.set(-pageW / 2 - 0.17, 0.026, -0.11);
   leftPageGroup.add(avatarCard);
 
-  const avatarHeadGeo = geos.track(new THREE.CylinderGeometry(0.05, 0.05, 0.01, 14));
+  const avatarHeadGeo = geos.track(new THREE.CylinderGeometry(0.05, 0.05, 0.01, 12));
   const avatarHead = new THREE.Mesh(avatarHeadGeo, materials.boardSurface);
   avatarHead.position.set(-pageW / 2 - 0.17, 0.036, -0.155);
   leftPageGroup.add(avatarHead);
 
-  const avatarBodyGeo = geos.track(new RoundedBoxGeometry(0.15, 0.01, 0.09, 2, 0.004));
+  const avatarBodyGeo = geos.track(new THREE.BoxGeometry(0.15, 0.01, 0.09));
   const avatarBody = new THREE.Mesh(avatarBodyGeo, materials.boardSurface);
   avatarBody.position.set(-pageW / 2 - 0.17, 0.036, -0.045);
   leftPageGroup.add(avatarBody);
 
-  const shortLineGeo = geos.track(new RoundedBoxGeometry(0.28, 0.012, 0.052, 2, 0.004));
+  const shortLineGeo = geos.track(new THREE.BoxGeometry(0.28, 0.012, 0.052));
   for (let i = 0; i < 3; i++) {
     const line = new THREE.Mesh(
       shortLineGeo,
@@ -942,7 +945,7 @@ function buildOpenNotebookEntry(
     leftPageGroup.add(line);
   }
 
-  const wideLineGeo = geos.track(new RoundedBoxGeometry(0.62, 0.012, 0.055, 2, 0.004));
+  const wideLineGeo = geos.track(new THREE.BoxGeometry(0.62, 0.012, 0.055));
   for (let i = 0; i < 3; i++) {
     const line = new THREE.Mesh(wideLineGeo, materials.slotRecessed);
     line.position.set(-pageW / 2, 0.026, 0.16 + i * 0.13);
@@ -962,7 +965,7 @@ function buildOpenNotebookEntry(
   rightHeader.position.set(pageW / 2, 0.026, -0.39);
   rightPageGroup.add(rightHeader);
 
-  const tileGeo = geos.track(new RoundedBoxGeometry(0.115, 0.016, 0.125, 2, 0.004));
+  const tileGeo = geos.track(new THREE.BoxGeometry(0.115, 0.016, 0.125));
   const cluePattern: ReadonlyArray<ReadonlyArray<'miss' | 'near' | 'hit'>> = [
     ['miss', 'near', 'miss', 'hit', 'miss'],
     ['near', 'hit', 'miss', 'hit', 'near'],
@@ -993,7 +996,7 @@ function buildOpenNotebookEntry(
   }
   liftGroup.add(rightPageGroup);
 
-  const gutterGeo = geos.track(new RoundedBoxGeometry(0.022, 0.012, pageD - 0.04, 2, 0.004));
+  const gutterGeo = geos.track(new THREE.BoxGeometry(0.022, 0.012, pageD - 0.04));
   const gutter = new THREE.Mesh(gutterGeo, materials.borderSubtle);
   gutter.position.set(0, coverThickness + stackHeight + 0.01, 0);
   liftGroup.add(gutter);
@@ -1021,7 +1024,7 @@ function buildOpenNotebookEntry(
   ribbonMesh.rotation.y = 0.06;
   liftGroup.add(ribbonMesh);
 
-  const tabGeo = geos.track(new RoundedBoxGeometry(0.075, 0.022, 0.22, 2, 0.006));
+  const tabGeo = geos.track(new THREE.BoxGeometry(0.075, 0.022, 0.22));
   const indexTab = new THREE.Mesh(tabGeo, materials.pieceRed);
   indexTab.position.set(pageW + 0.045, coverThickness + stackHeight * 0.65, -0.22);
   liftGroup.add(indexTab);
@@ -1108,6 +1111,11 @@ interface LightRigBundle {
 function createThemeLights(theme: ThemeMode): LightRigBundle {
   const preset = LIGHT_PRESETS[theme];
   const dayKeyPos = LIGHT_PRESETS.day.key.position;
+  const isCoarsePointer =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse)').matches;
+  const shadowSize = isCoarsePointer ? 512 : 1024;
 
   if (preset.key.kind === 'directional') {
     const hemiLight = new THREE.HemisphereLight(
@@ -1121,13 +1129,13 @@ function createThemeLights(theme: ThemeMode): LightRigBundle {
     );
     dirLight.position.set(...preset.key.position);
     dirLight.castShadow = true;
-    dirLight.shadow.mapSize.set(1024, 1024);
+    dirLight.shadow.mapSize.set(shadowSize, shadowSize);
     dirLight.shadow.camera.near = 2;
-    dirLight.shadow.camera.far = 24;
-    dirLight.shadow.camera.left = -4.8;
-    dirLight.shadow.camera.right = 4.8;
-    dirLight.shadow.camera.top = 4.8;
-    dirLight.shadow.camera.bottom = -3.2;
+    dirLight.shadow.camera.far = 20;
+    dirLight.shadow.camera.left = -3.8;
+    dirLight.shadow.camera.right = 3.8;
+    dirLight.shadow.camera.top = 3.8;
+    dirLight.shadow.camera.bottom = -2.4;
     dirLight.shadow.bias = -0.0004;
     dirLight.shadow.normalBias = 0.025;
     dirLight.shadow.radius = 4.0;
@@ -1168,9 +1176,9 @@ function createThemeLights(theme: ThemeMode): LightRigBundle {
     const targetCoords = preset.key.target ?? [-0.06, 0.08, 0.58];
     spotLight.target.position.set(...targetCoords);
     spotLight.castShadow = true;
-    spotLight.shadow.mapSize.set(1024, 1024);
+    spotLight.shadow.mapSize.set(shadowSize, shadowSize);
     spotLight.shadow.camera.near = 0.25;
-    spotLight.shadow.camera.far = 9.2;
+    spotLight.shadow.camera.far = 5.5;
     spotLight.shadow.bias = -0.0006;
     spotLight.shadow.normalBias = 0.02;
     spotLight.shadow.radius = 3.5;

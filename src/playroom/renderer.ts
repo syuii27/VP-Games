@@ -80,7 +80,7 @@ export function acquirePlayroomRenderer(
       renderer.toneMapping = THREE.NeutralToneMapping;
       renderer.toneMappingExposure = 1.06;
       renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
       renderer.shadowMap.autoUpdate = false;
       renderer.shadowMap.needsUpdate = true;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
