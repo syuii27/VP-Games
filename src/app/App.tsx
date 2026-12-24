@@ -443,6 +443,11 @@ export function App() {
   }, [syncLocation]);
 
   useEffect(() => {
+    document.title =
+      route.view === 'game' ? (findGameById(route.gameId)?.name ?? 'VP') : 'VP';
+  }, [route]);
+
+  useEffect(() => {
     return () => {
       clearTransitionTimers();
     };
