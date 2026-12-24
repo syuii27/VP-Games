@@ -9,22 +9,21 @@
 
 ## 当前状态
 
-阶段一纯前端垂直切片已完成核心功能、原生 History 干净路径路由（`/` 与 `/friberg`）、GitHub Actions CI、Cloudflare Workers Static Assets 自动部署与全面审查精简优化，线上测试站可正常运行并已验证核心交互：主页 `src/playroom/` 3D 书桌窗景（13,403 三角面、按需阴影与移动端 `512×512` 阴影贴图）、`src/app/` 视图过渡与加载容错、昼夜双态防反色闭环、减弱动效、2D 降级排版、`/assets/*` 不可变长缓存与 `vendor-react`/`vendor-three` 依赖拆包，以及「弗一把」（截止 `singapore-2026`，230 人活跃名录、19 支现役一线队、9 位顶尖主教练、30 位中国战队 Major 选手）均已通过 `npm run check`（8 个测试文件、52 项测试）。
+阶段一纯前端垂直切片与正式部署已完成，站点运行于独立子域名 `https://play.2700027.xyz`（Cloudflare Workers Static Assets 与 Cloudflare DNS，自动 HTTPS，根域名预留给未来个人主页/博客；原生 History 干净路径 `/` 与 `/friberg`，`wrangler.jsonc` 已配置关闭默认 `workers.dev` 与 `preview_urls` 公开地址）：主页 `src/playroom/` 3D 书桌窗景（13,403 三角面、按需阴影与移动端 `512×512` 阴影贴图）、`src/app/` 视图过渡与加载容错、昼夜双态防反色闭环、减弱动效、2D 降级排版、`/assets/*` 不可变长缓存与 `vendor-react`/`vendor-three` 依赖拆包、页签标题（主页 `VP`、游戏页动态切换为游戏名）与暖墙拱窗 SVG 图标，以及「弗一把」（截止 `singapore-2026`，230 人活跃名录、19 支现役一线队、9 位顶尖主教练、30 位中国战队 Major 选手）均已通过 `npm run check`（8 个测试文件、52 项测试）。
 
 ## 最近完成
 
-完成全库多维度审查与按极简原则筛选后的两批针对性修复及性能优化：
+完成正式域名上线、站点标识细节与部署配置收尾（`wrangler.jsonc`、`index.html`、`src/app/App.tsx`、`README.md`）：
 
-- 应用容错、交互修复与线上缓存（`public/_headers`、`vite.config.ts`、`src/app/App.tsx`、`App.module.css`、`src/games/cs-guess/storage.ts`、`ui/SearchBar.tsx`、`SearchBar.module.css`、`Modals.tsx`、`useVisualViewport.ts`、`CsGuessGame.module.css`、`package.json`、`README.md`、`docs/architecture.md`、`docs/game-cs-guess.md`）：新增 `/assets/*` `immutable` 缓存头与 `vendor-react`/`vendor-three` 拆包（直达 `/friberg` 不预加载 Three.js）；补游戏层 `GameErrorBoundary` 与失败清理 `lazyComponentCache`、退出重入早退与仅在过渡期启用 `.gameLayer` `will-change`；输入字号调整为 `16px` 防 iOS Safari 自动放大破坏软键盘适配，`useVisualViewport` 增加浅相等早退；修复 `SearchBar` Tab 穿透/失焦收起/Safari IME 选词回车与激活项边框、修复 `ModalShell` `onClose` 依赖抢焦点与遮罩划选误关、移除 `storage.ts` 写入探针、修正 `.notebook::before` 颗粒层级；对齐 `engines.node` 至 `22.12+` 与文档 UI 现状。
-- 3D 渲染精简与交互边界修复（`src/playroom/renderer.ts`、`sceneBuilder.ts`、`index.ts`）：改用 `THREE.PCFShadowMap` 消除 Three.js 0.188 废弃警告；降低微米级装饰与拱窗/叶片冗余分段将全场景三角面由 27,534 降至 13,403（-51.3%）且保留大件圆角外观；关闭钟表指针阴影并移除钟表走字与 `resume()` 的无条件阴影重绘（保留后台上下文恢复标脏）、夜间跳过聚光灯背面搁板阴影更新、收紧日间阴影视锥并在粗指针移动端使用 `512×512` 阴影；修复 `lostpointercapture`、`onContextLost` 交互态清理、多指触控隔离、`resume()` 清理挂起 focus Promise、后台标签时钟守卫及 `reducedMotion` 空转重绘。
+- 将 `2700027.xyz` 权威 DNS 接入 Cloudflare，在 `vp-games` 绑定自定义子域名 `play.2700027.xyz` 并确认可访问；在 `wrangler.jsonc` 显式设置 `workers_dev: false` 与 `preview_urls: false` 关闭默认公开测试地址，同时不声明 `routes`，保留在 Cloudflare 控制台独立增删自定义域的灵活性。
+- 更新站点图标为暖墙拱窗风格 SVG favicon，默认标题设为 `VP`，进入游戏路由时动态同步为游戏名（如 `弗一把`），并在 `README.md` 补充线上访问地址。
 
 ## 下一步
 
-1. 线上复验本次精简优化后的真机与桌面表现（含 iOS Safari 软键盘、弹窗交互与缓存头命中）。
-2. 选购并绑定正式域名（根域名预留给未来个人主页/博客，游戏站部署于独立子域名，并按需关闭默认 `workers.dev` 地址）。
-3. 部署稳定后，推进「弗一把」跨设备房间码联机模式（在同 Workers 项目中接入 Durable Objects 沉淀实时房间底座，供后续第 2 款 3D 桌面棋盘游戏复用）。
+1. 在正式域名 `https://play.2700027.xyz` 下复验线上收口与真机表现（确认旧 `workers.dev` 已停用、`/friberg` 刷新直达、`/assets/*` 缓存头命中、国内直连访问与 iOS Safari 软键盘适配）。
+2. 启动阶段二：「弗一把」跨设备房间码联机模式（在同 Workers 项目中接入免费档 Durable Objects SQLite 后端与 WebSocket Hibernation，沉淀可复用的实时房间底座，供后续第 2 款 3D 桌面棋盘游戏复用）。
 
-未验证：本次新增优化的线上实机验证（包括 iOS Safari 16px 防缩放与软键盘适配、Safari 中文输入法回车保护、`/assets/*` 响应头命中与移动端 `512×512` 阴影观感）；极端强制覆盖全部网页深色的第三方浏览器实验开关仍可能无视 `color-scheme: only light`。
+未验证：`wrangler.jsonc` 关闭 `workers_dev` 与 `preview_urls` 在远程自动部署后的生效结果（需结合 Cloudflare 部署日志与原 `workers.dev` 访问状态核对）；正式域名下的线上实机细项（中国大陆无代理直连访问、iOS Safari 16px 防缩放与软键盘适配、Safari 中文输入法回车保护、`/assets/*` 响应头命中与移动端 `512×512` 阴影观感）；极端强制覆盖全部网页深色的第三方浏览器实验开关仍可能无视 `color-scheme: only light`。
 
 数据与名录已知限制：`Rkzinho` 在 Liquipedia 尚无个人条目与公开生日暂跳过；同步脚本当前抓取 37 支 2021 起高频且近期参赛俱乐部页面以核实 `isOperatingCs2` 与下放阵容，若后续大幅下调 `poolConfig.ts` 战队门槛需同步放宽抓取范围。
 
