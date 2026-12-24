@@ -26,13 +26,10 @@ export function findGameById(id: string): GameRegistryEntry | undefined {
   return GAME_REGISTRY.find((entry) => entry.id === id);
 }
 
-export function findGameByRouteSegment(segment: string): GameRegistryEntry | undefined {
-  const normalized = segment.trim().toLowerCase();
+export function findGameBySlug(slug: string): GameRegistryEntry | undefined {
+  const normalized = slug.trim().toLowerCase();
   if (!normalized) {
     return undefined;
   }
-  return (
-    GAME_REGISTRY.find((entry) => entry.slug === normalized) ??
-    GAME_REGISTRY.find((entry) => entry.id === normalized)
-  );
+  return GAME_REGISTRY.find((entry) => entry.slug === normalized);
 }

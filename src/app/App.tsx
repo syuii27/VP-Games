@@ -19,7 +19,7 @@ import type { PlayroomController } from '../playroom';
 import { prefersReducedMotion } from '../styles/motion';
 import { getTheme } from '../styles/theme';
 import styles from './App.module.css';
-import { formatRoutePath, parseLocationRoute, type AppRoute } from './router';
+import { formatRoutePath, parseRoutePath, type AppRoute } from './router';
 
 const GAME_ENTER_DISSOLVE_MS = 240;
 const GAME_EXIT_DISSOLVE_MS = 220;
@@ -82,7 +82,7 @@ function scheduleIdleWork(task: () => void): () => void {
 }
 
 export function App() {
-  const initialRoute = useMemo(() => parseLocationRoute(window.location), []);
+  const initialRoute = useMemo(() => parseRoutePath(window.location.pathname), []);
 
   const [route, setRoute] = useState<AppRoute>(initialRoute);
   // Keep playroom unmounted on direct /<slug> visits so Three.js is not fetched upfront.
@@ -171,7 +171,7 @@ export function App() {
     }
   }, []);
 
-  // Normalize unknown paths, trailing slashes, and legacy #/<id> links on initial entry.
+  // Normalize unknown paths, trailing slashes, and extraneous hashes on initial entry.
   useEffect(() => {
     syncLocation(initialRoute, 'replace');
   }, [initialRoute, syncLocation]);
@@ -353,7 +353,7 @@ export function App() {
   // Synchronize browser back/forward navigation with the orchestrated view transitions.
   useEffect(() => {
     const onPopState = (): void => {
-      const next = parseLocationRoute(window.location);
+      const next = parseRoutePath(window.location.pathname);
       syncLocation(next, 'replace');
       const current = routeRef.current;
       const inFlightGameId = inFlightEnterGameIdRef.current;

@@ -9,14 +9,14 @@
 
 ## 当前状态
 
-阶段一纯前端垂直切片已完成核心功能、视觉与性能精修、「弗一把」5 层正交名录及原生 History 干净路径路由（`/` 与 `/friberg`），达成面向 Cloudflare Pages 等支持 SPA 回退托管平台的静态站点形态：主页 `src/playroom/` 3D 书桌窗景、`src/app/` 视图过渡与焦点管理、首次跟随系统深色偏好且声明 `color-scheme` 防浏览器自动反色的昼夜双态闭环、减弱动效、2D 降级排版及「弗一把」（截止 `singapore-2026`，230 人活跃名录、19 支现役一线队、9 位顶尖主教练、30 位中国战队 Major 选手）均已通过 `npm run check`（8 个测试文件、53 项测试）。
+阶段一纯前端垂直切片已完成核心功能、视觉与性能精修、「弗一把」5 层正交名录及原生 History 干净路径路由（`/` 与 `/friberg`），达成面向 Cloudflare Pages 等支持 SPA 回退托管平台的静态站点形态：主页 `src/playroom/` 3D 书桌窗景、`src/app/` 视图过渡与焦点管理、首次跟随系统深色偏好且声明 `color-scheme` 防浏览器自动反色的昼夜双态闭环、减弱动效、2D 降级排版及「弗一把」（截止 `singapore-2026`，230 人活跃名录、19 支现役一线队、9 位顶尖主教练、30 位中国战队 Major 选手）均已通过 `npm run check`（8 个测试文件、52 项测试）。
 
 ## 最近完成
 
 完成正式部署流第 1 步——由 Hash 路由切换为原生 History API 干净路径：
 
-- 路由与构建基准调整（`vite.config.ts`、`src/games/registry.ts`、`src/app/router.ts`、`src/app/App.tsx`）：将 Vite `base` 改为 `'/'` 以支持多级路径静态资源加载；在游戏登记表增加 `slug` 字段并将「弗一把」路径设为 `/friberg`（不改动 `id` 与 `localStorage` 键名）；路由改为原生 `history.pushState` / `replaceState` 与 `popstate` 同步，未知路径归一回 `/`，兼容旧 `#/cs-guess` 书签与 `/cs-guess` 自动规范化至 `/friberg`。
-- 测试与规范同步（`tests/router.test.ts`、`docs/architecture.md`、`DECISIONS.md`）：扩充干净路径解析、大小写/尾斜杠归一、多级未知路径回退与旧 Hash 书签兼容断言；更新架构路由契约并原地改写路由决策记录，全量通过 `npm run check` 及本地 `vite preview` SPA 回退 HTTP 探测。
+- 路由与构建基准调整（`vite.config.ts`、`src/games/registry.ts`、`src/app/router.ts`、`src/app/App.tsx`）：将 Vite `base` 改为 `'/'` 以支持多级路径静态资源加载；在游戏登记表增加 `slug` 字段并将「弗一把」路径设为 `/friberg`（不改动 `id` 与 `localStorage` 键名）；路由改为原生 `history.pushState` / `replaceState` 与 `popstate` 同步，未注册路径与多余 hash 统一归一回 `/`。
+- 测试与规范同步（`tests/router.test.ts`、`docs/architecture.md`、`DECISIONS.md`）：覆盖干净路径解析、大小写/尾斜杠归一与未知/多级路径回退；更新架构路由契约并原地改写路由决策记录，全量通过 `npm run check` 及本地 `vite preview` SPA 回退 HTTP 探测。
 
 ## 下一步
 
