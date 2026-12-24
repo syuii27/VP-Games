@@ -13,19 +13,18 @@
 
 ## 最近完成
 
-完成正式部署流第 1 步——由 Hash 路由切换为原生 History API 干净路径：
+完成正式部署流第 2 步——配置 GitHub Actions CI 与 Node 版本文件：
 
-- 路由与构建基准调整（`vite.config.ts`、`src/games/registry.ts`、`src/app/router.ts`、`src/app/App.tsx`）：将 Vite `base` 改为 `'/'` 以支持多级路径静态资源加载；在游戏登记表增加 `slug` 字段并将「弗一把」路径设为 `/friberg`（不改动 `id` 与 `localStorage` 键名）；路由改为原生 `history.pushState` / `replaceState` 与 `popstate` 同步，未注册路径与多余 hash 统一归一回 `/`。
-- 测试与规范同步（`tests/router.test.ts`、`docs/architecture.md`、`DECISIONS.md`）：覆盖干净路径解析、大小写/尾斜杠归一与未知/多级路径回退；更新架构路由契约并原地改写路由决策记录，全量通过 `npm run check` 及本地 `vite preview` SPA 回退 HTTP 探测。
+- CI 工作流与版本单一来源（`.github/workflows/ci.yml`、`.nvmrc`）：通过 `.nvmrc` 统一固定 Node 22（供本地、CI 与 Cloudflare Pages 共用）；配置 `push`/`pull_request`（`main` 分支）自动运行 `npm ci` 与 `npm run check`，启用最小只读权限、并发取消与 npm 缓存。
 
 ## 下一步
 
-1. 配置 GitHub Actions CI（固定 Node 22 自动执行 `npm ci` 与 `npm run check`）。
+1. 用户推送本地提交至 GitHub `origin/main` 并在仓库 Actions 页面确认首次 CI 绿灯通过。
 2. 接入 Cloudflare Pages 自动部署（关联 GitHub `main` 分支，替代临时 `dist` 上传），并在真机上完成待核对项实测。
 3. 选购并绑定正式域名（根域名预留给未来个人主页/博客，游戏站部署于独立子域名，并为联机接口预留分层）。
 4. 部署稳定后，推进「弗一把」跨设备房间码联机模式（沉淀可复用的实时房间底座，供后续第 2 款 3D 桌面棋盘游戏复用）。
 
-未验证：实体浏览器内的历史前进/后退动画衔接与地址栏归一化体感（路由纯函数单测与 `vite preview` SPA 200 回退已验证），以及前序精修的电脑顶栏对齐观感、手机 Edge 系统深色模式自动切入与手动切回日间防反色实测、3D 镜头推进流畅度真机体感（待本地或步骤 3 接入 Cloudflare Pages 后实体设备确认）；极端强制覆盖全部网页深色的第三方浏览器实验开关仍可能无视 `color-scheme: only light`。
+未验证：GitHub Actions 云端首次运行结果（待用户 `git push` 后在仓库 Actions 页确认）；实体浏览器内的历史前进/后退动画衔接与地址栏归一化体感（路由纯函数单测与 `vite preview` SPA 200 回退已验证），以及前序精修的电脑顶栏对齐观感、手机 Edge 系统深色模式自动切入与手动切回日间防反色实测、3D 镜头推进流畅度真机体感（待本地或步骤 3 接入 Cloudflare Pages 后实体设备确认）；极端强制覆盖全部网页深色的第三方浏览器实验开关仍可能无视 `color-scheme: only light`。
 
 数据与名录已知限制：`Rkzinho` 在 Liquipedia 尚无个人条目与公开生日暂跳过；同步脚本当前抓取 37 支 2021 起高频且近期参赛俱乐部页面以核实 `isOperatingCs2` 与下放阵容，若后续大幅下调 `poolConfig.ts` 战队门槛需同步放宽抓取范围。
 
