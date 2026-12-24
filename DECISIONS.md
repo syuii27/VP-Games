@@ -65,8 +65,12 @@
 重议：游戏界面增多后布局样式大量重复，且能把可用颜色限制在语义 Token 内。
 
 ### 不采用 Hash 路由或引入 react-router，改用轻量原生 History API
-原因：项目确定采用独立子域名配合支持 SPA 回退的静态托管（Cloudflare Pages），无需为裸静态子目录保留带 `#` 的 Hash 链接；原生 `history.pushState` 与 `popstate` 足以承载主页、游戏与后续 `/room/<code>`，无需引入 `react-router` 依赖。
+原因：项目确定采用独立子域名配合支持 SPA 回退的静态托管（Cloudflare Workers Static Assets），无需为裸静态子目录保留带 `#` 的 Hash 链接；原生 `history.pushState` 与 `popstate` 足以承载主页、游戏与后续 `/room/<code>`，无需引入 `react-router` 依赖。
 重议：需要部署到不支持 SPA 回退的裸静态子路径，或出现嵌套路由、路由级数据加载等复杂场景。
+
+### 静态部署不采用 legacy Cloudflare Pages，采用 Cloudflare Workers Static Assets
+原因：Cloudflare 已将 Pages 标为旧版工作流，且 Pages 无法直接托管 Durable Objects；Workers Static Assets 对纯静态资源同样免费不限流量，通过 `wrangler.jsonc` 显式声明 SPA 回退，后续接入房间码联机可在同项目零跨域平滑演进。
+重议：后续联机后端确定脱离 Cloudflare 生态，且需要迁往不支持 `wrangler.jsonc` 的其他静态托管平台。
 
 ### 不启用实时 SSAO 后处理，采用单一主光源阴影配接触阴影与伪 AO
 原因：实时 SSAO 在中低端手机上帧率与发热代价高，静态微缩场景用接触阴影加烘焙或伪 AO，即可达到柔和体积感。

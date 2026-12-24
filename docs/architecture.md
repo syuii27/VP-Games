@@ -54,7 +54,7 @@
 
 ## 静态部署与路由
 
-- Vite 设置 `base: '/'`，面向独立根路径或独立子域名及支持 SPA 回退的静态托管（如 Cloudflare Pages）部署，确保多级路径下静态资源寻址正确。
+- Vite 设置 `base: '/'`，面向独立根路径或独立子域名及支持 SPA 回退的静态托管（当前为 Cloudflare Workers Static Assets，配置见根目录 `wrangler.jsonc`）部署，确保多级路径下静态资源寻址正确。
 - 视图用原生 History API 切换（不引入 `react-router`）：`/` 为主页，`/<slug>`（如 `/friberg`）为游戏，未知路径归一化回主页；刷新后停留在当前视图。后续房间码可沿用 `/room/<code>`，阶段一不实现。
 - 名录 JSON 通过静态 `import` 打包（文件名带内容 hash），不放 `public/` 运行时 fetch。
 

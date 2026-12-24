@@ -9,22 +9,23 @@
 
 ## 当前状态
 
-阶段一纯前端垂直切片已完成核心功能、视觉与性能精修、「弗一把」5 层正交名录及原生 History 干净路径路由（`/` 与 `/friberg`），达成面向 Cloudflare Pages 等支持 SPA 回退托管平台的静态站点形态：主页 `src/playroom/` 3D 书桌窗景、`src/app/` 视图过渡与焦点管理、首次跟随系统深色偏好且声明 `color-scheme` 防浏览器自动反色的昼夜双态闭环、减弱动效、2D 降级排版及「弗一把」（截止 `singapore-2026`，230 人活跃名录、19 支现役一线队、9 位顶尖主教练、30 位中国战队 Major 选手）均已通过 `npm run check`（8 个测试文件、52 项测试）。
+阶段一纯前端垂直切片已完成核心功能、视觉与性能精修、「弗一把」5 层正交名录、原生 History 干净路径路由（`/` 与 `/friberg`）、GitHub Actions CI（已云端通过）及 Cloudflare Workers Static Assets 部署配置（`wrangler.jsonc`）：主页 `src/playroom/` 3D 书桌窗景、`src/app/` 视图过渡与焦点管理、首次跟随系统深色偏好且声明 `color-scheme` 防浏览器自动反色的昼夜双态闭环、减弱动效、2D 降级排版及「弗一把」（截止 `singapore-2026`，230 人活跃名录、19 支现役一线队、9 位顶尖主教练、30 位中国战队 Major 选手）均已通过 `npm run check`（8 个测试文件、52 项测试）。
 
 ## 最近完成
 
-完成正式部署流第 2 步——配置 GitHub Actions CI 与 Node 版本文件：
+完成正式部署流第 2 步云端验收与第 3 步代码侧准备：
 
-- CI 工作流与版本单一来源（`.github/workflows/ci.yml`、`.nvmrc`）：通过 `.nvmrc` 统一固定 Node 22（供本地、CI 与 Cloudflare Pages 共用）；配置 `push`/`pull_request`（`main` 分支）自动运行 `npm ci` 与 `npm run check`，启用最小只读权限、并发取消与 npm 缓存。
+- GitHub Actions CI 云端验收通过（`.github/workflows/ci.yml`、`.nvmrc`）：`main` 分支首次云端运行绿色通过。
+- Cloudflare Workers Static Assets 配置（`wrangler.jsonc`、`.gitignore`、`docs/architecture.md`、`DECISIONS.md`）：新增显式静态资源与 `single-page-application` 回退配置（不增加 npm 运行时或开发依赖），忽略本地 `.wrangler/` 缓存，并同步架构与选型决策记录，为后续同项目无缝接入 Durable Objects 联机房间铺路。
 
 ## 下一步
 
-1. 用户推送本地提交至 GitHub `origin/main` 并在仓库 Actions 页面确认首次 CI 绿灯通过。
-2. 接入 Cloudflare Pages 自动部署（关联 GitHub `main` 分支，替代临时 `dist` 上传），并在真机上完成待核对项实测。
-3. 选购并绑定正式域名（根域名预留给未来个人主页/博客，游戏站部署于独立子域名，并为联机接口预留分层）。
-4. 部署稳定后，推进「弗一把」跨设备房间码联机模式（沉淀可复用的实时房间底座，供后续第 2 款 3D 桌面棋盘游戏复用）。
+1. 用户推送本地提交至 `origin/main` 并在 Cloudflare Workers 控制台点击 Deploy 完成首次自动部署。
+2. 在生成的 `*.workers.dev` 线上地址完成真机与桌面验收（干净路径刷新与前进后退、桌面顶栏对齐、手机 Edge 深色自动切入与日间防反色、3D 推进流畅度）。
+3. 选购并绑定正式域名（根域名预留给未来个人主页/博客，游戏站部署于独立子域名）。
+4. 部署稳定后，推进「弗一把」跨设备房间码联机模式（在同 Workers 项目中接入 Durable Objects 沉淀实时房间底座，供后续第 2 款 3D 桌面棋盘游戏复用）。
 
-未验证：GitHub Actions 云端首次运行结果（待用户 `git push` 后在仓库 Actions 页确认）；实体浏览器内的历史前进/后退动画衔接与地址栏归一化体感（路由纯函数单测与 `vite preview` SPA 200 回退已验证），以及前序精修的电脑顶栏对齐观感、手机 Edge 系统深色模式自动切入与手动切回日间防反色实测、3D 镜头推进流畅度真机体感（待本地或步骤 3 接入 Cloudflare Pages 后实体设备确认）；极端强制覆盖全部网页深色的第三方浏览器实验开关仍可能无视 `color-scheme: only light`。
+未验证：Cloudflare Workers 云端首次构建、自动部署及 `*.workers.dev` 线上 SPA 回退结果（待用户 `git push` 并在控制台点击 Deploy 后确认）；实体浏览器内的历史前进/后退动画衔接与地址栏归一化体感（路由纯函数单测与 `vite preview` SPA 200 回退已验证），以及前序精修的电脑顶栏对齐观感、手机 Edge 系统深色模式自动切入与手动切回日间防反色实测、3D 镜头推进流畅度真机体感（待线上部署后在实体设备确认）；极端强制覆盖全部网页深色的第三方浏览器实验开关仍可能无视 `color-scheme: only light`。
 
 数据与名录已知限制：`Rkzinho` 在 Liquipedia 尚无个人条目与公开生日暂跳过；同步脚本当前抓取 37 支 2021 起高频且近期参赛俱乐部页面以核实 `isOperatingCs2` 与下放阵容，若后续大幅下调 `poolConfig.ts` 战队门槛需同步放宽抓取范围。
 

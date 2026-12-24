@@ -3,6 +3,7 @@ tmp/
 node_modules/
 dist/
 coverage/
+.wrangler/
 
 # Credentials and local environment
 .env
