@@ -26,6 +26,15 @@ const GAME_EXIT_DISSOLVE_MS = 220;
 
 type GameModule = { default: ComponentType<GameComponentProps> };
 type GameLayerPhase = 'hidden' | 'entering' | 'open' | 'exiting';
+type PendingHomeFocusMode = 'none' | 'stage' | 'entry';
+
+function isElementFocusVisible(el: Element): boolean {
+  try {
+    return el.matches(':focus-visible');
+  } catch {
+    return false;
+  }
+}
 
 const modulePromiseCache = new Map<string, Promise<GameModule>>();
 const resolvedComponentCache = new Map<string, ComponentType<GameComponentProps>>();
@@ -118,12 +127,19 @@ export function App() {
     initialRoute.view === 'game' ? (findGameById(initialRoute.gameId)?.entryId ?? null) : null,
   );
   const pendingGameFocusRef = useRef(false);
-  const pendingHomeFocusRef = useRef(false);
+  const pendingHomeFocusRef = useRef<PendingHomeFocusMode>('none');
 
   const restoreHomeFocus = useCallback((): boolean => {
+    const mode = pendingHomeFocusRef.current;
     const container = playroomStageRef.current;
-    if (!container) {
+    if (mode === 'none' || !container) {
       return false;
+    }
+    if (mode === 'stage') {
+      // Pointer exits return focus to the home landmark without highlighting a game entry.
+      container.focus({ preventScroll: true });
+      pendingHomeFocusRef.current = 'none';
+      return true;
     }
     const entryId = lastEntryIdRef.current;
     const candidates = entryId
@@ -140,7 +156,7 @@ export function App() {
       return false;
     }
     target.focus({ preventScroll: true });
-    pendingHomeFocusRef.current = false;
+    pendingHomeFocusRef.current = 'none';
     return true;
   }, []);
 
@@ -188,7 +204,7 @@ export function App() {
       inFlightEnterGameIdRef.current = entry.id;
       lastEntryIdRef.current = entry.entryId;
       pendingGameFocusRef.current = true;
-      pendingHomeFocusRef.current = false;
+      pendingHomeFocusRef.current = 'none';
 
       const controller = controllerRef.current;
       const preloadPromise = preloadGameEntry(entry);
@@ -253,7 +269,7 @@ export function App() {
       pendingGameFocusRef.current = false;
       const activeEl = document.activeElement;
       if (activeEl && gameLayerRef.current?.contains(activeEl)) {
-        pendingHomeFocusRef.current = true;
+        pendingHomeFocusRef.current = isElementFocusVisible(activeEl) ? 'entry' : 'stage';
       }
 
       const nextRoute: AppRoute = { view: 'home' };
@@ -326,7 +342,7 @@ export function App() {
         if (routeRef.current.view !== 'home') {
           controller.pause();
         } else {
-          if (pendingHomeFocusRef.current) {
+          if (pendingHomeFocusRef.current !== 'none') {
             restoreHomeFocus();
           }
           cancelIdlePrefetch = scheduleIdleWork(() => {
@@ -413,7 +429,7 @@ export function App() {
       pendingGameFocusRef.current = false;
       return;
     }
-    if (pendingHomeFocusRef.current && playroomEnabled && !playroomInert) {
+    if (pendingHomeFocusRef.current !== 'none' && playroomEnabled && !playroomInert) {
       restoreHomeFocus();
     }
   }, [isGameActive, playroomEnabled, playroomInert, playroomLoadError, restoreHomeFocus]);
@@ -430,6 +446,7 @@ export function App() {
       {playroomEnabled && (
         <main
           ref={playroomStageRef}
+          tabIndex={-1}
           className={
             playroomHidden
               ? `${styles.playroomStage} ${styles.playroomStageHidden}`

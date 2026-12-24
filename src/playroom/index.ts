@@ -949,8 +949,16 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
       scheduleFrame();
     };
     const onFocus = (): void => {
-      binding.focused = true;
-      scheduleFrame();
+      let focusVisible = false;
+      try {
+        focusVisible = button.matches(':focus-visible');
+      } catch {
+        focusVisible = false;
+      }
+      binding.focused = focusVisible;
+      if (focusVisible) {
+        scheduleFrame();
+      }
     };
     const onBlur = (): void => {
       binding.focused = false;
@@ -1082,6 +1090,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     renderer.domElement.style.cursor = 'default';
     for (const binding of overlayBindings) {
       binding.hovered = false;
+      binding.focused = false;
       binding.pressed = false;
     }
     for (const prop of built.placeholders) {

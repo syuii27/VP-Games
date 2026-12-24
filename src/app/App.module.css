@@ -19,6 +19,10 @@
   background-color: var(--env-backdrop);
 }
 
+.playroomStage:focus {
+  outline: none;
+}
+
 /* Keep WebGL canvas mounted across game sessions while hiding it from hit-testing & screen readers. */
 .playroomStageHidden {
   visibility: hidden;
