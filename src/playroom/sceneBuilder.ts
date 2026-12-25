@@ -1077,7 +1077,8 @@ function buildOpenNotebookEntry(
     }
   }
 
-  const labelAnchorLocal = new THREE.Vector3(0.02, 0.01, halfZ + 0.34);
+  // Compensate slightly for the notebook's -0.075 rad Y rotation so the label sits visually centered beneath the spine/ribbon.
+  const labelAnchorLocal = new THREE.Vector3(0.08, 0.01, halfZ + 0.32);
 
   const focusTarget = new THREE.Vector3(root.position.x, 0.1, root.position.z + 0.04);
   const focusCameraOffset = new THREE.Vector3(0.06, 2.05, 1.55);

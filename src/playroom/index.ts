@@ -466,9 +466,6 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     const tag = document.createElement('span');
     tag.className = cls(styles.entryTag);
 
-    const dot = document.createElement('span');
-    dot.className = cls(styles.entryDot);
-
     const label = document.createElement('span');
     label.className = cls(styles.entryLabel);
     label.textContent = entry.name;
@@ -477,7 +474,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     chevron.className = cls(styles.entryChevron);
     chevron.innerHTML = renderChevronRightSvg();
 
-    tag.append(dot, label, chevron);
+    tag.append(label, chevron);
     tagAnchor.appendChild(tag);
     button.appendChild(tagAnchor);
     overlayLayer.appendChild(button);
