@@ -21,10 +21,9 @@
 - `src/styles/`：`tokens.ts`（语义 Token、动效与灯光的单一来源）、`theme.ts`（昼夜状态管理、持久化与订阅）、`motion.ts`（减少动效订阅）与全局样式。
 - `src/playroom/`：主页 Three.js 场景，包括程序化几何、灯光、拾取、入口物件与占位物件。
 - `src/multiplayer/`：跨设备房间码联机底座的共享协议、纯函数房间壳层状态机与浏览器连接管理器（详见 [docs/multiplayer.md](multiplayer.md)）。
-- `src/probe/`：阶段二联机正式 UI 接入前保留的临时网络基线探测页面（按 `/__probe` 隐藏路径动态拆包加载，正式联机上线后移除）。
 - `src/games/registry.ts`：游戏登记表。
 - `src/games/cs-guess/`：`engine/`（单人纯逻辑）、`multiplayer/`（联机纯状态机与视角投影适配器）、`data/`（名录 JSON）、`schema.ts`（Zod schema 与导出类型）、`poolConfig.ts`（5 层筛选可调参数）、`storage.ts`（本地存储与会话内存降级适配）、`ui/`（2D 纸面单人与联机界面）。
-- `worker/`：Cloudflare Workers 入口（`index.ts`）、通用房间 SQLite Durable Object（`room-do.ts` 导出 `GameRoom`）、服务端共享协议配置与只读名录索引；使用独立 `tsconfig.worker.json` 与浏览器 DOM 类型隔离，由 `wrangler types` 生成的 `worker/worker-configuration.d.ts` 归入 `.gitignore`。
+- `worker/`：Cloudflare Workers 入口（`index.ts`）、入口安全与随机源（`security.ts`）、服务端游戏适配器表（`adapters.ts`）、服务端名录单例索引（`csGuessServerData.ts`）与通用房间 SQLite Durable Object（`room-do.ts` 导出 `GameRoom`）；使用独立 `tsconfig.worker.json` 与浏览器 DOM 类型隔离，由 `wrangler types` 生成的 `worker/worker-configuration.d.ts` 归入 `.gitignore`。
 - `tests/`：Vitest 测试；`tests/data/` 为名录校验，`validate:data` 即运行 `vitest run tests/data`，不另设校验脚本。
 - `tools/cs-guess-sync/`：离线名录同步工具与种子配置，从 Liquipedia MediaWiki API 限速拉取并生成 `src/games/cs-guess/data/`（不进入前端运行时打包，API 原始响应缓存于 `tmp/liquipedia-cache/`）。
 - `public/`：存放不经打包的静态部署文件（当前为 `_headers`，配置 `/assets/*` 长缓存）。
@@ -61,7 +60,7 @@
 
 - Vite 设置 `base: '/'`，面向独立根路径或独立子域名及支持 SPA 回退的静态托管（当前为 Cloudflare Workers Static Assets，配置见根目录 `wrangler.jsonc`）部署，确保多级路径下静态资源寻址正确。
 - `wrangler.jsonc` 显式关闭默认 `workers_dev` 与 `preview_urls` 公开地址且不声明 `routes`，自定义域由 Cloudflare 控制台独立管理；`assets.run_worker_first` 仅拦截 `["/api/*", "/ws/*"]` 交由 Worker 与 `GameRoom`（SQLite Durable Object）处理，其余页面路由与带内容 hash 的 `/assets/*` 仍由 Static Assets 直接响应并命中 `public/_headers` 长缓存，不消耗 Worker 请求配额。本地开发通过 Vite `server.proxy` 将 `/api` 与 `/ws` 转发至 `wrangler dev`。
-- 视图用原生 History API 切换（不引入 `react-router`）：`/` 为主页，`/<slug>`（如 `/friberg`）为游戏，`/room/<code>` 为跨设备联机房间直达入口，`/__probe` 为临时联机探测诊断页（正式联机上线后移除），未知路径归一化回主页；刷新后停留在当前视图。
+- 视图用原生 History API 切换（不引入 `react-router`）：`/` 为主页，`/<slug>`（如 `/friberg`）为游戏，`/room/<code>` 为跨设备联机房间直达入口，未知路径归一化回主页；刷新后停留在当前视图。
 - 名录 JSON 通过静态 `import` 打包（文件名带内容 hash），不放 `public/` 运行时 fetch。
 
 ## 拆包

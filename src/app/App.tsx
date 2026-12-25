@@ -26,8 +26,6 @@ import { formatRoutePath, parseRoutePath, type AppRoute } from './router';
 const GAME_ENTER_DISSOLVE_MS = 240;
 const GAME_EXIT_DISSOLVE_MS = 220;
 
-const LazyProbePage = lazy(() => import('../probe/ProbePage'));
-
 type GameModule = { default: ComponentType<GameComponentProps> };
 type GameLayerPhase = 'hidden' | 'entering' | 'open' | 'exiting';
 type PendingHomeFocusMode = 'none' | 'stage' | 'entry';
@@ -151,7 +149,7 @@ export function App() {
     initialRoute.view === 'game' ? 'open' : 'hidden',
   );
   const [playroomHidden, setPlayroomHidden] = useState<boolean>(
-    initialRoute.view !== 'home',
+    initialRoute.view === 'game',
   );
   const [playroomLoadError, setPlayroomLoadError] = useState(false);
   const [playroomRetryKey, setPlayroomRetryKey] = useState(0);
@@ -430,19 +428,6 @@ export function App() {
         exitToHomeRef.current(false);
         return;
       }
-      if (next.view === 'probe') {
-        clearTransitionTimers();
-        inFlightEnterGameIdRef.current = null;
-        routeRef.current = next;
-        setRoute(next);
-        setGamePhase('hidden');
-        displayedGameIdRef.current = null;
-        setDisplayedGameId(null);
-        playroomHiddenRef.current = true;
-        setPlayroomHidden(true);
-        controllerRef.current?.pause();
-        return;
-      }
       if (
         inFlightGameId === next.gameId ||
         (inFlightGameId === null && current.view === 'game' && current.gameId === next.gameId)
@@ -455,15 +440,11 @@ export function App() {
     return () => {
       window.removeEventListener('popstate', onPopState);
     };
-  }, [clearTransitionTimers, syncLocation]);
+  }, [syncLocation]);
 
   useEffect(() => {
     document.title =
-      route.view === 'game'
-        ? (findGameById(route.gameId)?.name ?? 'VP')
-        : route.view === 'probe'
-          ? 'VP · 联机探测'
-          : 'VP';
+      route.view === 'game' ? (findGameById(route.gameId)?.name ?? 'VP') : 'VP';
   }, [route]);
 
   useEffect(() => {
@@ -586,13 +567,6 @@ export function App() {
               <displayedGame.Component onExit={handleExit} />
             </Suspense>
           </GameErrorBoundary>
-        </main>
-      )}
-      {route.view === 'probe' && (
-        <main className={styles.gameLayer}>
-          <Suspense fallback={<div className={styles.loadingSurface} aria-busy="true" />}>
-            <LazyProbePage onExit={handleExit} />
-          </Suspense>
         </main>
       )}
     </div>
