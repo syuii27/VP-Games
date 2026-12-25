@@ -81,6 +81,10 @@
 .textInput::placeholder {
   color: var(--text-muted);
   opacity: 1;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  font-variant-numeric: normal;
 }
 
 .textInput:focus {
@@ -90,10 +94,17 @@
 }
 
 .codeInput {
-  font-weight: 700;
-  letter-spacing: 0.22em;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
+}
+
+.codeInput::placeholder {
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  font-variant-numeric: normal;
 }
 
 .optionPills {
@@ -273,11 +284,12 @@
   background-color: var(--slot-recessed);
 }
 
-/* Compact in-round opponent progress strip (preserves full 8-col guess table space) */
+/* Adaptive single-row opponent progress strip (zero horizontal overflow for 2-8 players) */
 .raceStrip {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   padding: 6px 8px;
   background-color: var(--board-surface);
@@ -286,25 +298,28 @@
   z-index: 2;
 }
 
-.raceStripScroll {
+.raceStripTrack {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
   align-items: center;
   gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  overflow: hidden;
 }
 
-.raceStripScroll::-webkit-scrollbar {
-  display: none;
+.raceStripEmpty {
+  font-size: var(--text-caption);
+  color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .raceChip {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   height: 30px;
   padding: 0 8px 0 6px;
   border-radius: var(--radius-tile);
@@ -315,11 +330,14 @@
   font-size: var(--text-caption);
   line-height: 1;
   cursor: pointer;
+  transition:
+    background-color var(--motion-press) var(--motion-easing),
+    border-color var(--motion-press) var(--motion-easing);
 }
 
-.raceChipSelf {
+.raceChip:hover {
   background-color: var(--board-surface);
-  border-color: var(--board-frame);
+  border-color: var(--slot-border);
 }
 
 .raceChipOut {
@@ -328,17 +346,159 @@
 }
 
 .raceChipName {
-  max-width: 68px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 112px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 600;
+  text-align: left;
 }
 
 .raceChipSteps {
+  flex: 0 0 auto;
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
   font-weight: 600;
+  white-space: nowrap;
+}
+
+.raceChipPips {
+  flex: 0 0 auto;
+  animation: racePipFade var(--motion-transition) var(--motion-easing) both;
+}
+
+.raceMoreChip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 7px;
+  border-radius: var(--radius-tile);
+  border: 1px dashed var(--slot-border);
+  background-color: var(--slot-recessed);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-press) var(--motion-easing),
+    color var(--motion-press) var(--motion-easing);
+}
+
+.raceMoreChip:hover {
+  background-color: var(--board-surface);
+  color: var(--text-primary);
+}
+
+.raceDrawerButton {
+  flex: 0 0 auto;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--radius-tile);
+  border: 1px solid var(--slot-border);
+  background-color: var(--board-surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--motion-press) var(--motion-easing);
+}
+
+.raceDrawerButton:hover {
+  background-color: var(--slot-recessed);
+}
+
+/* 2-3 opponents (3-4 player room): equal-width chips with names & steps; pips appear once viewport is wide enough */
+.raceDensityTwo .raceChip,
+.raceDensityThree .raceChip {
+  flex: 1 1 0;
+  max-width: 180px;
+  padding: 0 7px 0 5px;
+  gap: 4px;
+}
+
+.raceDensityTwo .raceChipName,
+.raceDensityThree .raceChipName {
+  flex: 1 1 auto;
+  max-width: none;
+}
+
+.raceDensityTwo .raceChipPips,
+.raceDensityThree .raceChipPips {
+  display: none;
+}
+
+/* 4-7 opponents (5-8 player room): compact badge + step pills on mobile; names appear on desktop */
+.raceDensityCompact,
+.raceDensityDense {
+  gap: 4px;
+}
+
+.raceDensityCompact .raceChip,
+.raceDensityDense .raceChip {
+  flex: 0 0 auto;
+  padding: 0 6px 0 4px;
+  gap: 4px;
+}
+
+.raceDensityCompact .raceChipName,
+.raceDensityDense .raceChipName,
+.raceDensityCompact .raceChipPips,
+.raceDensityDense .raceChipPips {
+  display: none;
+}
+
+/* 6-7 opponents on narrow phones: show top 4 active opponents + "+N" overflow pill */
+.raceChipHideNarrow {
+  display: none;
+}
+
+@media (min-width: 520px) {
+  .raceDensityTwo .raceChip {
+    flex: 0 1 auto;
+    max-width: 248px;
+    padding: 0 8px 0 6px;
+    gap: 5px;
+  }
+
+  .raceDensityTwo .raceChipName {
+    flex: 0 1 auto;
+    max-width: 96px;
+  }
+
+  .raceDensityTwo .raceChipPips {
+    display: inline-flex;
+  }
+
+  .raceChipHideNarrow {
+    display: inline-flex;
+  }
+
+  .raceMoreChip {
+    display: none;
+  }
+}
+
+@keyframes racePipFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+:global([data-reduced-motion='true']) .raceChipPips {
+  animation: none;
 }
 
 /* Optically centered 1px matte player stamp matching single-player .winMark */
@@ -888,6 +1048,38 @@
 
   .raceStrip {
     padding: 8px 24px;
+  }
+
+  .raceDensityThree .raceChip {
+    flex: 1 1 0;
+    max-width: 232px;
+    padding: 0 8px 0 6px;
+    gap: 5px;
+  }
+
+  .raceDensityThree .raceChipPips {
+    display: inline-flex;
+  }
+
+  .raceDensityCompact {
+    gap: 6px;
+  }
+
+  .raceDensityCompact .raceChip {
+    flex: 1 1 0;
+    max-width: 156px;
+    padding: 0 8px 0 6px;
+    gap: 5px;
+  }
+
+  .raceDensityCompact .raceChipName {
+    display: inline;
+    flex: 1 1 auto;
+    max-width: none;
+  }
+
+  .raceDensityDense {
+    gap: 6px;
   }
 
   .scrollBody {

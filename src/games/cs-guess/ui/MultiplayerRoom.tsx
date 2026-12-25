@@ -93,6 +93,22 @@ function compactGridStatuses(grid: CsGuessCellCompact): readonly CellStatus[] {
   ];
 }
 
+function countExactInGrid(grid: CsGuessCellCompact | undefined): number {
+  if (!grid) return 0;
+  let exact = 0;
+  for (const status of compactGridStatuses(grid)) {
+    if (status === 'exact') exact += 1;
+  }
+  return exact;
+}
+
+function formatRaceStepText(prog: CsGuessPlayerProgressView, maxGuesses: number): string {
+  if (prog.status === 'forfeited') return '弃';
+  if (prog.status === 'exhausted') return '满';
+  if (prog.status === 'left') return '离';
+  return `${prog.guessCount}/${maxGuesses}`;
+}
+
 function PlayerBadge({
   badgeIndex,
   small = false,
@@ -450,6 +466,24 @@ export function MultiplayerRoom({
     () => new Set(currentRound?.myGuessIds ?? []),
     [currentRound?.myGuessIds],
   );
+  const opponentProgressList = useMemo(() => {
+    if (!currentRound || !snapshot) return [];
+    const opponents = currentRound.players.filter((p) => p.playerId !== snapshot.selfId);
+    if (opponents.length <= 5) return opponents;
+    // In 7-8 player rooms, surface active leaders first so narrow mobile slots never hide contenders.
+    return [...opponents].sort((a, b) => {
+      const aActive = a.status === 'playing' ? 0 : 1;
+      const bActive = b.status === 'playing' ? 0 : 1;
+      if (aActive !== bActive) return aActive - bActive;
+      const aExact = countExactInGrid(a.grids[a.grids.length - 1]);
+      const bExact = countExactInGrid(b.grids[b.grids.length - 1]);
+      if (aExact !== bExact) return bExact - aExact;
+      if (a.guessCount !== b.guessCount) return b.guessCount - a.guessCount;
+      const aBadge = membersById.get(a.playerId)?.badgeIndex ?? 99;
+      const bBadge = membersById.get(b.playerId)?.badgeIndex ?? 99;
+      return aBadge - bBadge;
+    });
+  }, [currentRound, membersById, snapshot]);
 
   const handleSubmitGuess = useCallback(
     (playerId: string) => {
@@ -1004,54 +1038,84 @@ export function MultiplayerRoom({
         {/* PLAYING VIEW */}
         {snapshot && snapshot.phase === 'playing' && currentRound && (
           <>
-            <div className={styles.raceStrip} aria-label="全场实时进度">
-              <div className={styles.raceStripScroll}>
-                {currentRound.players.map((prog) => {
-                  const member = membersById.get(prog.playerId);
-                  const latestGrid = prog.grids[prog.grids.length - 1];
-                  const isOut = prog.status !== 'playing';
-                  return (
-                    <button
-                      key={prog.playerId}
-                      type="button"
-                      className={`${styles.raceChip} ${
-                        prog.playerId === snapshot.selfId ? styles.raceChipSelf : ''
-                      } ${isOut ? styles.raceChipOut : ''}`}
-                      onClick={() => setShowRaceDrawer(true)}
-                    >
-                      <PlayerBadge badgeIndex={member?.badgeIndex ?? null} small />
-                      <span className={styles.raceChipName}>
-                        {member?.nickname ?? '玩家'}
-                      </span>
-                      <span className={styles.raceChipSteps}>
-                        {prog.status === 'forfeited'
-                          ? '弃'
-                          : prog.status === 'exhausted'
-                            ? '满'
-                            : `${prog.guessCount}/${currentRound.maxGuesses}`}
-                      </span>
-                      {latestGrid && (
-                        <span className={styles.miniRow} aria-hidden="true">
-                          {compactGridStatuses(latestGrid).map((st, idx) => (
-                            <span key={idx} className={pipClass(st, false)} />
-                          ))}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-              <button
-                type="button"
-                className={styles.smallActionButton}
-                onClick={() => setShowRaceDrawer(true)}
-              >
-                战况
-              </button>
-            </div>
-
             {currentRound.myStatus !== null ? (
               <>
+                {(() => {
+                  const count = opponentProgressList.length;
+                  const densityClass =
+                    count <= 1
+                      ? ''
+                      : count === 2
+                        ? styles.raceDensityTwo
+                        : count === 3
+                          ? styles.raceDensityThree
+                          : count <= 5
+                            ? styles.raceDensityCompact
+                            : styles.raceDensityDense;
+                  const narrowHiddenCount = count > 5 ? count - 4 : 0;
+                  return (
+                    <div className={styles.raceStrip} aria-label="对手实时进度">
+                      <div className={`${styles.raceStripTrack} ${densityClass}`}>
+                        {count === 0 ? (
+                          <span className={styles.raceStripEmpty}>暂无其他在场对手</span>
+                        ) : (
+                          opponentProgressList.map((prog, index) => {
+                            const member = membersById.get(prog.playerId);
+                            const displayName = member?.nickname ?? '玩家';
+                            const latestGrid = prog.grids[prog.grids.length - 1];
+                            const isOut = prog.status !== 'playing';
+                            const stepText = formatRaceStepText(prog, currentRound.maxGuesses);
+                            const hideOnNarrow = narrowHiddenCount > 0 && index >= 4;
+                            return (
+                              <button
+                                key={prog.playerId}
+                                type="button"
+                                className={`${styles.raceChip} ${
+                                  isOut ? styles.raceChipOut : ''
+                                } ${hideOnNarrow ? styles.raceChipHideNarrow : ''}`}
+                                title={`${displayName} · ${stepText}`}
+                                aria-label={`${displayName}，${stepText}`}
+                                onClick={() => setShowRaceDrawer(true)}
+                              >
+                                <PlayerBadge badgeIndex={member?.badgeIndex ?? null} small />
+                                <span className={styles.raceChipName}>{displayName}</span>
+                                <span className={styles.raceChipSteps}>{stepText}</span>
+                                {latestGrid && (
+                                  <span
+                                    className={`${styles.miniRow} ${styles.raceChipPips}`}
+                                    aria-hidden="true"
+                                  >
+                                    {compactGridStatuses(latestGrid).map((st, idx) => (
+                                      <span key={idx} className={pipClass(st, false)} />
+                                    ))}
+                                  </span>
+                                )}
+                              </button>
+                            );
+                          })
+                        )}
+                        {narrowHiddenCount > 0 && (
+                          <button
+                            type="button"
+                            className={styles.raceMoreChip}
+                            aria-label={`还有 ${narrowHiddenCount} 名对手，点击查看全场战况`}
+                            onClick={() => setShowRaceDrawer(true)}
+                          >
+                            +{narrowHiddenCount}
+                          </button>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        className={styles.raceDrawerButton}
+                        onClick={() => setShowRaceDrawer(true)}
+                      >
+                        战况
+                      </button>
+                    </div>
+                  );
+                })()}
+
                 <GuessTable
                   rows={currentRound.myRows}
                   outcome={mapMyStatusToOutcome(currentRound.myStatus)}
