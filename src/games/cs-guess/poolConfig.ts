@@ -9,14 +9,14 @@ export interface PoolConfig {
   readonly minRecentTeamMajors: number;
   /** Layer 1a: Minimum Stage 2/3 (Top 16) invites in the recent K Majors for an active tier-1 team. */
   readonly minRecentStage23ForTeam: number;
+  /** Layer 1a: Minimum career player Major appearances required for an active tier-1 starter/loanee. */
+  readonly minStarterCareerPlayerMajors: number;
   /** Layer 1b: Minimum Stage 3 (Top 8) invites in the recent K Majors for a team's head coach. */
   readonly minRecentStage3ForCoach: number;
   /** Layer 1c: Minimum CS2-era player Major appearances for an active benched/loaned player. */
   readonly benchMinCs2PlayerMajors: number;
-  /** Layer 1c: Minimum post-2021 player Major appearances (alternative to Stage 3) for bench/loan buffer. */
-  readonly benchMinPost2021PlayerMajors: number;
-  /** Layer 1c: Minimum post-2021 actual Top-16 player Major appearances (alternative to count) for bench/loan buffer. */
-  readonly benchMinTop16PlayerMajors: number;
+  /** Layer 1c: Minimum actual Top-16 player Major appearances in the recent K Majors for bench/loan buffer. */
+  readonly benchMinRecentTop16PlayerMajors: number;
   /** Layer 2b: Minimum career HLTV Top 20 selections for Hall of Fame (independent of Major title). */
   readonly hofMinTop20Count: number;
   /** Layer 2b: Minimum career Majors for pre-2021 player champions who also appeared in a post-2021 Major. */
@@ -47,10 +47,10 @@ export const DEFAULT_POOL_CONFIG: PoolConfig = {
   recentMajorsWindow: 4,
   minRecentTeamMajors: 3,
   minRecentStage23ForTeam: 1,
+  minStarterCareerPlayerMajors: 1,
   minRecentStage3ForCoach: 2,
   benchMinCs2PlayerMajors: 2,
-  benchMinPost2021PlayerMajors: 3,
-  benchMinTop16PlayerMajors: 1,
+  benchMinRecentTop16PlayerMajors: 1,
   hofMinTop20Count: 3,
   hofMinCareerMajorsWithPost2021: 7,
   vetMinPost2021PlayerMajors: 3,

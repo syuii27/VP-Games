@@ -20,10 +20,10 @@ const CS2_START_MAJOR_ID = 'copenhagen-2024';
 const RECENT_MAJORS_WINDOW = 4;
 const MIN_RECENT_TEAM_MAJORS = 3;
 const MIN_RECENT_STAGE23_FOR_TEAM = 1;
+const MIN_STARTER_CAREER_PLAYER_MAJORS = 1;
 const MIN_RECENT_STAGE3_FOR_COACH = 2;
 const BENCH_MIN_CS2_PLAYER_MAJORS = 2;
-const BENCH_MIN_POST2021_PLAYER_MAJORS = 3;
-const BENCH_MIN_TOP16_PLAYER_MAJORS = 1;
+const BENCH_MIN_RECENT_TOP16_PLAYER_MAJORS = 1;
 const HOF_MIN_TOP20_COUNT = 3;
 const HOF_MIN_CAREER_MAJORS_WITH_POST2021 = 7;
 const VET_MIN_POST2021_PLAYER_MAJORS = 3;
@@ -476,7 +476,10 @@ const candidateCanonicals = new Set();
 // L1a starters & L1b top head coaches
 for (const [canonical, assignment] of activeRosterByCanonical.entries()) {
   if (assignment.rosterRole === 'starter' && qualifyingL1TeamIds.has(assignment.teamId)) {
-    candidateCanonicals.add(canonical);
+    const careerPlayerApps = playerAppearancesByCanonical.get(canonical)?.size ?? 0;
+    if (careerPlayerApps >= MIN_STARTER_CAREER_PLAYER_MAJORS) {
+      candidateCanonicals.add(canonical);
+    }
   } else if (
     assignment.rosterRole === 'coach' &&
     assignment.isHeadCoach &&
@@ -501,6 +504,7 @@ for (const canonical of allKnownCanonicals) {
   const playerPost2021 = playerMajorsSince2021ByCanonical.get(canonical) ?? new Set();
   const top16Player = top16PlayerMajorsSince2021ByCanonical.get(canonical) ?? new Set();
   const cs2PlayerCount = countInSet(playerPost2021, cs2MajorIds);
+  const recentTop16PlayerCount = countInSet(top16Player, recentMajorIds);
   const champs = championshipsByCanonical.get(canonical) ?? new Set();
   const playerChamps = playerChampionshipsByCanonical.get(canonical) ?? new Set();
   const cnPlayerCount = cnPlayerMajorsByCanonical.get(canonical)?.size ?? 0;
@@ -509,8 +513,7 @@ for (const canonical of allKnownCanonicals) {
   // L1c pre-candidate (final bench/loan/active check happens after parsing player page)
   const l1cNumeric =
     cs2PlayerCount >= BENCH_MIN_CS2_PLAYER_MAJORS &&
-    (playerPost2021.size >= BENCH_MIN_POST2021_PLAYER_MAJORS ||
-      top16Player.size >= BENCH_MIN_TOP16_PLAYER_MAJORS);
+    recentTop16PlayerCount >= BENCH_MIN_RECENT_TOP16_PLAYER_MAJORS;
 
   // L2a modern honors (2021+)
   const l2a =
@@ -585,7 +588,10 @@ for (const canonical of [...candidateCanonicals].sort((a, b) => a.localeCompare(
     const roster = activeRosterByCanonical.get(canonical);
     const inL1 =
       roster &&
-      ((roster.rosterRole === 'starter' && qualifyingL1TeamIds.has(roster.teamId)) ||
+      ((roster.rosterRole === 'starter' &&
+        qualifyingL1TeamIds.has(roster.teamId) &&
+        (playerAppearancesByCanonical.get(canonical)?.size ?? 0) >=
+          MIN_STARTER_CAREER_PLAYER_MAJORS) ||
         (roster.rosterRole === 'coach' &&
           roster.isHeadCoach &&
           topCoachTeamIds.has(roster.teamId)));
@@ -750,11 +756,15 @@ for (const canonical of [...candidateCanonicals].sort((a, b) => a.localeCompare(
 
   // Evaluate exact 5-layer membership under default rules to filter out non-benched L1c pre-candidates
   const cs2PlayerCount = playerMajorsSince2021.filter((mid) => cs2MajorIds.has(mid)).length;
+  const recentTop16PlayerCount = top16PlayerMajorsSince2021.filter((mid) =>
+    recentMajorIds.has(mid),
+  ).length;
   const matchL1a =
     isActive &&
     (rosterRole === 'starter' || rosterRole === 'loan') &&
     teamId !== null &&
-    qualifyingL1TeamIds.has(teamId);
+    qualifyingL1TeamIds.has(teamId) &&
+    playerMajorAppearances >= MIN_STARTER_CAREER_PLAYER_MAJORS;
   const matchL1b =
     isActive &&
     rosterRole === 'coach' &&
@@ -766,8 +776,7 @@ for (const canonical of [...candidateCanonicals].sort((a, b) => a.localeCompare(
     (rosterRole === 'bench' || rosterRole === 'loan') &&
     role !== 'Coach' &&
     cs2PlayerCount >= BENCH_MIN_CS2_PLAYER_MAJORS &&
-    (playerMajorsSince2021.length >= BENCH_MIN_POST2021_PLAYER_MAJORS ||
-      top16PlayerMajorsSince2021.length >= BENCH_MIN_TOP16_PLAYER_MAJORS);
+    recentTop16PlayerCount >= BENCH_MIN_RECENT_TOP16_PLAYER_MAJORS;
   const matchL2a =
     majorChampionshipIds.some((mid) => majorsSinceStartSet.has(mid)) ||
     hltvTop20Years.some((y) => y >= poolStartYear);

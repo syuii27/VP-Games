@@ -192,13 +192,18 @@ export function computeActivePool(
       player.playerMajorsSince2021,
       cs2MajorSet,
     );
+    const recentTop16PlayerCount = countUniqueInSet(
+      player.top16PlayerMajorsSince2021,
+      recentMajorSet,
+    );
 
     // Layer 1: Active Tier-1 Ecosystem (1a starters + 1b top head coaches + 1c recent bench/loan buffer)
     const inL1a =
       player.isActive &&
       (player.rosterRole === 'starter' || player.rosterRole === 'loan') &&
       player.teamId !== null &&
-      qualifyingTeamIds.has(player.teamId);
+      qualifyingTeamIds.has(player.teamId) &&
+      player.playerMajorAppearances >= config.minStarterCareerPlayerMajors;
     const inL1b =
       player.isActive &&
       player.rosterRole === 'coach' &&
@@ -210,8 +215,7 @@ export function computeActivePool(
       (player.rosterRole === 'bench' || player.rosterRole === 'loan') &&
       player.role !== 'Coach' &&
       cs2PlayerCount >= config.benchMinCs2PlayerMajors &&
-      (playerPost2021Count >= config.benchMinPost2021PlayerMajors ||
-        top16PlayerPost2021Count >= config.benchMinTop16PlayerMajors);
+      recentTop16PlayerCount >= config.benchMinRecentTop16PlayerMajors;
 
     // Layer 2: Honors & Hall of Fame (2a modern 2021+ honors + 2b 3+ HLTV Top 20s or post-2021 champion longevity)
     const inL2a =

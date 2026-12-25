@@ -102,9 +102,9 @@
 
 | 层级 | 名称 | 默认筛选条件与口径 |
 | --- | --- | --- |
-| 1a | 现役一线主力 | 仍运营 CS2 分部、最近 `K` 届（默认 `4`）Major 至少参赛 `3` 次且至少 `1` 次获得 Stage 2/3（Top 16）席位的俱乐部，截至 `dataAsOf` 快照的现役主力（`rosterRole === 'starter' \|\| rosterRole === 'loan'`） |
+| 1a | 现役一线主力 | 仍运营 CS2 分部、最近 `K` 届（默认 `4`）Major 至少参赛 `3` 次且至少 `1` 次获得 Stage 2/3（Top 16）席位的俱乐部，截至 `dataAsOf` 快照的现役主力（`rosterRole === 'starter' \|\| rosterRole === 'loan'`）且全生涯至少以选手身份参赛 `1` 次 Valve Major 正赛 |
 | 1b | 顶尖强队主教练 | 仍运营 CS2 分部且最近 `K` 届 Major 至少 `2` 次获得 Stage 3（Top 8）席位的俱乐部，其现役主教练（`rosterRole === 'coach' && isHeadCoach`） |
-| 1c | 近期现役下放/外租缓冲 | 现役下放或母队下放外租的非教练选手（`isActive && (rosterRole === 'bench' \|\| rosterRole === 'loan') && role !== 'Coach'`），CS2 时代选手 Major 参赛 `>= 2` 次，且自 2021 起选手 Major `>= 3` 次或至少 `1` 次以选手身份实际打进 Major 16 强 |
+| 1c | 近期现役下放/外租缓冲 | 现役下放或母队下放外租的非教练选手（`isActive && (rosterRole === 'bench' \|\| rosterRole === 'loan') && role !== 'Coach'`），CS2 时代选手 Major 参赛 `>= 2` 次，且最近 `K` 届 Major 至少 `1` 次以选手身份实际打进 Major 16 强 |
 | 2a | 现代荣誉（2021 起） | 自 2021 斯德哥尔摩起曾获 Major 冠军（含教练），或自 2021 年起入选 HLTV 年度 Top 20 |
 | 2b | 历史名人堂 | 全生涯入选 HLTV 年度 Top 20 `>= 3` 次（不要求 Major 冠军，覆盖无冕超级巨星）；或全生涯以选手身份夺得 Major 冠军（`playerMajorChampionships >= 1`）、自 2021 起仍有 Major 出场（含教练）且全生涯 Major 参赛 `>= 7` 次 |
 | 3 | 现代 16 强常客 | 自 2021 起以选手身份参赛 Major `>= 3` 次且至少 `2` 次实际打进 Major 16 强，且 CS2 时代以选手身份至少参赛 `1` 次（或全生涯选手 Major 参赛 `>= 5` 次） |

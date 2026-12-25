@@ -2329,47 +2329,6 @@
     "hltvTop20Years": []
   },
   {
-    "id": "exit",
-    "nickname": "exit",
-    "nationality": "BR",
-    "birthDate": "1996-08-29",
-    "role": "Rifler",
-    "rosterRole": "bench",
-    "isHeadCoach": false,
-    "teamId": null,
-    "teamHistory": [
-      "black-dragons-e-sports",
-      "dai-dai-gaming",
-      "fluxo-w7m",
-      "mibr",
-      "progaming-esports",
-      "sharks-esports"
-    ],
-    "majorChampionships": 0,
-    "majorChampionshipIds": [],
-    "playerMajorChampionships": 0,
-    "majorAppearances": 4,
-    "playerMajorAppearances": 4,
-    "majorsSince2021": [
-      "antwerp-2022",
-      "shanghai-2024",
-      "austin-2025",
-      "budapest-2025"
-    ],
-    "playerMajorsSince2021": [
-      "antwerp-2022",
-      "shanghai-2024",
-      "austin-2025",
-      "budapest-2025"
-    ],
-    "top16PlayerMajorsSince2021": [
-      "shanghai-2024"
-    ],
-    "cnMajorPlayerAppearances": 0,
-    "isActive": true,
-    "hltvTop20Years": []
-  },
-  {
     "id": "f0rest",
     "nickname": "f0rest",
     "nationality": "SE",
@@ -3087,31 +3046,6 @@
     "hltvTop20Years": []
   },
   {
-    "id": "gtw",
-    "nickname": "gtw",
-    "nationality": "BR",
-    "birthDate": "2010-09-13",
-    "role": "Rifler",
-    "rosterRole": "starter",
-    "isHeadCoach": false,
-    "teamId": "pain-gaming",
-    "teamHistory": [
-      "phantom-troupe-brazilian-team",
-      "red-canids-academy"
-    ],
-    "majorChampionships": 0,
-    "majorChampionshipIds": [],
-    "playerMajorChampionships": 0,
-    "majorAppearances": 0,
-    "playerMajorAppearances": 0,
-    "majorsSince2021": [],
-    "playerMajorsSince2021": [],
-    "top16PlayerMajorsSince2021": [],
-    "cnMajorPlayerAppearances": 0,
-    "isActive": true,
-    "hltvTop20Years": []
-  },
-  {
     "id": "guardian",
     "nickname": "GuardiaN",
     "nationality": "SK",
@@ -3424,55 +3358,6 @@
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
     "hltvTop20Years": []
-  },
-  {
-    "id": "hen1",
-    "nickname": "HEN1",
-    "nationality": "BR",
-    "birthDate": "1995-07-14",
-    "role": "AWPer",
-    "rosterRole": "bench",
-    "isHeadCoach": false,
-    "teamId": null,
-    "teamHistory": [
-      "00-nation",
-      "100-thieves",
-      "dexterity-team",
-      "furia",
-      "gaimin-gladiators",
-      "games-academy",
-      "godsent",
-      "immortals",
-      "imperial-esports",
-      "kabum-e-sports",
-      "luminosity-gaming",
-      "mibr",
-      "nao-tem-como",
-      "o-plano",
-      "red-canids",
-      "tempo-storm"
-    ],
-    "majorChampionships": 0,
-    "majorChampionshipIds": [],
-    "playerMajorChampionships": 0,
-    "majorAppearances": 3,
-    "playerMajorAppearances": 3,
-    "majorsSince2021": [
-      "copenhagen-2024",
-      "cologne-2026"
-    ],
-    "playerMajorsSince2021": [
-      "copenhagen-2024",
-      "cologne-2026"
-    ],
-    "top16PlayerMajorsSince2021": [
-      "copenhagen-2024"
-    ],
-    "cnMajorPlayerAppearances": 0,
-    "isActive": true,
-    "hltvTop20Years": [
-      2020
-    ]
   },
   {
     "id": "hobbit",
@@ -6177,51 +6062,6 @@
       "antwerp-2022",
       "rio-2022",
       "singapore-2026"
-    ],
-    "cnMajorPlayerAppearances": 0,
-    "isActive": true,
-    "hltvTop20Years": []
-  },
-  {
-    "id": "nawwk",
-    "nickname": "nawwk",
-    "nationality": "SE",
-    "birthDate": "1997-10-30",
-    "role": "AWPer",
-    "rosterRole": "bench",
-    "isHeadCoach": false,
-    "teamId": null,
-    "teamHistory": [
-      "apeks",
-      "bc-game-esports",
-      "bleed-esports",
-      "fnatic",
-      "gamerlegion",
-      "johnny-speeds",
-      "metizport",
-      "ninjas-in-pyjamas",
-      "paperplanes",
-      "passions",
-      "team-refuse",
-      "x6tence-galaxy"
-    ],
-    "majorChampionships": 0,
-    "majorChampionshipIds": [],
-    "playerMajorChampionships": 0,
-    "majorAppearances": 3,
-    "playerMajorAppearances": 3,
-    "majorsSince2021": [
-      "paris-2023",
-      "copenhagen-2024",
-      "shanghai-2024"
-    ],
-    "playerMajorsSince2021": [
-      "paris-2023",
-      "copenhagen-2024",
-      "shanghai-2024"
-    ],
-    "top16PlayerMajorsSince2021": [
-      "paris-2023"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,
@@ -10555,47 +10395,6 @@
     "top16PlayerMajorsSince2021": [
       "cologne-2026",
       "singapore-2026"
-    ],
-    "cnMajorPlayerAppearances": 0,
-    "isActive": true,
-    "hltvTop20Years": []
-  },
-  {
-    "id": "ztr",
-    "nickname": "ztr",
-    "nationality": "SE",
-    "birthDate": "2003-08-02",
-    "role": "Rifler",
-    "rosterRole": "bench",
-    "isHeadCoach": false,
-    "teamId": null,
-    "teamHistory": [
-      "backbenimboy",
-      "fokus",
-      "gamerlegion",
-      "godsent",
-      "kpi-gaming",
-      "metizport",
-      "prima-esport",
-      "represent-gaming",
-      "valorix-esport",
-      "young-ninjas"
-    ],
-    "majorChampionships": 0,
-    "majorChampionshipIds": [],
-    "playerMajorChampionships": 0,
-    "majorAppearances": 2,
-    "playerMajorAppearances": 2,
-    "majorsSince2021": [
-      "shanghai-2024",
-      "budapest-2025"
-    ],
-    "playerMajorsSince2021": [
-      "shanghai-2024",
-      "budapest-2025"
-    ],
-    "top16PlayerMajorsSince2021": [
-      "shanghai-2024"
     ],
     "cnMajorPlayerAppearances": 0,
     "isActive": true,

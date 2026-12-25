@@ -772,16 +772,6 @@
     "isOperatingCs2": true
   },
   {
-    "id": "backbenimboy",
-    "name": "Backbenimboy",
-    "shortName": "Backbenimboy",
-    "aliases": [],
-    "majorsSince2021": [],
-    "stage23MajorsSince2021": [],
-    "stage3MajorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
     "id": "bad-news-bears",
     "name": "Bad News Bears",
     "shortName": "BNB",
@@ -4188,16 +4178,6 @@
     "isOperatingCs2": false
   },
   {
-    "id": "immortals",
-    "name": "Immortals",
-    "shortName": "IMT",
-    "aliases": [],
-    "majorsSince2021": [],
-    "stage23MajorsSince2021": [],
-    "stage3MajorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
     "id": "imperial-esports",
     "name": "Imperial Esports",
     "shortName": "Imperial",
@@ -6049,16 +6029,6 @@
     "isOperatingCs2": false
   },
   {
-    "id": "o-plano",
-    "name": "O Plano",
-    "shortName": "O Plano",
-    "aliases": [],
-    "majorsSince2021": [],
-    "stage23MajorsSince2021": [],
-    "stage3MajorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
     "id": "oddik",
     "name": "ODDIK",
     "shortName": "ODDIK",
@@ -6284,16 +6254,6 @@
     "isOperatingCs2": false
   },
   {
-    "id": "paperplanes",
-    "name": "PAPERPLANES",
-    "shortName": "PAPERPLANES",
-    "aliases": [],
-    "majorsSince2021": [],
-    "stage23MajorsSince2021": [],
-    "stage3MajorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
     "id": "paqueta-gaming",
     "name": "Paquetá Gaming",
     "shortName": "Paquetá",
@@ -6439,16 +6399,6 @@
     "aliases": [
       "Phantom"
     ],
-    "majorsSince2021": [],
-    "stage23MajorsSince2021": [],
-    "stage3MajorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
-    "id": "phantom-troupe-brazilian-team",
-    "name": "phantom troupe (Brazilian team)",
-    "shortName": "PT",
-    "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],
     "stage3MajorsSince2021": [],
@@ -6880,16 +6830,6 @@
     "isOperatingCs2": false
   },
   {
-    "id": "red-canids-academy",
-    "name": "RED Canids Academy",
-    "shortName": "RCA",
-    "aliases": [],
-    "majorsSince2021": [],
-    "stage23MajorsSince2021": [],
-    "stage3MajorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
     "id": "red-reserve",
     "name": "Red Reserve",
     "shortName": "Red Reserve",
@@ -6938,16 +6878,6 @@
       "stockholm-2021",
       "antwerp-2022"
     ],
-    "stage23MajorsSince2021": [],
-    "stage3MajorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
-    "id": "represent-gaming",
-    "name": "Represent Gaming",
-    "shortName": "Represent",
-    "aliases": [],
-    "majorsSince2021": [],
     "stage23MajorsSince2021": [],
     "stage3MajorsSince2021": [],
     "isOperatingCs2": false
@@ -8856,16 +8786,6 @@
     "id": "uruguay3",
     "name": "Uruguay3",
     "shortName": "Uruguay3",
-    "aliases": [],
-    "majorsSince2021": [],
-    "stage23MajorsSince2021": [],
-    "stage3MajorsSince2021": [],
-    "isOperatingCs2": false
-  },
-  {
-    "id": "valorix-esport",
-    "name": "Valorix Esport",
-    "shortName": "VE",
     "aliases": [],
     "majorsSince2021": [],
     "stage23MajorsSince2021": [],

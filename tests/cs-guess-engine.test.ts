@@ -67,6 +67,8 @@ describe('5-layer orthogonal pool filtering and parameter reactivity', () => {
     expect(pool.layerIds.L1_ACTIVE_TIER1.has('p-bench-za')).toBe(true);
     expect(pool.layerIds.L1_ACTIVE_TIER1.has('p-loan-recent')).toBe(true);
     expect(pool.layerIds.L1_ACTIVE_TIER1.has('p-excluded-bench')).toBe(false);
+    expect(pool.layerIds.L1_ACTIVE_TIER1.has('p-excluded-zero-major')).toBe(false);
+    expect(pool.layerIds.L1_ACTIVE_TIER1.has('p-excluded-stale-bench')).toBe(false);
     expect(pool.layerIds.L1_ACTIVE_TIER1.has('p-excluded-beta-coach')).toBe(false);
     expect(pool.layerIds.L1_ACTIVE_TIER1.has('p-excluded-asst-coach')).toBe(false);
 
@@ -97,6 +99,8 @@ describe('5-layer orthogonal pool filtering and parameter reactivity', () => {
     expect(pool.playerIdSet.has('p-excluded-rookie')).toBe(false);
     expect(pool.playerIdSet.has('p-excluded-closed')).toBe(false);
     expect(pool.playerIdSet.has('p-excluded-bench')).toBe(false);
+    expect(pool.playerIdSet.has('p-excluded-zero-major')).toBe(false);
+    expect(pool.playerIdSet.has('p-excluded-stale-bench')).toBe(false);
     expect(pool.playerIdSet.has('p-excluded-old-vet')).toBe(false);
     expect(pool.playerIdSet.has('p-excluded-old-coach')).toBe(false);
     expect(pool.playerIdSet.has('p-excluded-beta-coach')).toBe(false);
@@ -120,6 +124,20 @@ describe('5-layer orthogonal pool filtering and parameter reactivity', () => {
       minRecentStage23ForTeam: 0,
     });
     expect(allowStage1.qualifyingTeamIds.has('team-stage1-only')).toBe(true);
+
+    // Lowering minStarterCareerPlayerMajors to 0 admits 0-Major L1a starters
+    const allowZeroMajorStarter = computeActivePool(dataset, {
+      ...DEFAULT_POOL_CONFIG,
+      minStarterCareerPlayerMajors: 0,
+    });
+    expect(allowZeroMajorStarter.playerIdSet.has('p-excluded-zero-major')).toBe(true);
+
+    // Lowering benchMinRecentTop16PlayerMajors to 0 admits stale benched players with 2 CS2 Majors
+    const allowStaleBench = computeActivePool(dataset, {
+      ...DEFAULT_POOL_CONFIG,
+      benchMinRecentTop16PlayerMajors: 0,
+    });
+    expect(allowStaleBench.playerIdSet.has('p-excluded-stale-bench')).toBe(true);
 
     // Raising hofMinCareerMajorsWithPost2021 to 8 drops p-hof-longevity (7 Majors)
     const stricterHof = computeActivePool(dataset, {

@@ -14,7 +14,10 @@ describe('official singapore-2026 cs-guess roster dataset', () => {
     expect(result.activePool.qualifyingTeamIds.size).toBe(19);
     expect(result.activePool.topCoachTeamIds.size).toBe(9);
     expect(result.activePool.players.length).toBeGreaterThanOrEqual(220);
-    expect(result.activePool.players.length).toBeLessThanOrEqual(240);
+    expect(result.activePool.players.length).toBeLessThanOrEqual(235);
+    expect(
+      result.activePool.players.every((p) => p.majorAppearances >= 1),
+    ).toBe(true);
     expect(
       result.activePool.players.filter((p) => p.role === 'Coach').length,
     ).toBeLessThanOrEqual(28);
@@ -151,6 +154,12 @@ describe('official singapore-2026 cs-guess roster dataset', () => {
       'history',
       'floppy',
       'jottaaa',
+      // Excluded by L1a >= 1 career Major floor and L1c recent-K Top-16 window
+      'gtw',
+      'hen1',
+      'nawwk',
+      'exit',
+      'ztr',
     ];
     for (const id of mustExclude) {
       expect(
