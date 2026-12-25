@@ -121,8 +121,8 @@
 
 .neutralMark {
   background-color: var(--slot-recessed);
-  color: var(--text-primary);
-  border: 1px solid var(--focus-ring);
+  color: var(--text-muted);
+  border: 1px solid var(--slot-border);
 }
 
 .winRing {

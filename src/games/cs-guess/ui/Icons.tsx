@@ -144,12 +144,11 @@ export function IconRevealMark({ className }: IconProps) {
       fill="none"
       aria-hidden="true"
     >
-      <circle cx="8" cy="8" r="2.2" fill="currentColor" />
       <path
-        d="M2.25 8C3.6 5.45 5.65 4.25 8 4.25C10.35 4.25 12.4 5.45 13.75 8C12.4 10.55 10.35 11.75 8 11.75C5.65 11.75 3.6 10.55 2.25 8Z"
+        d="M4.25 8H11.75"
         stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
+        strokeWidth="2"
+        strokeLinecap="round"
       />
     </svg>
   );
