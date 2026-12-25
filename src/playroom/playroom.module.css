@@ -162,61 +162,45 @@
   will-change: transform;
 }
 
-/* Tactile matte paper index tab matching site-wide 28-32px tile radius and tabletop contact edge */
+/* Quiet frameless typographic label matching top-left VP chrome — lets the 3D notebook own the desk */
 .entryTag {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  height: 32px;
-  padding: 0 9px 0 13px;
-  border: 1px solid color-mix(in srgb, var(--env-desk-border) 68%, var(--slot-border));
-  border-radius: var(--radius-tile);
-  background-color: var(--board-surface);
+  gap: 3px;
+  height: 28px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
   color: var(--text-primary);
-  font-size: var(--text-sub);
+  font-size: var(--text-body);
   font-weight: 600;
   line-height: 1;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
   white-space: nowrap;
   transform: translate3d(-50%, 0, 0);
-  box-shadow:
-    0 1px 0 color-mix(in srgb, var(--env-desk-border) 32%, transparent),
-    0 3px 8px -2px color-mix(in srgb, var(--env-desk-border) 28%, transparent);
   transition:
     transform var(--motion-press) var(--motion-easing),
-    border-color var(--motion-press) var(--motion-easing),
-    box-shadow var(--motion-press) var(--motion-easing),
-    background-color var(--motion-transition) var(--motion-easing),
     color var(--motion-transition) var(--motion-easing);
 }
 
 :global([data-theme='night']) .entryTag {
-  border-color: var(--slot-border);
-  box-shadow:
-    0 1px 0 color-mix(in srgb, var(--env-desk-border) 55%, transparent),
-    0 4px 10px -2px color-mix(in srgb, var(--env-desk-border) 48%, transparent);
+  text-shadow: 0 1px 6px color-mix(in srgb, var(--env-desk-border) 70%, transparent);
 }
 
 .entryOverlayButton:hover .entryTag,
 .entryOverlayButton:focus-visible .entryTag {
   transform: translate3d(-50%, -1.5px, 0);
-  border-color: var(--board-frame);
-}
-
-:global([data-theme='night']) .entryOverlayButton:hover .entryTag,
-:global([data-theme='night']) .entryOverlayButton:focus-visible .entryTag {
-  border-color: color-mix(in srgb, var(--text-muted) 45%, var(--slot-border));
 }
 
 .entryOverlayButton:hover .entryChevron,
 .entryOverlayButton:focus-visible .entryChevron {
   color: var(--text-primary);
+  transform: translateX(2px);
 }
 
 .entryOverlayButton:active .entryTag {
   transform: translate3d(-50%, 1px, 0);
-  box-shadow: none;
 }
 
 .entryLabel {
@@ -230,9 +214,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-muted);
+  color: color-mix(in srgb, var(--text-primary) 58%, transparent);
   flex: 0 0 auto;
-  transition: color var(--motion-press) var(--motion-easing);
+  transition:
+    color var(--motion-press) var(--motion-easing),
+    transform var(--motion-press) var(--motion-easing);
 }
 
 /* Static 2D same-palette fallback starts below the unified topBar so scroll never overlaps controls. */
