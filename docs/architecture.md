@@ -18,7 +18,7 @@
 
 - `docs/`：项目规范、需求、进度、决策文档与 `docs/images/` 预览图。
 - `src/app/`：入口、原生 History 视图切换、页签标题同步、游戏加载错误边界与主页和游戏之间的过渡及焦点编排。
-- `src/styles/`：`tokens.ts`（语义 Token、动效与灯光的单一来源）、`theme.ts`（昼夜状态管理、持久化与订阅）、`motion.ts`（减少动效订阅）与全局样式。
+- `src/styles/`：`tokens.ts`（语义 Token、动效与灯光的单一来源）、`theme.ts`（昼夜状态管理、持久化与订阅）、`motion.ts`（减少动效订阅）、`icons.ts`（整站共用光学居中基础图标几何单一来源）与全局样式。
 - `src/playroom/`：主页 Three.js 场景，包括程序化几何、灯光、拾取、入口物件与占位物件。
 - `src/multiplayer/`：跨设备房间码联机底座的共享协议、纯函数房间壳层状态机与浏览器连接管理器（详见 [docs/multiplayer.md](multiplayer.md)）。
 - `src/games/registry.ts`：游戏登记表。

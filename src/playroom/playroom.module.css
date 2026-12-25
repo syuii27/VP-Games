@@ -28,65 +28,85 @@
   background-size: 64px 64px;
 }
 
-.brandMark {
+/* Unified top chrome bar matching in-game header rhythm (40px controls, exact centerY alignment) */
+.topBar {
   position: absolute;
-  top: max(14px, env(safe-area-inset-top, 14px));
-  left: max(16px, env(safe-area-inset-left, 16px));
+  top: 0;
+  right: 0;
+  left: 0;
   z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding:
+    max(8px, env(safe-area-inset-top, 8px))
+    max(8px, env(safe-area-inset-right, 8px))
+    4px
+    max(16px, env(safe-area-inset-left, 16px));
+  pointer-events: none;
+}
+
+.brandMark {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
+  height: 40px;
   gap: 8px;
   margin: 0;
   pointer-events: none;
 }
 
 .brandCode {
+  margin: 0;
   font-size: var(--text-title);
   font-weight: 700;
   letter-spacing: 0.08em;
-  line-height: 1.2;
+  line-height: 1;
   color: var(--text-primary);
+}
+
+.brandDivider {
+  width: 1px;
+  height: 12px;
+  background-color: color-mix(in srgb, var(--text-muted) 45%, transparent);
+  flex: 0 0 auto;
 }
 
 .brandSub {
   font-size: var(--text-caption);
   font-weight: 500;
   letter-spacing: 0.04em;
-  line-height: 1.2;
+  line-height: 1;
   color: var(--text-muted);
 }
 
+/* Frameless tactile icon button identical to in-game header icon buttons */
 .themeToggleButton {
-  position: absolute;
-  top: max(10px, env(safe-area-inset-top, 10px));
-  right: max(12px, env(safe-area-inset-right, 12px));
-  z-index: 6;
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 40px;
   height: 40px;
   padding: 0;
-  border: 1px solid var(--border-subtle);
-  border-radius: 999px;
-  background-color: var(--board-surface);
-  color: var(--text-primary);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background-color: transparent;
+  color: var(--text-muted);
   cursor: pointer;
-  box-shadow: 0 2px 6px color-mix(in srgb, var(--env-desk-border) 22%, transparent);
   transition:
-    transform var(--motion-press) var(--motion-easing),
-    border-color var(--motion-press) var(--motion-easing),
-    background-color var(--motion-transition) var(--motion-easing),
-    color var(--motion-transition) var(--motion-easing);
+    background-color var(--motion-press) var(--motion-easing),
+    color var(--motion-press) var(--motion-easing),
+    transform var(--motion-press) var(--motion-easing);
 }
 
 .themeToggleButton:hover {
-  border-color: var(--board-frame);
-  transform: translateY(-1px);
+  background-color: var(--slot-recessed);
+  color: var(--text-primary);
 }
 
 .themeToggleButton:active {
-  transform: translateY(1px) scale(0.96);
+  transform: translateY(1px);
 }
 
 .themeToggleButton:focus-visible {
@@ -189,15 +209,17 @@
 }
 
 .entryChevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--text-muted);
-  font-size: var(--text-body);
-  line-height: 1;
+  flex: 0 0 auto;
 }
 
-/* Static 2D same-palette fallback starts below the brand/theme header band so scroll never overlaps controls. */
+/* Static 2D same-palette fallback starts below the unified topBar so scroll never overlaps controls. */
 .fallbackRoot {
   position: absolute;
-  top: calc(max(10px, env(safe-area-inset-top, 10px)) + 46px);
+  top: calc(max(8px, env(safe-area-inset-top, 8px)) + 44px);
   right: 0;
   bottom: 0;
   left: 0;
@@ -413,6 +435,22 @@
 }
 
 @media (min-width: 720px) {
+  .topBar {
+    padding: 16px 20px 8px 28px;
+  }
+
+  .brandCode {
+    font-size: var(--text-kpi);
+  }
+
+  .brandSub {
+    font-size: var(--text-sub);
+  }
+
+  .fallbackRoot {
+    top: 64px;
+  }
+
   .fallbackWall {
     gap: 56px;
     padding-top: 20px;

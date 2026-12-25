@@ -373,15 +373,6 @@ function CsGuessSoloGame({
             <button
               type="button"
               className={styles.iconButton}
-              onClick={() => openModalExclusive('multiplayer')}
-              aria-label="联机对战"
-              title="联机对战"
-            >
-              <IconMultiplayer />
-            </button>
-            <button
-              type="button"
-              className={styles.iconButton}
               onClick={() => openModalExclusive('rules')}
               aria-label="玩法说明"
               title="玩法说明"

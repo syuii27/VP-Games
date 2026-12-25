@@ -1,3 +1,5 @@
+import { MOON_ICON_SPEC, SUN_ICON_SPEC } from '../../../styles/icons';
+
 interface IconProps {
   readonly className?: string;
 }
@@ -158,17 +160,23 @@ export function IconSun({ className }: IconProps) {
   return (
     <svg
       className={className}
-      width="18"
-      height="18"
-      viewBox="0 0 18 18"
+      width={SUN_ICON_SPEC.size}
+      height={SUN_ICON_SPEC.size}
+      viewBox={SUN_ICON_SPEC.viewBox}
       fill="none"
       aria-hidden="true"
     >
-      <circle cx="9" cy="9" r="3" stroke="currentColor" strokeWidth="1.6" />
-      <path
-        d="M9 2.7V4M9 14V15.3M4.55 4.55L5.45 5.45M12.55 12.55L13.45 13.45M2.7 9H4M14 9H15.3M4.55 13.45L5.45 12.55M12.55 5.45L13.45 4.55"
+      <circle
+        cx={SUN_ICON_SPEC.cx}
+        cy={SUN_ICON_SPEC.cy}
+        r={SUN_ICON_SPEC.r}
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth={SUN_ICON_SPEC.strokeWidth}
+      />
+      <path
+        d={SUN_ICON_SPEC.raysPath}
+        stroke="currentColor"
+        strokeWidth={SUN_ICON_SPEC.strokeWidth}
         strokeLinecap="round"
       />
     </svg>
@@ -179,16 +187,16 @@ export function IconMoon({ className }: IconProps) {
   return (
     <svg
       className={className}
-      width="18"
-      height="18"
-      viewBox="0 0 18 18"
+      width={MOON_ICON_SPEC.size}
+      height={MOON_ICON_SPEC.size}
+      viewBox={MOON_ICON_SPEC.viewBox}
       fill="none"
       aria-hidden="true"
     >
       <path
-        d="M15.34 9.48A4.8 4.8 0 0 1 8.57 2.71A6 6 0 1 0 15.34 9.48Z"
+        d={MOON_ICON_SPEC.path}
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth={MOON_ICON_SPEC.strokeWidth}
         strokeLinecap="round"
         strokeLinejoin="round"
       />

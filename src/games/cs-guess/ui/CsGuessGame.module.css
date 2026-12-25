@@ -351,11 +351,6 @@
   .headerActions {
     gap: 0;
   }
-
-  .iconButton {
-    width: 32px;
-    height: 40px;
-  }
 }
 
 @media (max-width: 359px) {

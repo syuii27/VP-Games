@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { GameRegistryEntry } from '../games/registry';
+import { renderChevronRightSvg, renderThemeIconSvg } from '../styles/icons';
 import { prefersReducedMotion, subscribeReducedMotion } from '../styles/motion';
 import { getTheme, setTheme, subscribeTheme, toggleTheme } from '../styles/theme';
 import { MOTION_TOKENS, type ThemeMode } from '../styles/tokens';
@@ -114,24 +115,18 @@ function buildBrandMark(): HTMLElement {
 
   const code = document.createElement('h1');
   code.className = cls(styles.brandCode);
-  code.style.margin = '0';
   code.textContent = 'VP';
+
+  const divider = document.createElement('span');
+  divider.className = cls(styles.brandDivider);
+  divider.setAttribute('aria-hidden', 'true');
 
   const sub = document.createElement('span');
   sub.className = cls(styles.brandSub);
   sub.textContent = 'Virtual Playroom';
 
-  header.append(code, sub);
+  header.append(code, divider, sub);
   return header;
-}
-
-function renderThemeIconSvg(theme: ThemeMode): string {
-  if (theme === 'night') {
-    // Sun icon indicates switching back to day mode.
-    return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>';
-  }
-  // Crescent moon icon indicates switching to warm lamp night mode (optically centered).
-  return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 14.0A8.4 8.4 0 0 1 9.2 2.8a8.5 8.5 0 1 0 11.2 11.2Z"/></svg>';
 }
 
 function buildThemeToggleButton(
@@ -234,12 +229,16 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   stage.className = cls(styles.stage);
   stage.dataset.playroomStage = 'true';
 
+  const topBar = document.createElement('div');
+  topBar.className = cls(styles.topBar);
+
   const brandMark = buildBrandMark();
   const themeToggle = buildThemeToggleButton(activeTheme, () => {
     toggleTheme();
   });
 
-  stage.append(brandMark, themeToggle.button);
+  topBar.append(brandMark, themeToggle.button);
+  stage.appendChild(topBar);
   container.appendChild(stage);
 
   let fallbackEl: HTMLElement | null = null;
@@ -358,8 +357,8 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   overlayLayer.setAttribute('aria-label', '桌面游戏入口');
   overlayLayerEl = overlayLayer;
 
-  stage.insertBefore(canvasLayer, brandMark);
-  stage.insertBefore(grainLayer, brandMark);
+  stage.insertBefore(canvasLayer, topBar);
+  stage.insertBefore(grainLayer, topBar);
   stage.appendChild(overlayLayer);
   stage.dataset.playroomMode = 'webgl';
 
@@ -476,7 +475,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
 
     const chevron = document.createElement('span');
     chevron.className = cls(styles.entryChevron);
-    chevron.textContent = '›';
+    chevron.innerHTML = renderChevronRightSvg();
 
     tag.append(dot, label, chevron);
     tagAnchor.appendChild(tag);
