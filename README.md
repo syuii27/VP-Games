@@ -39,7 +39,8 @@ npm run check      # 类型检查、数据校验、单元测试与生产构建
 - 需求范围与验收标准：[docs/requirements.md](docs/requirements.md)
 - 视觉与交互规范：[docs/style-guide.md](docs/style-guide.md)
 - 第 1 款游戏规则与名录：[docs/game-cs-guess.md](docs/game-cs-guess.md)
-- 前端架构与部署边界：[docs/architecture.md](docs/architecture.md)
+- 前端与 Worker 架构及部署边界：[docs/architecture.md](docs/architecture.md)
+- 跨设备房间码联机底座规范：[docs/multiplayer.md](docs/multiplayer.md)
 - 放弃的做法与重议条件：[docs/decisions.md](docs/decisions.md)
 
 ## 许可证

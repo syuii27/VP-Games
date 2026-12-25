@@ -1,6 +1,6 @@
-# 前端架构
+# 前端与同仓 Worker 架构
 
-本文件只写技术栈、模块边界与契约；安装与命令见 [README.md](../README.md)，范围与验收见 [docs/requirements.md](requirements.md)，视觉与动效规则见 [docs/style-guide.md](style-guide.md)，第 1 款游戏规则与名录字段见 [docs/game-cs-guess.md](game-cs-guess.md)，放弃的方案见 [docs/decisions.md](decisions.md)。
+本文件只写技术栈、模块边界与契约；安装与命令见 [README.md](../README.md)，范围与验收见 [docs/requirements.md](requirements.md)，视觉与动效规则见 [docs/style-guide.md](style-guide.md)，第 1 款游戏规则与名录字段见 [docs/game-cs-guess.md](game-cs-guess.md)，跨设备房间码联机底座见 [docs/multiplayer.md](multiplayer.md)，放弃的方案见 [docs/decisions.md](decisions.md)。
 
 ## 技术栈
 
@@ -20,9 +20,10 @@
 - `src/app/`：入口、原生 History 视图切换、页签标题同步、游戏加载错误边界与主页和游戏之间的过渡及焦点编排。
 - `src/styles/`：`tokens.ts`（语义 Token、动效与灯光的单一来源）、`theme.ts`（昼夜状态管理、持久化与订阅）、`motion.ts`（减少动效订阅）与全局样式。
 - `src/playroom/`：主页 Three.js 场景，包括程序化几何、灯光、拾取、入口物件与占位物件。
-- `src/probe/`：联机前置网络基线探测页面（按 `/__probe` 隐藏路径动态拆包加载，不进主页与游戏主包，完成实测演进后移除）。
+- `src/multiplayer/`：跨设备房间码联机底座的共享协议、纯函数房间壳层状态机与浏览器连接管理器（详见 [docs/multiplayer.md](multiplayer.md)）。
+- `src/probe/`：阶段二联机正式 UI 接入前保留的临时网络基线探测页面（按 `/__probe` 隐藏路径动态拆包加载，正式联机上线后移除）。
 - `src/games/registry.ts`：游戏登记表。
-- `src/games/cs-guess/`：`engine/`（纯逻辑）、`data/`（名录 JSON）、`schema.ts`（Zod schema 与导出类型）、`poolConfig.ts`（5 层筛选可调参数）、`storage.ts`（本地存储与会话内存降级适配）、`ui/`（2D 纸面界面）。
+- `src/games/cs-guess/`：`engine/`（单人纯逻辑）、`multiplayer/`（联机纯状态机与视角投影适配器）、`data/`（名录 JSON）、`schema.ts`（Zod schema 与导出类型）、`poolConfig.ts`（5 层筛选可调参数）、`storage.ts`（本地存储与会话内存降级适配）、`ui/`（2D 纸面单人与联机界面）。
 - `worker/`：Cloudflare Workers 入口（`index.ts`）、通用房间 SQLite Durable Object（`room-do.ts` 导出 `GameRoom`）、服务端共享协议配置与只读名录索引；使用独立 `tsconfig.worker.json` 与浏览器 DOM 类型隔离，由 `wrangler types` 生成的 `worker/worker-configuration.d.ts` 归入 `.gitignore`。
 - `tests/`：Vitest 测试；`tests/data/` 为名录校验，`validate:data` 即运行 `vitest run tests/data`，不另设校验脚本。
 - `tools/cs-guess-sync/`：离线名录同步工具与种子配置，从 Liquipedia MediaWiki API 限速拉取并生成 `src/games/cs-guess/data/`（不进入前端运行时打包，API 原始响应缓存于 `tmp/liquipedia-cache/`）。
@@ -35,9 +36,9 @@
 - playroom 只读 registry，不 import 任何游戏模块；占位物件属于 playroom 内部，不进 registry。
 - 游戏模块不 import playroom。
 - engine 为纯函数，当前日期 `now` 与随机源 `rng` 由调用方注入，不接触 React、DOM 与 `localStorage`。
-- registry 每项只含：`id`、`slug`（URL 路径段）、展示名、主页入口物件标识、`load: () => import(...)`；`load` 返回的默认导出为 React 组件，接收 `onExit` 回调。
+- registry 每项含：`id`、`slug`（URL 路径段）、展示名、主页入口物件标识、`load: () => import(...)`；`load` 返回的默认导出为 React 组件，接收 `onExit` 回调（联机直达路由由壳层按房间信息动态挂载对应联机视图，不破坏既有单人入口）。
 - playroom 对外暴露挂载、暂停、恢复、`focusOn(entryId): Promise<void>`、`setTheme(theme)` 与卸载，并通过 `onEnter(gameId)` 通知入口被触发；app 负责编排镜头推近、切入 2D 纸面与返回主页的重叠阻尼过渡。
-- 后续多人接缝只留不建：engine 状态可序列化，操作只用 id，`rng` 可注入种子；阶段一不建传输层抽象，registry 不加多人字段。
+- 联机纯逻辑隔离：`src/multiplayer/`（除浏览器 `client.ts`）与 `src/games/<id>/multiplayer/` 为纯函数模块，由前端与 `worker/` 共用；静态守卫确保 `worker/` 不导入 `zod`、React 或浏览器 DOM 全局对象。详细协议与宿主契约见 [docs/multiplayer.md](multiplayer.md)。
 
 ## Token 与动效单一来源
 
@@ -60,18 +61,19 @@
 
 - Vite 设置 `base: '/'`，面向独立根路径或独立子域名及支持 SPA 回退的静态托管（当前为 Cloudflare Workers Static Assets，配置见根目录 `wrangler.jsonc`）部署，确保多级路径下静态资源寻址正确。
 - `wrangler.jsonc` 显式关闭默认 `workers_dev` 与 `preview_urls` 公开地址且不声明 `routes`，自定义域由 Cloudflare 控制台独立管理；`assets.run_worker_first` 仅拦截 `["/api/*", "/ws/*"]` 交由 Worker 与 `GameRoom`（SQLite Durable Object）处理，其余页面路由与带内容 hash 的 `/assets/*` 仍由 Static Assets 直接响应并命中 `public/_headers` 长缓存，不消耗 Worker 请求配额。本地开发通过 Vite `server.proxy` 将 `/api` 与 `/ws` 转发至 `wrangler dev`。
-- 视图用原生 History API 切换（不引入 `react-router`）：`/` 为主页，`/<slug>`（如 `/friberg`）为游戏，`/__probe` 为临时联机探测诊断页，未知路径归一化回主页；刷新后停留在当前视图。后续房间码沿用 `/room/<code>`。
+- 视图用原生 History API 切换（不引入 `react-router`）：`/` 为主页，`/<slug>`（如 `/friberg`）为游戏，`/room/<code>` 为跨设备联机房间直达入口，`/__probe` 为临时联机探测诊断页（正式联机上线后移除），未知路径归一化回主页；刷新后停留在当前视图。
 - 名录 JSON 通过静态 `import` 打包（文件名带内容 hash），不放 `public/` 运行时 fetch。
 
 ## 拆包
 
 - 分为应用与稳定依赖块：`app shell`（React 拆出 `vendor-react`，壳层代码独立）、`playroom`（Three.js 拆出异步 `vendor-three`，场景代码独立）、`cs-guess`（UI、engine 与名录，动态 import，主页渲染完成后空闲时预取）。
-- 直接打开或刷新 `/friberg` 时只加载游戏块，不等 Three.js。
+- 直接打开或刷新 `/friberg` 或 `/room/<code>` 时只按需加载对应游戏/联机块，不等 Three.js。
 - Three.js 就绪前先用 `env-backdrop` 纯色底占位，避免白屏。
 
 ## 本地存储
 
-- 键名带命名空间与 schema 版本：`vp:theme:v1` 存整站昼夜偏好（`day` / `night`），`vp:cs-guess:stats:v1` 存战绩统计与防重题队列（人员 id），`vp:cs-guess:save:v1` 存残局；统计项含义见 [docs/game-cs-guess.md](game-cs-guess.md)。
+- `localStorage` 键名带命名空间与 schema 版本：`vp:theme:v1` 存整站昼夜偏好（`day` / `night`），`vp:mp:nickname:v1` 存跨游戏复用的联机默认昵称，`vp:cs-guess:stats:v1` 存单人战绩统计与防重题队列（人员 id，联机战绩不写入），`vp:cs-guess:save:v1` 存单人残局；统计项含义见 [docs/game-cs-guess.md](game-cs-guess.md)。
+- `sessionStorage` 键名按房间码隔离：`vp:room:session:<CODE>` 存当前标签页的 `{ playerId, seatToken }` 以支持刷新与手机切后台自动重连认领座位（详见 [docs/multiplayer.md](multiplayer.md)）。
 - 残局只存 `targetId`、`guessIds`、`startDate` 与 `dataAsOf`，读取时用当前名录重算每格结果；年龄以 `startDate` 为基准计算。
 - 读取失败、schema 版本不符、`dataAsOf` 不符或目标与已猜人员不在当前池中时，只丢弃残局，保留统计。
 - 所有读写包在 try/catch 中，存储不可用时退回内存，本次会话仍可游玩。
