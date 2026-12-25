@@ -23,7 +23,7 @@ export const MOON_ICON_SPEC = {
   path: 'M15.34 9.48A4.8 4.8 0 0 1 8.57 2.71A6 6 0 1 0 15.34 9.48Z',
 } as const;
 
-export const CHEVRON_RIGHT_ICON_SPEC = {
+const CHEVRON_RIGHT_ICON_SPEC = {
   size: 14,
   viewBox: '0 0 16 16',
   strokeWidth: 1.65,

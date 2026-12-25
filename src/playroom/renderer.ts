@@ -36,32 +36,6 @@ function bindContextListeners(canvas: HTMLCanvasElement): void {
   contextListenersBound = true;
 }
 
-export function isWebGLAvailable(): boolean {
-  if (webglUnavailable) {
-    return false;
-  }
-  if (typeof document === 'undefined') {
-    return false;
-  }
-  if (sharedRenderer) {
-    return true;
-  }
-  try {
-    const probe = document.createElement('canvas');
-    const gl =
-      probe.getContext('webgl2') ??
-      probe.getContext('webgl') ??
-      probe.getContext('experimental-webgl');
-    if (gl && 'getExtension' in gl) {
-      const loseContext = (gl as WebGLRenderingContext).getExtension('WEBGL_lose_context');
-      loseContext?.loseContext();
-    }
-    return gl !== null;
-  } catch {
-    return false;
-  }
-}
-
 export function acquirePlayroomRenderer(
   callbacks: RendererLeaseCallbacks,
 ): AcquiredRenderer | null {

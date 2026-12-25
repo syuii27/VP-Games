@@ -1,7 +1,7 @@
 import { applyThemeTokens, type ThemeMode } from './tokens';
 
-export const THEME_STORAGE_KEY = 'vp:theme:v1';
-export const SYSTEM_DARK_MEDIA_QUERY = '(prefers-color-scheme: dark)';
+const THEME_STORAGE_KEY = 'vp:theme:v1';
+const SYSTEM_DARK_MEDIA_QUERY = '(prefers-color-scheme: dark)';
 
 type ThemeListener = (theme: ThemeMode) => void;
 

@@ -76,7 +76,7 @@ const DEFAULT_MAX_AUTO_RECONNECTS = 8;
 const HEARTBEAT_TIMEOUT_CLOSE_CODE = 3000;
 const SESSION_KEY_PREFIX = 'vp:room:session:';
 
-export function buildRoomSessionKey(roomCode: string): string {
+function buildRoomSessionKey(roomCode: string): string {
   const normalized = normalizeRoomCode(roomCode) ?? roomCode.toUpperCase();
   return `${SESSION_KEY_PREFIX}${normalized}`;
 }
@@ -261,7 +261,7 @@ function buildDefaultWsUrl(roomCode: string): string {
   return `${protocol}//${window.location.host}/ws/rooms/${roomCode}`;
 }
 
-export function computeReconnectDelayMs(attempt: number, rng: () => number): number {
+function computeReconnectDelayMs(attempt: number, rng: () => number): number {
   const capped = Math.min(Math.max(0, attempt), 4);
   const base = Math.min(15_000, 1000 * 2 ** capped);
   const raw = rng();
