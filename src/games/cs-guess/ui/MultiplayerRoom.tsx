@@ -460,7 +460,6 @@ export function MultiplayerRoom({
   );
 
   const isHost = snapshot !== null && snapshot.selfId !== null && snapshot.selfId === snapshot.hostId;
-  const selfMember = snapshot?.selfId ? membersById.get(snapshot.selfId) ?? null : null;
   const currentRound = snapshot?.game.currentRound ?? null;
   const guessedIds = useMemo(
     () => new Set(currentRound?.myGuessIds ?? []),
@@ -829,7 +828,7 @@ export function MultiplayerRoom({
                         void handleJoinRoom();
                       }
                     }}
-                    placeholder="friberg"
+                    placeholder="例如：friberg"
                   />
                 </label>
                 {joinError && (
@@ -919,7 +918,7 @@ export function MultiplayerRoom({
                         handleSaveNickname();
                       }
                     }}
-                    placeholder={selfMember?.nickname ?? 'friberg'}
+                    placeholder="例如：friberg"
                   />
                   <button
                     type="button"

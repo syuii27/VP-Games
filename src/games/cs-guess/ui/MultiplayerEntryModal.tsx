@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import {
   NICKNAME_MAX_LENGTH,
   ROOM_CODE_LENGTH,
@@ -19,7 +19,7 @@ import {
   type CsGuessRoundDurationSec,
   type CsGuessRoundsTotal,
 } from '../multiplayer';
-import { IconClose } from './Icons';
+import { ModalShell } from './Modals';
 import modalStyles from './Modals.module.css';
 import mpStyles from './MultiplayerRoom.module.css';
 
@@ -46,21 +46,6 @@ export function MultiplayerEntryModal({
   const [roomCodeInput, setRoomCodeInput] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  const cardRef = useRef<HTMLDivElement | null>(null);
-  const pointerDownOnScrimRef = useRef(false);
-
-  useEffect(() => {
-    cardRef.current?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
 
   const handleCreate = async () => {
     if (submitting) return;
@@ -129,41 +114,8 @@ export function MultiplayerEntryModal({
   };
 
   return (
-    <div
-      className={modalStyles.scrim}
-      role="presentation"
-      onPointerDown={(e) => {
-        pointerDownOnScrimRef.current = e.target === e.currentTarget;
-      }}
-      onClick={(e) => {
-        if (pointerDownOnScrimRef.current && e.target === e.currentTarget) {
-          onClose();
-        }
-        pointerDownOnScrimRef.current = false;
-      }}
-    >
-      <div
-        ref={cardRef}
-        className={modalStyles.card}
-        role="dialog"
-        aria-modal="true"
-        aria-label="联机房间"
-        tabIndex={-1}
-      >
-        <div className={modalStyles.cardHeader}>
-          <h2 className={modalStyles.cardTitle}>联机房间</h2>
-          <button
-            type="button"
-            className={modalStyles.closeButton}
-            onClick={onClose}
-            aria-label="关闭"
-          >
-            <IconClose />
-          </button>
-        </div>
-
-        <div className={modalStyles.cardBody}>
-          <div className={mpStyles.formStack}>
+    <ModalShell ariaLabel="联机房间" title="联机房间" onClose={onClose}>
+      <div className={mpStyles.formStack}>
             <div className={mpStyles.segmentedControl} role="tablist" aria-label="选择联机方式">
               <button
                 type="button"
@@ -199,7 +151,7 @@ export function MultiplayerEntryModal({
                 maxLength={NICKNAME_MAX_LENGTH}
                 value={nickname}
                 onChange={(e) => setNickname(e.target.value)}
-                placeholder="friberg"
+                placeholder="例如：friberg"
                 autoComplete="nickname"
               />
             </label>
@@ -276,7 +228,7 @@ export function MultiplayerEntryModal({
                         void handleJoin();
                       }
                     }}
-                    placeholder="5 位房间码"
+                    placeholder="输入 5 位房间码"
                     autoComplete="off"
                     autoCorrect="off"
                     autoCapitalize="characters"
@@ -302,9 +254,7 @@ export function MultiplayerEntryModal({
                 </div>
               </>
             )}
-          </div>
-        </div>
       </div>
-    </div>
+    </ModalShell>
   );
 }

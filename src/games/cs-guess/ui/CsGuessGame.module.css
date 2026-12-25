@@ -94,12 +94,10 @@
   flex: 0 0 auto;
 }
 
-/* Compensate for CJK ascender bias (notably Microsoft YaHei on Windows) so text aligns with adjacent icons. */
 .backLabel {
   display: inline-flex;
   align-items: center;
   line-height: 1;
-  transform: translateY(0.5px);
 }
 
 .title {
@@ -310,13 +308,21 @@
 }
 
 @media (max-width: 419px) {
+  .headerLeft {
+    gap: 0;
+  }
+
+  .backButton {
+    padding: 0 6px 0 2px;
+  }
+
   .headerActions {
     gap: 0;
   }
 
   .iconButton {
-    width: 34px;
-    height: 38px;
+    width: 32px;
+    height: 40px;
   }
 }
 

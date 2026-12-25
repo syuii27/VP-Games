@@ -13,9 +13,9 @@ export function IconBack({ className }: IconProps) {
       aria-hidden="true"
     >
       <path
-        d="M10 3.25L5.25 8L10 12.75"
+        d="M10 3.5L5.5 8L10 12.5"
         stroke="currentColor"
-        strokeWidth="1.75"
+        strokeWidth="1.65"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -27,16 +27,16 @@ export function IconStats({ className }: IconProps) {
   return (
     <svg
       className={className}
-      width="17"
-      height="17"
+      width="18"
+      height="18"
       viewBox="0 0 18 18"
       fill="none"
       aria-hidden="true"
     >
       <path
-        d="M3.5 14V9M9 14V4M14.5 14V6.8"
+        d="M3.75 14.5V9.25M9 14.5V3.5M14.25 14.5V6.75"
         stroke="currentColor"
-        strokeWidth="1.75"
+        strokeWidth="1.6"
         strokeLinecap="round"
       />
     </svg>
@@ -47,20 +47,20 @@ export function IconRules({ className }: IconProps) {
   return (
     <svg
       className={className}
-      width="17"
-      height="17"
+      width="18"
+      height="18"
       viewBox="0 0 18 18"
       fill="none"
       aria-hidden="true"
     >
-      <circle cx="9" cy="9" r="6.75" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="9" cy="9" r="6.25" stroke="currentColor" strokeWidth="1.6" />
       <path
-        d="M7.25 7.1C7.45 6.15 8.15 5.6 9.1 5.6C10.1 5.6 10.8 6.2 10.8 7.05C10.8 7.8 10.35 8.2 9.6 8.65C9.15 8.95 9 9.25 9 9.85"
+        d="M7.35 7.2C7.55 6.3 8.2 5.75 9.1 5.75C10.05 5.75 10.7 6.3 10.7 7.15C10.7 7.85 10.25 8.25 9.55 8.65C9.15 8.95 9 9.25 9 9.8"
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="1.55"
         strokeLinecap="round"
       />
-      <circle cx="9" cy="12.4" r="0.9" fill="currentColor" />
+      <circle cx="9" cy="12.2" r="0.85" fill="currentColor" />
     </svg>
   );
 }
@@ -69,22 +69,22 @@ export function IconRestart({ className }: IconProps) {
   return (
     <svg
       className={className}
-      width="17"
-      height="17"
+      width="18"
+      height="18"
       viewBox="0 0 18 18"
       fill="none"
       aria-hidden="true"
     >
       <path
-        d="M14.25 9.5A5.25 5.25 0 1 1 12.7 5.75"
+        d="M14.5 9.1A5.5 5.5 0 1 1 12.85 5.2"
         stroke="currentColor"
-        strokeWidth="1.65"
+        strokeWidth="1.6"
         strokeLinecap="round"
       />
       <path
-        d="M12.9 3.25V6.05H10.1"
+        d="M13.1 2.75V5.55H10.3"
         stroke="currentColor"
-        strokeWidth="1.65"
+        strokeWidth="1.6"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -179,17 +179,17 @@ export function IconSun({ className }: IconProps) {
   return (
     <svg
       className={className}
-      width="17"
-      height="17"
+      width="18"
+      height="18"
       viewBox="0 0 18 18"
       fill="none"
       aria-hidden="true"
     >
-      <circle cx="9" cy="9" r="3.2" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="9" cy="9" r="3" stroke="currentColor" strokeWidth="1.6" />
       <path
-        d="M9 2.2V3.8M9 14.2V15.8M3.9 3.9L5.05 5.05M12.95 12.95L14.1 14.1M2.2 9H3.8M14.2 9H15.8M3.9 14.1L5.05 12.95M12.95 5.05L14.1 3.9"
+        d="M9 2.7V4M9 14V15.3M4.55 4.55L5.45 5.45M12.55 12.55L13.45 13.45M2.7 9H4M14 9H15.3M4.55 13.45L5.45 12.55M12.55 5.45L13.45 4.55"
         stroke="currentColor"
-        strokeWidth="1.55"
+        strokeWidth="1.6"
         strokeLinecap="round"
       />
     </svg>
@@ -200,14 +200,14 @@ export function IconMoon({ className }: IconProps) {
   return (
     <svg
       className={className}
-      width="17"
-      height="17"
+      width="18"
+      height="18"
       viewBox="0 0 18 18"
       fill="none"
       aria-hidden="true"
     >
       <path
-        d="M14.8 10.2A6.1 6.1 0 0 1 7.1 2.5A6.2 6.2 0 1 0 14.8 10.2Z"
+        d="M14.94 9.83A4.8 4.8 0 0 1 8.17 3.06A6 6 0 1 0 14.94 9.83Z"
         stroke="currentColor"
         strokeWidth="1.6"
         strokeLinecap="round"
@@ -221,24 +221,24 @@ export function IconMultiplayer({ className }: IconProps) {
   return (
     <svg
       className={className}
-      width="17"
-      height="17"
+      width="18"
+      height="18"
       viewBox="0 0 18 18"
       fill="none"
       aria-hidden="true"
     >
-      <circle cx="6.75" cy="6.25" r="2.5" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="6.75" cy="5.85" r="2.45" stroke="currentColor" strokeWidth="1.6" />
       <path
-        d="M2.5 14.25C2.85 11.9 4.55 10.5 6.75 10.5C8.95 10.5 10.65 11.9 11 14.25"
+        d="M2.4 14.5C2.75 11.95 4.5 10.45 6.75 10.45C9 10.45 10.75 11.95 11.1 14.5"
         stroke="currentColor"
         strokeWidth="1.6"
         strokeLinecap="round"
       />
-      <circle cx="12.25" cy="7" r="2" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="12.45" cy="6.45" r="1.95" stroke="currentColor" strokeWidth="1.6" />
       <path
-        d="M11.6 10.85C13.35 11 14.95 12.15 15.35 14.25"
+        d="M11.8 10.85C13.6 11.05 15.2 12.25 15.6 14.5"
         stroke="currentColor"
-        strokeWidth="1.5"
+        strokeWidth="1.6"
         strokeLinecap="round"
       />
     </svg>

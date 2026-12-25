@@ -22,7 +22,7 @@ interface ModalShellProps {
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-function ModalShell({ ariaLabel, title, onClose, children }: ModalShellProps) {
+export function ModalShell({ ariaLabel, title, onClose, children }: ModalShellProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
   const closedByKeyboardRef = useRef(false);
   const pointerDownOnScrimRef = useRef(false);
@@ -34,9 +34,9 @@ function ModalShell({ ariaLabel, title, onClose, children }: ModalShellProps) {
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const openedByKeyboard = previouslyFocused?.matches(':focus-visible') ?? false;
     const card = cardRef.current;
-    // Focus the dialog container itself so pointer opens do not flash a focus ring on the close button;
-    // keyboard Tab still enters the first focusable control and stays trapped inside the dialog.
-    card?.focus();
+    // Focus the dialog container once on mount so pointer opens do not flash a focus ring on close,
+    // and never re-focus on subsequent parent re-renders (e.g. mobile soft keyboard viewport resizes).
+    card?.focus({ preventScroll: true });
 
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {

@@ -158,8 +158,8 @@
 }
 
 .input::placeholder {
-  color: var(--text-muted);
-  opacity: 1;
+  color: var(--disabled-text);
+  opacity: 0.82;
 }
 
 /* Unified 1px tactile secondary button with fixed min-width (no layout jump on confirm) */

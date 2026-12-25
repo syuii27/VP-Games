@@ -79,8 +79,8 @@
 }
 
 .textInput::placeholder {
-  color: var(--text-muted);
-  opacity: 1;
+  color: var(--disabled-text);
+  opacity: 0.78;
   font-weight: 400;
   letter-spacing: normal;
   text-transform: none;
@@ -101,6 +101,8 @@
 }
 
 .codeInput::placeholder {
+  color: var(--disabled-text);
+  opacity: 0.78;
   font-weight: 400;
   letter-spacing: normal;
   text-transform: none;
