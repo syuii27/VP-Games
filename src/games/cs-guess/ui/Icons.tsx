@@ -216,3 +216,52 @@ export function IconMoon({ className }: IconProps) {
     </svg>
   );
 }
+
+export function IconMultiplayer({ className }: IconProps) {
+  return (
+    <svg
+      className={className}
+      width="17"
+      height="17"
+      viewBox="0 0 18 18"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle cx="6.75" cy="6.25" r="2.5" stroke="currentColor" strokeWidth="1.6" />
+      <path
+        d="M2.5 14.25C2.85 11.9 4.55 10.5 6.75 10.5C8.95 10.5 10.65 11.9 11 14.25"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <circle cx="12.25" cy="7" r="2" stroke="currentColor" strokeWidth="1.5" />
+      <path
+        d="M11.6 10.85C13.35 11 14.95 12.15 15.35 14.25"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function IconCopy({ className }: IconProps) {
+  return (
+    <svg
+      className={className}
+      width="15"
+      height="15"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+    >
+      <rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.6" stroke="currentColor" strokeWidth="1.45" />
+      <path
+        d="M10.5 5.5V4.2A1.2 1.2 0 0 0 9.3 3H4.2A1.2 1.2 0 0 0 3 4.2V9.3A1.2 1.2 0 0 0 4.2 10.5H5.5"
+        stroke="currentColor"
+        strokeWidth="1.45"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}

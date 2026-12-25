@@ -45,9 +45,9 @@
 .header {
   flex: 0 0 auto;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   padding: 8px 8px 4px;
   background-color: var(--board-surface);
 }
@@ -309,18 +309,22 @@
     0 -12px 24px -18px color-mix(in srgb, var(--env-desk-border) 36%, transparent);
 }
 
-@media (max-width: 359px) {
+@media (max-width: 419px) {
   .headerActions {
     gap: 0;
   }
 
   .iconButton {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 38px;
   }
 }
 
 @media (min-width: 768px) {
+  .header {
+    grid-template-columns: 1fr auto 1fr;
+    gap: 8px;
+  }
   .backdrop {
     padding: 24px 28px;
   }

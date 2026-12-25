@@ -32,6 +32,11 @@ interface SearchBarProps {
   readonly onRevealAnswer: () => void;
   readonly onRestart: () => void;
   readonly onOpenSettlement: () => void;
+  readonly revealButtonLabel?: string;
+  readonly revealConfirmHint?: string;
+  readonly disabled?: boolean;
+  readonly externalNotice?: string | null;
+  readonly hideFinishedBar?: boolean;
 }
 
 const CONFIRM_TIMEOUT_MS = 3500;
@@ -66,6 +71,11 @@ export function SearchBar({
   onRevealAnswer,
   onRestart,
   onOpenSettlement,
+  revealButtonLabel = '看答案',
+  revealConfirmHint = '再点一次揭晓答案，本局算输',
+  disabled = false,
+  externalNotice = null,
+  hideFinishedBar = false,
 }: SearchBarProps) {
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
@@ -183,6 +193,7 @@ export function SearchBar({
   };
 
   const selectCandidate = (option: CandidateOption): void => {
+    if (disabled) return;
     setQuery('');
     setIsOpen(false);
     setInvalidMessage(null);
@@ -256,6 +267,7 @@ export function SearchBar({
   };
 
   const handleRevealClick = (): void => {
+    if (disabled) return;
     if (!confirmingReveal) {
       setConfirmingReveal(true);
       return;
@@ -265,6 +277,9 @@ export function SearchBar({
   };
 
   if (outcome !== 'playing') {
+    if (hideFinishedBar) {
+      return null;
+    }
     const summaryText =
       outcome === 'won'
         ? `第 ${guessCount} 次猜中`
@@ -375,13 +390,13 @@ export function SearchBar({
 
       {confirmingReveal && (
         <p className={styles.confirmHint} role="status" aria-live="polite">
-          再点一次揭晓答案，本局算输
+          {revealConfirmHint}
         </p>
       )}
 
-      {!confirmingReveal && invalidMessage && (
+      {!confirmingReveal && (externalNotice || invalidMessage) && (
         <p className={styles.invalidHint} role="status" aria-live="polite">
-          {invalidMessage}
+          {externalNotice || invalidMessage}
         </p>
       )}
 
@@ -393,6 +408,7 @@ export function SearchBar({
           <input
             ref={inputRef}
             type="search"
+            disabled={disabled}
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
@@ -431,11 +447,12 @@ export function SearchBar({
 
         <button
           type="button"
+          disabled={disabled}
           className={`${styles.revealButton} ${confirmingReveal ? styles.revealConfirming : ''}`}
           onClick={handleRevealClick}
           aria-live="polite"
         >
-          <span>{confirmingReveal ? '确认放弃？' : '看答案'}</span>
+          <span>{confirmingReveal ? '确认放弃？' : revealButtonLabel}</span>
           {confirmingReveal && <span className={styles.countdownBar} aria-hidden="true" />}
         </button>
       </div>

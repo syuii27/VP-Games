@@ -18,8 +18,18 @@ import { DEFAULT_POOL_CONFIG } from '../poolConfig';
 import { createCsGuessStorage } from '../storage';
 import styles from './CsGuessGame.module.css';
 import { GuessTable } from './GuessTable';
-import { IconBack, IconMoon, IconRestart, IconRules, IconStats, IconSun } from './Icons';
+import {
+  IconBack,
+  IconMoon,
+  IconMultiplayer,
+  IconRestart,
+  IconRules,
+  IconStats,
+  IconSun,
+} from './Icons';
 import { RulesModal, SettlementModal, StatsModal } from './Modals';
+import { MultiplayerEntryModal } from './MultiplayerEntryModal';
+import { MultiplayerRoom } from './MultiplayerRoom';
 import { SearchBar } from './SearchBar';
 import { useVisualViewport } from './useVisualViewport';
 
@@ -44,7 +54,7 @@ if (typeof window !== 'undefined') {
   }
 }
 
-type ActiveModal = 'none' | 'settlement' | 'stats' | 'rules';
+type ActiveModal = 'none' | 'settlement' | 'stats' | 'rules' | 'multiplayer';
 
 interface ProgressTrackProps {
   readonly usedCount: number;
@@ -87,7 +97,56 @@ function ProgressTrack({ usedCount, maxGuesses, outcome }: ProgressTrackProps) {
   );
 }
 
-export default function CsGuessGame({ onExit }: GameComponentProps) {
+export default function CsGuessGame({
+  onExit,
+  roomCode = null,
+  onOpenRoom,
+  onLeaveRoomToSolo,
+}: GameComponentProps) {
+  const [localRoomCode, setLocalRoomCode] = useState<string | null>(null);
+  const activeRoomCode = roomCode ?? localRoomCode;
+
+  const handleOpenRoom = useCallback(
+    (code: string) => {
+      if (onOpenRoom) {
+        onOpenRoom(code);
+      } else {
+        setLocalRoomCode(code);
+      }
+    },
+    [onOpenRoom],
+  );
+
+  const handleLeaveRoomToSolo = useCallback(() => {
+    setLocalRoomCode(null);
+    onLeaveRoomToSolo?.();
+  }, [onLeaveRoomToSolo]);
+
+  if (activeRoomCode) {
+    return (
+      <MultiplayerRoom
+        roomCode={activeRoomCode}
+        onExitHome={onExit}
+        onLeaveToSolo={handleLeaveRoomToSolo}
+      />
+    );
+  }
+
+  return (
+    <CsGuessSoloGame
+      onExit={onExit}
+      onEnterRoom={handleOpenRoom}
+    />
+  );
+}
+
+function CsGuessSoloGame({
+  onExit,
+  onEnterRoom,
+}: {
+  readonly onExit: () => void;
+  readonly onEnterRoom: (roomCode: string) => void;
+}) {
   const storage = useMemo(() => createCsGuessStorage(), []);
   const preparedData = useMemo(() => getDefaultCsGuessData(), []);
   const { activePool, labels, dataAsOfName } = preparedData;
@@ -319,6 +378,15 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
             <button
               type="button"
               className={styles.iconButton}
+              onClick={() => openModalExclusive('multiplayer')}
+              aria-label="联机对战"
+              title="联机对战"
+            >
+              <IconMultiplayer />
+            </button>
+            <button
+              type="button"
+              className={styles.iconButton}
               onClick={() => openModalExclusive('stats')}
               aria-label="战绩"
               title="战绩"
@@ -446,6 +514,16 @@ export default function CsGuessGame({ onExit }: GameComponentProps) {
           tier1Teams={activePool.qualifyingTeamIds.size}
           maxGuesses={DEFAULT_POOL_CONFIG.maxGuesses}
           onClose={() => openModalExclusive('none')}
+        />
+      )}
+
+      {activeModal === 'multiplayer' && (
+        <MultiplayerEntryModal
+          onClose={() => openModalExclusive('none')}
+          onEnterRoom={(code) => {
+            openModalExclusive('none');
+            onEnterRoom(code);
+          }}
         />
       )}
     </div>

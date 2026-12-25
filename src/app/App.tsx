@@ -17,6 +17,7 @@ import {
   type GameComponentProps,
   type GameRegistryEntry,
 } from '../games/registry';
+import { fetchRoomSummaryApi } from '../multiplayer/client';
 import type { PlayroomController } from '../playroom';
 import { prefersReducedMotion } from '../styles/motion';
 import { getTheme } from '../styles/theme';
@@ -149,8 +150,18 @@ export function App() {
     initialRoute.view === 'game' ? 'open' : 'hidden',
   );
   const [playroomHidden, setPlayroomHidden] = useState<boolean>(
-    initialRoute.view === 'game',
+    initialRoute.view !== 'home',
   );
+  const [roomResolveState, setRoomResolveState] = useState<{
+    readonly code: string;
+    readonly status: 'loading' | 'error';
+    readonly message: string;
+  } | null>(
+    initialRoute.view === 'room'
+      ? { code: initialRoute.roomCode, status: 'loading', message: '正在查找房间...' }
+      : null,
+  );
+  const [roomLookupSeq, setRoomLookupSeq] = useState(0);
   const [playroomLoadError, setPlayroomLoadError] = useState(false);
   const [playroomRetryKey, setPlayroomRetryKey] = useState(0);
   const [gameRetryKey, setGameRetryKey] = useState(0);
@@ -324,6 +335,7 @@ export function App() {
       routeRef.current = nextRoute;
       playroomHiddenRef.current = false;
       setRoute(nextRoute);
+      setRoomResolveState(null);
       setPlayroomEnabled(true);
       setPlayroomHidden(false);
       if (updateHistory) {
@@ -352,6 +364,85 @@ export function App() {
     },
     [clearTransitionTimers, scheduleTimer, syncLocation],
   );
+
+  const openRoomFromGame = useCallback(
+    (roomCode: string): void => {
+      const nextRoute: AppRoute = { view: 'room', roomCode };
+      routeRef.current = nextRoute;
+      setRoute(nextRoute);
+      setRoomResolveState(null);
+      syncLocation(nextRoute, 'push');
+    },
+    [syncLocation],
+  );
+
+  const leaveRoomToSolo = useCallback((): void => {
+    const targetGameId = displayedGameIdRef.current ?? GAME_REGISTRY[0]?.id ?? 'cs-guess';
+    const nextRoute: AppRoute = { view: 'game', gameId: targetGameId };
+    routeRef.current = nextRoute;
+    displayedGameIdRef.current = targetGameId;
+    setRoute(nextRoute);
+    setRoomResolveState(null);
+    setDisplayedGameId(targetGameId);
+    setGamePhase('open');
+    playroomHiddenRef.current = true;
+    setPlayroomHidden(true);
+    syncLocation(nextRoute, 'push');
+  }, [syncLocation]);
+
+  // Resolve direct `/room/<code>` visits by looking up the room's gameId without loading Three.js.
+  useEffect(() => {
+    if (route.view !== 'room') {
+      setRoomResolveState(null);
+      return;
+    }
+    if (displayedGameIdRef.current !== null) {
+      setRoomResolveState(null);
+      return;
+    }
+    const targetCode = route.roomCode;
+    let cancelled = false;
+    setRoomResolveState({ code: targetCode, status: 'loading', message: '正在查找房间...' });
+
+    void fetchRoomSummaryApi(targetCode)
+      .then((res) => {
+        if (cancelled) return;
+        if (!res.ok) {
+          setRoomResolveState({
+            code: targetCode,
+            status: 'error',
+            message: res.message,
+          });
+          return;
+        }
+        const entry = findGameById(res.data.gameId);
+        if (!entry) {
+          setRoomResolveState({
+            code: targetCode,
+            status: 'error',
+            message: '当前版本不支持该房间的游戏类型。',
+          });
+          return;
+        }
+        displayedGameIdRef.current = entry.id;
+        setDisplayedGameId(entry.id);
+        setGamePhase('open');
+        setRoomResolveState(null);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setRoomResolveState({
+            code: targetCode,
+            status: 'error',
+            message: '网络连接失败，请稍后重试。',
+          });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [route, roomLookupSeq]);
 
   const enterGameRef = useRef(enterGame);
   enterGameRef.current = enterGame;
@@ -428,6 +519,19 @@ export function App() {
         exitToHomeRef.current(false);
         return;
       }
+      if (next.view === 'room') {
+        clearTransitionTimers();
+        inFlightEnterGameIdRef.current = null;
+        routeRef.current = next;
+        setRoute(next);
+        playroomHiddenRef.current = true;
+        setPlayroomHidden(true);
+        controllerRef.current?.pause();
+        if (displayedGameIdRef.current !== null) {
+          setGamePhase('open');
+        }
+        return;
+      }
       if (
         inFlightGameId === next.gameId ||
         (inFlightGameId === null && current.view === 'game' && current.gameId === next.gameId)
@@ -440,12 +544,18 @@ export function App() {
     return () => {
       window.removeEventListener('popstate', onPopState);
     };
-  }, [syncLocation]);
+  }, [clearTransitionTimers, syncLocation]);
 
   useEffect(() => {
-    document.title =
-      route.view === 'game' ? (findGameById(route.gameId)?.name ?? 'VP') : 'VP';
-  }, [route]);
+    if (route.view === 'game') {
+      document.title = findGameById(route.gameId)?.name ?? 'VP';
+    } else if (route.view === 'room') {
+      const gameName = displayedGameId ? findGameById(displayedGameId)?.name : null;
+      document.title = gameName ? `${gameName} · ${route.roomCode}` : `VP · 房间 ${route.roomCode}`;
+    } else {
+      document.title = 'VP';
+    }
+  }, [route, displayedGameId]);
 
   useEffect(() => {
     return () => {
@@ -564,9 +674,50 @@ export function App() {
             onExit={handleExit}
           >
             <Suspense fallback={<div className={styles.loadingSurface} aria-busy="true" />}>
-              <displayedGame.Component onExit={handleExit} />
+              <displayedGame.Component
+                onExit={handleExit}
+                roomCode={route.view === 'room' ? route.roomCode : null}
+                onOpenRoom={openRoomFromGame}
+                onLeaveRoomToSolo={leaveRoomToSolo}
+              />
             </Suspense>
           </GameErrorBoundary>
+        </main>
+      )}
+
+      {route.view === 'room' && displayedGame === null && roomResolveState && (
+        <main className={styles.gameLayer}>
+          <div className={styles.playroomErrorOverlay} role="status" aria-live="polite">
+            <header className={styles.errorHeader}>
+              <h1 className={styles.errorBrand}>房间 {roomResolveState.code}</h1>
+            </header>
+            <p className={styles.errorMessage}>{roomResolveState.message}</p>
+            {roomResolveState.status === 'error' && (
+              <div className={styles.errorActions}>
+                <button
+                  type="button"
+                  className={styles.errorRetryButton}
+                  onClick={() => setRoomLookupSeq((s) => s + 1)}
+                >
+                  重试
+                </button>
+                <button
+                  type="button"
+                  className={styles.errorRetryButton}
+                  onClick={leaveRoomToSolo}
+                >
+                  进入弗一把
+                </button>
+                <button
+                  type="button"
+                  className={styles.errorRetryButton}
+                  onClick={handleExit}
+                >
+                  返回主页
+                </button>
+              </div>
+            )}
+          </div>
         </main>
       )}
     </div>

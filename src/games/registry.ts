@@ -2,6 +2,9 @@ import type { ComponentType } from 'react';
 
 export interface GameComponentProps {
   onExit: () => void;
+  roomCode?: string | null;
+  onOpenRoom?: (roomCode: string) => void;
+  onLeaveRoomToSolo?: () => void;
 }
 
 export interface GameRegistryEntry {
