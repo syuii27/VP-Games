@@ -135,9 +135,11 @@
     color var(--motion-press) var(--motion-easing);
 }
 
-.pillButton:hover:not(:disabled) {
-  color: var(--text-primary);
-  border-color: var(--slot-border);
+@media (hover: hover) {
+  .pillButton:hover:not(:disabled) {
+    color: var(--text-primary);
+    border-color: var(--slot-border);
+  }
 }
 
 .pillButton:disabled {
@@ -233,9 +235,11 @@
     border-color var(--motion-press) var(--motion-easing);
 }
 
-.roomCodeChip:hover {
-  background-color: var(--board-surface);
-  border-color: var(--slot-border);
+@media (hover: hover) {
+  .roomCodeChip:hover {
+    background-color: var(--board-surface);
+    border-color: var(--slot-border);
+  }
 }
 
 .roomMetaText {
@@ -282,8 +286,10 @@
   transition: background-color var(--motion-press) var(--motion-easing);
 }
 
-.smallActionButton:hover {
-  background-color: var(--slot-recessed);
+@media (hover: hover) {
+  .smallActionButton:hover {
+    background-color: var(--slot-recessed);
+  }
 }
 
 /* Adaptive single-row opponent progress strip (zero horizontal overflow for 2-8 players) */
@@ -337,9 +343,11 @@
     border-color var(--motion-press) var(--motion-easing);
 }
 
-.raceChip:hover {
-  background-color: var(--board-surface);
-  border-color: var(--slot-border);
+@media (hover: hover) {
+  .raceChip:hover {
+    background-color: var(--board-surface);
+    border-color: var(--slot-border);
+  }
 }
 
 .raceChipOut {
@@ -394,9 +402,11 @@
     color var(--motion-press) var(--motion-easing);
 }
 
-.raceMoreChip:hover {
-  background-color: var(--board-surface);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .raceMoreChip:hover {
+    background-color: var(--board-surface);
+    color: var(--text-primary);
+  }
 }
 
 .raceDrawerButton {
@@ -415,8 +425,10 @@
   transition: background-color var(--motion-press) var(--motion-easing);
 }
 
-.raceDrawerButton:hover {
-  background-color: var(--slot-recessed);
+@media (hover: hover) {
+  .raceDrawerButton:hover {
+    background-color: var(--slot-recessed);
+  }
 }
 
 /* 2-3 opponents (3-4 player room): equal-width chips with names & steps; pips appear once viewport is wide enough */
@@ -969,8 +981,10 @@
     box-shadow var(--motion-press) var(--motion-easing);
 }
 
-.secondaryAction:hover:not(:disabled) {
-  background-color: var(--slot-recessed);
+@media (hover: hover) {
+  .secondaryAction:hover:not(:disabled) {
+    background-color: var(--slot-recessed);
+  }
 }
 
 .secondaryAction:active:not(:disabled) {

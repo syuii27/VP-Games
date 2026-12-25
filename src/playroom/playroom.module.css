@@ -100,12 +100,16 @@
     transform var(--motion-press) var(--motion-easing);
 }
 
-.themeToggleButton:hover {
-  background-color: var(--slot-recessed);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .themeToggleButton:hover {
+    background-color: var(--slot-recessed);
+    color: var(--text-primary);
+  }
 }
 
 .themeToggleButton:active {
+  background-color: var(--slot-recessed);
+  color: var(--text-primary);
   transform: translateY(1px);
 }
 
@@ -188,15 +192,24 @@
   text-shadow: 0 1px 6px color-mix(in srgb, var(--env-desk-border) 70%, transparent);
 }
 
-.entryOverlayButton:hover .entryTag,
 .entryOverlayButton:focus-visible .entryTag {
   transform: translate3d(-50%, -1.5px, 0);
 }
 
-.entryOverlayButton:hover .entryChevron,
 .entryOverlayButton:focus-visible .entryChevron {
   color: var(--text-primary);
   transform: translateX(2px);
+}
+
+@media (hover: hover) {
+  .entryOverlayButton:hover .entryTag {
+    transform: translate3d(-50%, -1.5px, 0);
+  }
+
+  .entryOverlayButton:hover .entryChevron {
+    color: var(--text-primary);
+    transform: translateX(2px);
+  }
 }
 
 .entryOverlayButton:active .entryTag {

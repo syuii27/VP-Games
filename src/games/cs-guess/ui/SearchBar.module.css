@@ -40,13 +40,15 @@
   transition: background-color var(--motion-press) var(--motion-easing);
 }
 
-.option:hover,
 .optionActive {
   background-color: var(--slot-recessed);
+  border-color: var(--slot-border);
 }
 
-.optionActive {
-  border-color: var(--slot-border);
+@media (hover: hover) {
+  .option:hover {
+    background-color: var(--slot-recessed);
+  }
 }
 
 .option:active {
@@ -188,8 +190,10 @@
     transform var(--motion-press) var(--motion-easing);
 }
 
-.revealButton:hover {
-  background-color: var(--slot-recessed);
+@media (hover: hover) {
+  .revealButton:hover {
+    background-color: var(--slot-recessed);
+  }
 }
 
 .revealButton:active {
@@ -269,8 +273,10 @@
   box-shadow: 0 1px 2px color-mix(in srgb, var(--env-desk-border) 16%, transparent);
 }
 
-.secondaryButton:hover {
-  background-color: var(--slot-recessed);
+@media (hover: hover) {
+  .secondaryButton:hover {
+    background-color: var(--slot-recessed);
+  }
 }
 
 .secondaryButton:active {

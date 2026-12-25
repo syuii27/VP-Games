@@ -81,12 +81,16 @@
     transform var(--motion-press) var(--motion-easing);
 }
 
-.backButton:hover {
-  background-color: var(--slot-recessed);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .backButton:hover {
+    background-color: var(--slot-recessed);
+    color: var(--text-primary);
+  }
 }
 
 .backButton:active {
+  background-color: var(--slot-recessed);
+  color: var(--text-primary);
   transform: translateY(1px);
 }
 
@@ -137,12 +141,16 @@
     transform var(--motion-press) var(--motion-easing);
 }
 
-.iconButton:hover {
-  background-color: var(--slot-recessed);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .iconButton:hover {
+    background-color: var(--slot-recessed);
+    color: var(--text-primary);
+  }
 }
 
 .iconButton:active {
+  background-color: var(--slot-recessed);
+  color: var(--text-primary);
   transform: translateY(1px);
 }
 
@@ -198,8 +206,10 @@
   transition: color var(--motion-press) var(--motion-easing);
 }
 
-.restartBannerCancel:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .restartBannerCancel:hover {
+    color: var(--text-primary);
+  }
 }
 
 .restartBannerAction {
@@ -320,8 +330,10 @@
     box-shadow var(--motion-press) var(--motion-easing);
 }
 
-.emptyModeButton:hover {
-  background-color: var(--slot-recessed);
+@media (hover: hover) {
+  .emptyModeButton:hover {
+    background-color: var(--slot-recessed);
+  }
 }
 
 .emptyModeButton:active {

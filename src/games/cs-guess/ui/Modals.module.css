@@ -74,12 +74,16 @@
     transform var(--motion-press) var(--motion-easing);
 }
 
-.closeButton:hover {
-  background-color: var(--slot-recessed);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .closeButton:hover {
+    background-color: var(--slot-recessed);
+    color: var(--text-primary);
+  }
 }
 
 .closeButton:active {
+  background-color: var(--slot-recessed);
+  color: var(--text-primary);
   transform: translateY(1px);
 }
 
@@ -288,8 +292,10 @@
     box-shadow var(--motion-press) var(--motion-easing);
 }
 
-.secondaryButton:hover {
-  background-color: var(--slot-recessed);
+@media (hover: hover) {
+  .secondaryButton:hover {
+    background-color: var(--slot-recessed);
+  }
 }
 
 .secondaryButton:active {
