@@ -162,7 +162,7 @@
   will-change: transform;
 }
 
-/* Tactile matte paper index tab matching site-wide button radius, border, and shadow language */
+/* Tactile matte paper index tab matching site-wide 28-32px tile radius and tabletop contact edge */
 .entryTag {
   display: inline-flex;
   align-items: center;
@@ -170,8 +170,8 @@
   gap: 4px;
   height: 32px;
   padding: 0 9px 0 13px;
-  border: 1px solid var(--slot-border);
-  border-radius: var(--radius-control);
+  border: 1px solid color-mix(in srgb, var(--env-desk-border) 68%, var(--slot-border));
+  border-radius: var(--radius-tile);
   background-color: var(--board-surface);
   color: var(--text-primary);
   font-size: var(--text-sub);
@@ -180,7 +180,9 @@
   letter-spacing: 0.04em;
   white-space: nowrap;
   transform: translate3d(-50%, 0, 0);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--env-desk-border) 22%, transparent);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--env-desk-border) 32%, transparent),
+    0 3px 8px -2px color-mix(in srgb, var(--env-desk-border) 28%, transparent);
   transition:
     transform var(--motion-press) var(--motion-easing),
     border-color var(--motion-press) var(--motion-easing),
@@ -189,10 +191,22 @@
     color var(--motion-transition) var(--motion-easing);
 }
 
+:global([data-theme='night']) .entryTag {
+  border-color: var(--slot-border);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--env-desk-border) 55%, transparent),
+    0 4px 10px -2px color-mix(in srgb, var(--env-desk-border) 48%, transparent);
+}
+
 .entryOverlayButton:hover .entryTag,
 .entryOverlayButton:focus-visible .entryTag {
   transform: translate3d(-50%, -1.5px, 0);
   border-color: var(--board-frame);
+}
+
+:global([data-theme='night']) .entryOverlayButton:hover .entryTag,
+:global([data-theme='night']) .entryOverlayButton:focus-visible .entryTag {
+  border-color: color-mix(in srgb, var(--text-muted) 45%, var(--slot-border));
 }
 
 .entryOverlayButton:hover .entryChevron,
