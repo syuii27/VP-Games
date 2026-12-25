@@ -98,7 +98,7 @@ export function MultiplayerEntryModal({
     if (submitting) return;
     const normalized = normalizeRoomCode(roomCodeInput);
     if (!normalized) {
-      setErrorMessage(`请输入 ${ROOM_CODE_LENGTH} 位有效房间码（不含 0/O/1/I/L）`);
+      setErrorMessage(`请输入 ${ROOM_CODE_LENGTH} 位房间码`);
       return;
     }
     setSubmitting(true);
@@ -151,7 +151,7 @@ export function MultiplayerEntryModal({
         tabIndex={-1}
       >
         <div className={modalStyles.cardHeader}>
-          <h2 className={modalStyles.cardTitle}>联机对战（2–8 人）</h2>
+          <h2 className={modalStyles.cardTitle}>联机房间</h2>
           <button
             type="button"
             className={modalStyles.closeButton}
@@ -163,142 +163,146 @@ export function MultiplayerEntryModal({
         </div>
 
         <div className={modalStyles.cardBody}>
-          <div className={mpStyles.segmentedControl} role="tablist" aria-label="选择联机方式">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'create'}
-              className={`${mpStyles.segmentOption} ${tab === 'create' ? mpStyles.segmentOptionActive : ''}`}
-              onClick={() => {
-                setTab('create');
-                setErrorMessage(null);
-              }}
-            >
-              创建房间
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'join'}
-              className={`${mpStyles.segmentOption} ${tab === 'join' ? mpStyles.segmentOptionActive : ''}`}
-              onClick={() => {
-                setTab('join');
-                setErrorMessage(null);
-              }}
-            >
-              加入房间
-            </button>
+          <div className={mpStyles.formStack}>
+            <div className={mpStyles.segmentedControl} role="tablist" aria-label="选择联机方式">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === 'create'}
+                className={`${mpStyles.segmentOption} ${tab === 'create' ? mpStyles.segmentOptionActive : ''}`}
+                onClick={() => {
+                  setTab('create');
+                  setErrorMessage(null);
+                }}
+              >
+                创建房间
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === 'join'}
+                className={`${mpStyles.segmentOption} ${tab === 'join' ? mpStyles.segmentOptionActive : ''}`}
+                onClick={() => {
+                  setTab('join');
+                  setErrorMessage(null);
+                }}
+              >
+                加入房间
+              </button>
+            </div>
+
+            <label className={mpStyles.fieldGroup}>
+              <span className={mpStyles.fieldLabel}>昵称</span>
+              <input
+                type="text"
+                className={mpStyles.textInput}
+                maxLength={NICKNAME_MAX_LENGTH}
+                value={nickname}
+                onChange={(e) => setNickname(e.target.value)}
+                placeholder="friberg"
+                autoComplete="nickname"
+              />
+            </label>
+
+            {tab === 'create' ? (
+              <>
+                <div className={mpStyles.fieldGroup}>
+                  <span className={mpStyles.fieldLabel}>每局时长</span>
+                  <div className={mpStyles.optionPills} role="group" aria-label="每局时长">
+                    {DURATION_OPTIONS.map((sec) => (
+                      <button
+                        key={sec}
+                        type="button"
+                        aria-pressed={roundDurationSec === sec}
+                        className={`${mpStyles.pillButton} ${roundDurationSec === sec ? mpStyles.pillButtonActive : ''}`}
+                        onClick={() => setRoundDurationSec(sec)}
+                      >
+                        {sec} 秒
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className={mpStyles.fieldGroup}>
+                  <span className={mpStyles.fieldLabel}>每轮局数</span>
+                  <div className={mpStyles.optionPills} role="group" aria-label="每轮局数">
+                    {ROUNDS_OPTIONS.map((count) => (
+                      <button
+                        key={count}
+                        type="button"
+                        aria-pressed={roundsTotal === count}
+                        className={`${mpStyles.pillButton} ${roundsTotal === count ? mpStyles.pillButtonActive : ''}`}
+                        onClick={() => setRoundsTotal(count)}
+                      >
+                        {count} 局
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {errorMessage && (
+                  <p className={mpStyles.inlineError} role="alert">
+                    {errorMessage}
+                  </p>
+                )}
+
+                <div className={mpStyles.formSubmit}>
+                  <button
+                    type="button"
+                    className={modalStyles.primaryButton}
+                    disabled={submitting}
+                    onClick={() => void handleCreate()}
+                  >
+                    {submitting ? '正在创建...' : '创建房间'}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <label className={mpStyles.fieldGroup}>
+                  <span className={mpStyles.fieldLabel}>房间码</span>
+                  <input
+                    type="text"
+                    className={`${mpStyles.textInput} ${mpStyles.codeInput}`}
+                    maxLength={8}
+                    value={roomCodeInput}
+                    onChange={(e) => {
+                      setRoomCodeInput(e.target.value.toUpperCase());
+                      setErrorMessage(null);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        void handleJoin();
+                      }
+                    }}
+                    placeholder="5 位房间码"
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="characters"
+                    spellCheck={false}
+                  />
+                </label>
+
+                {errorMessage && (
+                  <p className={mpStyles.inlineError} role="alert">
+                    {errorMessage}
+                  </p>
+                )}
+
+                <div className={mpStyles.formSubmit}>
+                  <button
+                    type="button"
+                    className={modalStyles.primaryButton}
+                    disabled={submitting}
+                    onClick={() => void handleJoin()}
+                  >
+                    {submitting ? '正在加入...' : '加入房间'}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
-
-          <label className={mpStyles.fieldGroup}>
-            <span className={mpStyles.fieldLabel}>昵称（可选，留空自动分配）</span>
-            <input
-              type="text"
-              className={mpStyles.textInput}
-              maxLength={NICKNAME_MAX_LENGTH}
-              value={nickname}
-              onChange={(e) => setNickname(e.target.value)}
-              placeholder="例如：老弗 / 小明"
-              autoComplete="nickname"
-            />
-          </label>
-
-          {tab === 'create' ? (
-            <>
-              <div className={mpStyles.fieldGroup}>
-                <span className={mpStyles.fieldLabel}>每小局时长</span>
-                <div className={mpStyles.optionPills} role="group" aria-label="每小局时长">
-                  {DURATION_OPTIONS.map((sec) => (
-                    <button
-                      key={sec}
-                      type="button"
-                      className={`${mpStyles.pillButton} ${roundDurationSec === sec ? mpStyles.pillButtonActive : ''}`}
-                      onClick={() => setRoundDurationSec(sec)}
-                    >
-                      {sec} 秒
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className={mpStyles.fieldGroup}>
-                <span className={mpStyles.fieldLabel}>每轮局数（提前锁冠即结束）</span>
-                <div className={mpStyles.optionPills} role="group" aria-label="每轮局数">
-                  {ROUNDS_OPTIONS.map((count) => (
-                    <button
-                      key={count}
-                      type="button"
-                      className={`${mpStyles.pillButton} ${roundsTotal === count ? mpStyles.pillButtonActive : ''}`}
-                      onClick={() => setRoundsTotal(count)}
-                    >
-                      {count} 局
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <p className={mpStyles.helperNote}>
-                同题抢先猜中即刻结算，不计入单人战绩与连胜。
-              </p>
-
-              {errorMessage && (
-                <p className={mpStyles.inlineError} role="alert">
-                  {errorMessage}
-                </p>
-              )}
-
-              <button
-                type="button"
-                className={modalStyles.primaryButton}
-                disabled={submitting}
-                onClick={() => void handleCreate()}
-              >
-                {submitting ? '正在创建...' : '创建并进入大厅'}
-              </button>
-            </>
-          ) : (
-            <>
-              <label className={mpStyles.fieldGroup}>
-                <span className={mpStyles.fieldLabel}>5 位房间码</span>
-                <input
-                  type="text"
-                  className={`${mpStyles.textInput} ${mpStyles.codeInput}`}
-                  maxLength={8}
-                  value={roomCodeInput}
-                  onChange={(e) => {
-                    setRoomCodeInput(e.target.value.toUpperCase());
-                    setErrorMessage(null);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      void handleJoin();
-                    }
-                  }}
-                  placeholder="输入 5 位房间码"
-                  autoComplete="off"
-                  autoCorrect="off"
-                  autoCapitalize="characters"
-                  spellCheck={false}
-                />
-              </label>
-
-              {errorMessage && (
-                <p className={mpStyles.inlineError} role="alert">
-                  {errorMessage}
-                </p>
-              )}
-
-              <button
-                type="button"
-                className={modalStyles.primaryButton}
-                disabled={submitting}
-                onClick={() => void handleJoin()}
-              >
-                {submitting ? '正在加入...' : '加入房间'}
-              </button>
-            </>
-          )}
         </div>
       </div>
     </div>

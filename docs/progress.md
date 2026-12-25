@@ -18,6 +18,7 @@
 - 升级 [src/app/router.ts](../src/app/router.ts)、[src/games/registry.ts](../src/games/registry.ts) 与 [src/app/App.tsx](../src/app/App.tsx) 支持 `/room/<code>` 原生路由：直达邀请链接时按 `GET /api/rooms/:code` 识别游戏并按需加载对应游戏块，绝不拉取 Three.js 与 3D 主页；游戏内建房或入房零卸载平滑切入房间路径。
 - 扩展 [src/games/cs-guess/ui/SearchBar.tsx](../src/games/cs-guess/ui/SearchBar.tsx) 复用既有搜索、消歧与软键盘适配能力，新增 `MultiplayerEntryModal.tsx`（创建房间可选 90s/120s 与 3/5/7 局、输入 5 位房间码加入与本地记住昵称）与 `MultiplayerRoom.tsx` / `MultiplayerRoom.module.css`（直达入房卡、等待大厅、1–8 号灰度可辨功能色徽记、服务端时钟校准静音倒计时、局内顶部单行紧凑对手战况带与可展开色块矩阵抽屉、迟到者脱敏观战与局间上桌、单局目标复盘与展开所猜选手明细、大局终局颁奖卡与同码再来一轮、柔和重连条与防窄屏溢出顶栏布局）。
 - 补充 `/room/<code>` 路由测试至 `tests/router.test.ts`，同步更新 [README.md](../README.md)，并通过 `npm run check` 与本地 `wrangler dev` 全链路验证（含 `/room/AB2CD` 静态回退与完整双人建房/鉴权/4001 顶替/防泄漏放弃/清盘）。
+- 根据实机视觉复核统一打磨单人与联机界面工艺：修正 1–8 号印章 `1px` 边框与数字光学居中（1–4 号与单人 `.winMark` 同款圆角方章、5–8 号虚线圆章），主 CTA 全部统一为单人反白暖墨色、选项选中态回归纸面棋盒实边（取消大面积蓝块），单局与大局结算复用单人编辑风 Hero + 扩散光环 + 扁平 2×2 档案板，精简表单冗余小字与昵称示例（`friberg`）并将联机规则归入统一 `RulesModal`，单人结算卡移除喧宾夺主的累计战绩条。
 
 ## 下一步
 

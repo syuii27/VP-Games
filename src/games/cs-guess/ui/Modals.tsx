@@ -129,7 +129,6 @@ interface SettlementModalProps {
   readonly guessCount: number;
   readonly rows: readonly GuessRow[];
   readonly targetSummary: TargetSummaryRow;
-  readonly stats: GameStats;
   readonly onRestart: () => void;
   readonly onExit: () => void;
   readonly onClose: () => void;
@@ -140,7 +139,6 @@ export function SettlementModal({
   guessCount,
   rows,
   targetSummary,
-  stats,
   onRestart,
   onExit,
   onClose,
@@ -155,8 +153,6 @@ export function SettlementModal({
   const heroMeta = targetSummary.isActive
     ? `${targetSummary.teamName} · ${targetSummary.role} · ${targetSummary.statusLabel}`
     : `${targetSummary.role} · 已退役`;
-
-  const winPercent = Math.round(getWinRate(stats) * 100);
 
   return (
     <ModalShell ariaLabel={kicker} onClose={onClose}>
@@ -222,25 +218,6 @@ export function SettlementModal({
           <dd className={styles.tabular}>{targetSummary.majorAppearances} 届</dd>
         </div>
       </dl>
-
-      <div className={styles.statStrip} aria-label="战绩概览">
-        <div className={styles.statCell}>
-          <span className={styles.statValue}>{stats.gamesPlayed}</span>
-          <span className={styles.statLabel}>总局数</span>
-        </div>
-        <div className={styles.statCell}>
-          <span className={styles.statValue}>{winPercent}%</span>
-          <span className={styles.statLabel}>胜率</span>
-        </div>
-        <div className={styles.statCell}>
-          <span className={styles.statValue}>{stats.currentStreak}</span>
-          <span className={styles.statLabel}>连胜</span>
-        </div>
-        <div className={styles.statCell}>
-          <span className={styles.statValue}>{stats.maxStreak}</span>
-          <span className={styles.statLabel}>最高</span>
-        </div>
-      </div>
 
       <div className={styles.actionStack}>
         <button type="button" className={styles.primaryButton} onClick={onRestart}>
@@ -350,7 +327,10 @@ export function RulesModal({
             Major 统计 2013 起 Valve 官方正赛，合并选手与教练经历（不含 RMR 与预选赛）。
           </li>
           <li>
-            中途重开或返主页不算输、保留连胜；用完 {maxGuesses} 次或看答案算输并清零连胜。
+            联机支持 2–8 人同题竞速，任一人猜中、全员出局或倒计时结束即统一揭晓答案。
+          </li>
+          <li>
+            联机每轮可选 3 / 5 / 7 局，领先优势超过剩余局数时提前锁冠；中途进房先观战，局间可加入下一局。
           </li>
         </ul>
 

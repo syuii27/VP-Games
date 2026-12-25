@@ -492,7 +492,6 @@ function CsGuessSoloGame({
             guessCount={round.guessIds.length}
             rows={round.rows}
             targetSummary={round.targetSummary}
-            stats={stats}
             onRestart={startFreshRound}
             onExit={onExit}
             onClose={() => openModalExclusive('none')}
