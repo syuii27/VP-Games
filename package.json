@@ -8,8 +8,10 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:worker": "wrangler dev",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "cf-typegen": "wrangler types worker/worker-configuration.d.ts",
+    "typecheck": "tsc --noEmit && npm run cf-typegen && tsc -p tsconfig.worker.json --noEmit",
     "validate:data": "vitest run tests/data",
     "test": "vitest run",
     "build": "vite build",
@@ -30,6 +32,7 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vitest": "^5.1.2",
+    "wrangler": "^4.177.0",
     "zod": "^4.6.7"
   }
 }

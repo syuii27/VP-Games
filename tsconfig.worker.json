@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true,
+    "types": ["./worker/worker-configuration.d.ts"]
+  },
+  "include": [
+    "worker/**/*.ts",
+    "worker/worker-configuration.d.ts",
+    "src/games/cs-guess/data/**/*.json",
+    "src/games/cs-guess/engine/**/*.ts",
+    "src/games/cs-guess/poolConfig.ts",
+    "src/games/cs-guess/schema.ts"
+  ]
+}

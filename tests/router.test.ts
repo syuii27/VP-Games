@@ -8,6 +8,13 @@ describe('history router', () => {
     expect(parseRoutePath('/unknown-game')).toEqual({ view: 'home' });
     expect(parseRoutePath('/cs-guess')).toEqual({ view: 'home' });
     expect(parseRoutePath('/friberg/extra')).toEqual({ view: 'home' });
+    expect(parseRoutePath('/__probe/extra')).toEqual({ view: 'home' });
+  });
+
+  it('maps the hidden diagnostics route to probe view', () => {
+    expect(parseRoutePath('/__probe')).toEqual({ view: 'probe' });
+    expect(parseRoutePath('/__PROBE/')).toEqual({ view: 'probe' });
+    expect(formatRoutePath({ view: 'probe' })).toBe('/__probe');
   });
 
   it('maps registered game slugs to game view', () => {

@@ -10,7 +10,8 @@
 - CSS Modules：Vite 内置，零额外依赖；颜色、时长与曲线只通过语义 CSS 变量引用。
 - Three.js（原生，锁定 minor 版本）：主页 3D 场景，各 minor 版本之间常有破坏性变更，升级需单独验证。
 - Vitest：引擎单测、名录校验与静态守卫，运行于 node 环境。
-- Zod：名录 schema 与 TS 类型的单一来源（`z.infer`），只在测试与校验中运行；应用代码只做 `import type`，Zod 不进运行时包。
+- Zod：名录 schema 与 TS 类型的单一来源（`z.infer`），只在测试与校验中运行；应用代码与 Worker 代码只做 `import type`，Zod 不进浏览器与 Worker 运行时包。
+- Wrangler：本地 Cloudflare Workers / Durable Objects 开发运行（`dev:worker`）与运行时类型生成（`cf-typegen`），仅作开发依赖。
 - npm 与 `package-lock.json`：Node.js 版本下限写在 `package.json` 的 `engines`，由 Vite 与 Vitest 共同决定（当前为 `22.12+`，根目录 `.nvmrc` 指定 `22`）。
 
 ## 目录
@@ -19,13 +20,15 @@
 - `src/app/`：入口、原生 History 视图切换、页签标题同步、游戏加载错误边界与主页和游戏之间的过渡及焦点编排。
 - `src/styles/`：`tokens.ts`（语义 Token、动效与灯光的单一来源）、`theme.ts`（昼夜状态管理、持久化与订阅）、`motion.ts`（减少动效订阅）与全局样式。
 - `src/playroom/`：主页 Three.js 场景，包括程序化几何、灯光、拾取、入口物件与占位物件。
+- `src/probe/`：联机前置网络基线探测页面（按 `/__probe` 隐藏路径动态拆包加载，不进主页与游戏主包，完成实测演进后移除）。
 - `src/games/registry.ts`：游戏登记表。
 - `src/games/cs-guess/`：`engine/`（纯逻辑）、`data/`（名录 JSON）、`schema.ts`（Zod schema 与导出类型）、`poolConfig.ts`（5 层筛选可调参数）、`storage.ts`（本地存储与会话内存降级适配）、`ui/`（2D 纸面界面）。
+- `worker/`：Cloudflare Workers 入口（`index.ts`）、通用房间 SQLite Durable Object（`room-do.ts` 导出 `GameRoom`）、服务端共享协议配置与只读名录索引；使用独立 `tsconfig.worker.json` 与浏览器 DOM 类型隔离，由 `wrangler types` 生成的 `worker/worker-configuration.d.ts` 归入 `.gitignore`。
 - `tests/`：Vitest 测试；`tests/data/` 为名录校验，`validate:data` 即运行 `vitest run tests/data`，不另设校验脚本。
 - `tools/cs-guess-sync/`：离线名录同步工具与种子配置，从 Liquipedia MediaWiki API 限速拉取并生成 `src/games/cs-guess/data/`（不进入前端运行时打包，API 原始响应缓存于 `tmp/liquipedia-cache/`）。
 - `public/`：存放不经打包的静态部署文件（当前为 `_headers`，配置 `/assets/*` 长缓存）。
-- `.github/workflows/ci.yml`、`.nvmrc`、`wrangler.jsonc`：CI 检查工作流、Node 22 版本锁定与 Cloudflare Workers Static Assets 部署配置。
-- `.gitignore` 需忽略 `node_modules/`、`dist/`、`coverage/`。
+- `.github/workflows/ci.yml`、`.nvmrc`、`wrangler.jsonc`、`tsconfig.worker.json`：CI 检查工作流、Node 22 版本锁定、Cloudflare Workers Static Assets 与 Durable Objects 部署配置及 Worker 类型检查配置。
+- `.gitignore` 需忽略 `node_modules/`、`dist/`、`coverage/`、`.wrangler/` 与 `worker/worker-configuration.d.ts`。
 
 ## 依赖方向与契约
 
@@ -56,8 +59,8 @@
 ## 静态部署与路由
 
 - Vite 设置 `base: '/'`，面向独立根路径或独立子域名及支持 SPA 回退的静态托管（当前为 Cloudflare Workers Static Assets，配置见根目录 `wrangler.jsonc`）部署，确保多级路径下静态资源寻址正确。
-- `wrangler.jsonc` 显式关闭默认 `workers_dev` 与 `preview_urls` 公开地址且不声明 `routes`，自定义域由 Cloudflare 控制台独立管理；`public/_headers` 为带内容 hash 的 `/assets/*` 产物设置 `Cache-Control: public, max-age=31536000, immutable` 长缓存。
-- 视图用原生 History API 切换（不引入 `react-router`）：`/` 为主页，`/<slug>`（如 `/friberg`）为游戏，未知路径归一化回主页；刷新后停留在当前视图。后续房间码可沿用 `/room/<code>`，阶段一不实现。
+- `wrangler.jsonc` 显式关闭默认 `workers_dev` 与 `preview_urls` 公开地址且不声明 `routes`，自定义域由 Cloudflare 控制台独立管理；`assets.run_worker_first` 仅拦截 `["/api/*", "/ws/*"]` 交由 Worker 与 `GameRoom`（SQLite Durable Object）处理，其余页面路由与带内容 hash 的 `/assets/*` 仍由 Static Assets 直接响应并命中 `public/_headers` 长缓存，不消耗 Worker 请求配额。本地开发通过 Vite `server.proxy` 将 `/api` 与 `/ws` 转发至 `wrangler dev`。
+- 视图用原生 History API 切换（不引入 `react-router`）：`/` 为主页，`/<slug>`（如 `/friberg`）为游戏，`/__probe` 为临时联机探测诊断页，未知路径归一化回主页；刷新后停留在当前视图。后续房间码沿用 `/room/<code>`。
 - 名录 JSON 通过静态 `import` 打包（文件名带内容 hash），不放 `public/` 运行时 fetch。
 
 ## 拆包

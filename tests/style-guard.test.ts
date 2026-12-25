@@ -107,4 +107,29 @@ describe('style and architecture static guards', () => {
 
     expect(violations).toEqual([]);
   });
+
+  it('keeps worker modules free of zod, React, and browser DOM globals', () => {
+    const workerDir = resolve(process.cwd(), 'worker');
+    const violations: string[] = [];
+    const forbidden = [
+      { label: 'zod import', pattern: /from\s+['"]zod['"]/ },
+      { label: 'react import', pattern: /from\s+['"]react/ },
+      { label: 'window/document/localStorage', pattern: /\b(?:window|document|localStorage)\b/ },
+    ];
+
+    for (const filePath of walkFiles(workerDir)) {
+      if (!filePath.endsWith('.ts') || filePath.endsWith('.d.ts')) {
+        continue;
+      }
+      const rel = relative(workerDir, filePath).replaceAll('\\', '/');
+      const content = readFileSync(filePath, 'utf8');
+      for (const rule of forbidden) {
+        if (rule.pattern.test(content)) {
+          violations.push(`${rel}: forbidden ${rule.label}`);
+        }
+      }
+    }
+
+    expect(violations).toEqual([]);
+  });
 });

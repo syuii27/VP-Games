@@ -4,6 +4,7 @@ node_modules/
 dist/
 coverage/
 .wrangler/
+worker/worker-configuration.d.ts
 
 # Credentials and local environment
 .env
