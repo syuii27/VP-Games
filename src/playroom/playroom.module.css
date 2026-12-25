@@ -157,81 +157,110 @@
   outline-offset: 4px;
 }
 
-/* Subpixel anchor wrapper moves cleanly with GPU transform; inner pill handles hover/press. */
-.entryTagAnchor {
+/* Frameless bottom gallery footer mirroring top-left VP chrome over the clean lower wall */
+.bottomBar {
   position: absolute;
-  top: 0;
+  right: 0;
+  bottom: 0;
   left: 0;
-  pointer-events: auto;
-  will-change: transform;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    4px
+    max(16px, env(safe-area-inset-right, 16px))
+    max(16px, env(safe-area-inset-bottom, 16px))
+    max(16px, env(safe-area-inset-left, 16px));
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity var(--motion-transition) var(--motion-easing);
 }
 
-/* Quiet frameless typographic label matching top-left VP chrome — lets the 3D notebook own the desk */
-.entryTag {
+.bottomBarHidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bottomBarHidden .bottomEntryButton {
+  pointer-events: none;
+}
+
+.bottomList {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  height: 28px;
-  padding: 0 4px;
+  gap: 14px;
+}
+
+.bottomDivider {
+  width: 1px;
+  height: 12px;
+  background-color: color-mix(in srgb, var(--text-muted) 45%, transparent);
+  flex: 0 0 auto;
+}
+
+.bottomEntryButton {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 40px;
+  padding: 0 10px;
   border: 0;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--text-primary);
   font-size: var(--text-body);
   font-weight: 600;
   line-height: 1;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   white-space: nowrap;
-  transform: translate3d(-50%, 0, 0);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   transition:
     transform var(--motion-press) var(--motion-easing),
     color var(--motion-transition) var(--motion-easing);
 }
 
-:global([data-theme='night']) .entryTag {
-  text-shadow: 0 1px 6px color-mix(in srgb, var(--env-desk-border) 70%, transparent);
-}
-
-.entryOverlayButton:focus-visible .entryTag {
-  transform: translate3d(-50%, -1.5px, 0);
-}
-
-.entryOverlayButton:focus-visible .entryChevron {
-  color: var(--text-primary);
-  transform: translateX(2px);
+.bottomEntryButton:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  transform: translateY(-1px);
 }
 
 @media (hover: hover) {
-  .entryOverlayButton:hover .entryTag {
-    transform: translate3d(-50%, -1.5px, 0);
-  }
-
-  .entryOverlayButton:hover .entryChevron {
-    color: var(--text-primary);
-    transform: translateX(2px);
+  .bottomEntryButton[data-active='true'] {
+    transform: translateY(-1px);
   }
 }
 
-.entryOverlayButton:active .entryTag {
-  transform: translate3d(-50%, 1px, 0);
+.bottomEntryButton:active {
+  transform: translateY(1px);
 }
 
-.entryLabel {
+.bottomEntryLabel {
   display: inline-flex;
   align-items: center;
   line-height: 1;
   color: var(--text-primary);
 }
 
-.entryChevron {
+.bottomEntryChevron {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: color-mix(in srgb, var(--text-primary) 58%, transparent);
+  color: color-mix(in srgb, var(--text-primary) 54%, transparent);
   flex: 0 0 auto;
   transition:
     color var(--motion-press) var(--motion-easing),
     transform var(--motion-press) var(--motion-easing);
+}
+
+.bottomEntryButton[data-active='true'] .bottomEntryChevron {
+  color: var(--text-primary);
+  transform: translateX(2px);
 }
 
 /* Static 2D same-palette fallback starts below the unified topBar so scroll never overlaps controls. */
@@ -455,6 +484,14 @@
 @media (min-width: 720px) {
   .topBar {
     padding: 16px 20px 8px 28px;
+  }
+
+  .bottomBar {
+    padding: 4px 28px 14px;
+  }
+
+  .bottomEntryButton {
+    font-size: var(--text-lead);
   }
 
   .brandCode {

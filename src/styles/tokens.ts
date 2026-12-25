@@ -150,8 +150,8 @@ export const LIGHT_PRESETS: Readonly<Record<ThemeMode, LightPreset>> = {
   night: {
     key: {
       kind: 'spot',
-      position: [1.1, 1.18, -0.37],
-      target: [0.06, 0.08, 0.58],
+      position: [1.06, 1.24, -0.34],
+      target: [0.32, 0.04, 0.38],
       color: NIGHT_TOKENS['env-light-key'],
       intensity: 2.2,
     },

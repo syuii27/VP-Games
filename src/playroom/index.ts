@@ -43,16 +43,17 @@ interface OverlayBinding {
   readonly entry: GameRegistryEntry;
   readonly rig: PlayroomEntryRig;
   readonly button: HTMLButtonElement;
-  readonly tagAnchor: HTMLSpanElement;
-  hovered: boolean;
-  focused: boolean;
-  pressed: boolean;
+  readonly footerButton: HTMLButtonElement;
+  overlayHovered: boolean;
+  overlayFocused: boolean;
+  overlayPressed: boolean;
+  footerHovered: boolean;
+  footerFocused: boolean;
+  footerPressed: boolean;
   lastLeft: number;
   lastTop: number;
   lastWidth: number;
   lastHeight: number;
-  lastTagRelX: number;
-  lastTagRelY: number;
 }
 
 interface CameraTransition {
@@ -155,14 +156,11 @@ interface ProjectedOverlay {
   readonly top: number;
   readonly boxW: number;
   readonly boxH: number;
-  readonly tagRelX: number;
-  readonly tagRelY: number;
 }
 
 /**
- * Projects fixed local-space notebook corners and a single fixed desk anchor
- * using continuous subpixel coordinates so pointer micro-tilt never induces
- * integer pixel snapping or AABB oscillation on the label pill.
+ * Projects fixed local-space notebook corners using continuous subpixel coordinates
+ * so pointer micro-tilt never induces integer pixel snapping on the 3D hitbox button.
  */
 function projectRigOverlaySubpixel(
   rig: PlayroomEntryRig,
@@ -188,11 +186,7 @@ function projectRigOverlaySubpixel(
     if (sy > maxY) maxY = sy;
   }
 
-  POINT_TEMP.copy(rig.labelAnchorLocal).applyMatrix4(matrix).project(camera);
-  const anchorX = (POINT_TEMP.x * 0.5 + 0.5) * width;
-  const anchorY = (-POINT_TEMP.y * 0.5 + 0.5) * height;
-
-  if (!Number.isFinite(minX) || !Number.isFinite(anchorX)) {
+  if (!Number.isFinite(minX)) {
     return null;
   }
 
@@ -205,18 +199,13 @@ function projectRigOverlaySubpixel(
   const clampedW = Math.min(rawW, Math.max(MIN_OVERLAY_TOUCH_PX, width - 16));
   const clampedH = Math.min(rawH, Math.max(MIN_OVERLAY_TOUCH_PX, height - 16));
   const left = THREE.MathUtils.clamp(rawLeft, 8, Math.max(8, width - clampedW - 8));
-  const top = THREE.MathUtils.clamp(rawTop, 8, Math.max(8, height - clampedH - 36));
-
-  const clampedAnchorX = THREE.MathUtils.clamp(anchorX, 44, Math.max(44, width - 44));
-  const clampedAnchorY = THREE.MathUtils.clamp(anchorY + 6, 16, Math.max(16, height - 38));
+  const top = THREE.MathUtils.clamp(rawTop, 8, Math.max(8, height - clampedH - 48));
 
   return {
     left,
     top,
     boxW: clampedW,
     boxH: clampedH,
-    tagRelX: clampedAnchorX - left,
-    tagRelY: clampedAnchorY - top,
   };
 }
 
@@ -245,6 +234,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   let canvasLayerEl: HTMLDivElement | null = null;
   let grainLayerEl: HTMLDivElement | null = null;
   let overlayLayerEl: HTMLDivElement | null = null;
+  let bottomBarEl: HTMLElement | null = null;
   let setOverlayVisibleHandler: ((visible: boolean) => void) | null = null;
   let isFocusedEntryHandler: (() => boolean) | null = null;
   let disposed = false;
@@ -262,6 +252,10 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     if (overlayLayerEl) {
       overlayLayerEl.inert = true;
       overlayLayerEl.setAttribute('aria-hidden', 'true');
+    }
+    if (bottomBarEl) {
+      bottomBarEl.inert = true;
+      bottomBarEl.setAttribute('aria-hidden', 'true');
     }
     setOverlayVisibleHandler?.(false);
     if (fallbackEl) {
@@ -287,6 +281,10 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     if (overlayLayerEl) {
       overlayLayerEl.inert = false;
       overlayLayerEl.removeAttribute('aria-hidden');
+    }
+    if (bottomBarEl) {
+      bottomBarEl.inert = false;
+      bottomBarEl.removeAttribute('aria-hidden');
     }
     setOverlayVisibleHandler?.(!(isFocusedEntryHandler?.() ?? false));
     stage.dataset.playroomMode = 'webgl';
@@ -357,9 +355,18 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
   overlayLayer.setAttribute('aria-label', '桌面游戏入口');
   overlayLayerEl = overlayLayer;
 
+  const bottomBar = document.createElement('nav');
+  bottomBar.className = cls(styles.bottomBar);
+  bottomBar.setAttribute('aria-label', '游戏目录');
+  const bottomList = document.createElement('div');
+  bottomList.className = cls(styles.bottomList);
+  bottomBar.appendChild(bottomList);
+  bottomBarEl = bottomBar;
+
   stage.insertBefore(canvasLayer, topBar);
   stage.insertBefore(grainLayer, topBar);
   stage.appendChild(overlayLayer);
+  stage.appendChild(bottomBar);
   stage.dataset.playroomMode = 'webgl';
 
   let viewportWidth = Math.max(1, stage.clientWidth || window.innerWidth || 375);
@@ -416,13 +423,13 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
 
   const setOverlayVisible = (visible: boolean): void => {
     const hiddenCls = styles.overlayLayerHidden;
-    if (!hiddenCls) {
-      return;
-    }
+    const footerHiddenCls = styles.bottomBarHidden;
     if (visible && !contextLost) {
-      overlayLayer.classList.remove(hiddenCls);
+      if (hiddenCls) overlayLayer.classList.remove(hiddenCls);
+      if (footerHiddenCls) bottomBar.classList.remove(footerHiddenCls);
     } else {
-      overlayLayer.classList.add(hiddenCls);
+      if (hiddenCls) overlayLayer.classList.add(hiddenCls);
+      if (footerHiddenCls) bottomBar.classList.add(footerHiddenCls);
     }
   };
   setOverlayVisibleHandler = setOverlayVisible;
@@ -443,10 +450,11 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     }
   };
 
-  // Build transparent DOM overlay buttons synced to each registered 3D entry rig.
+  // Build transparent 3D hitbox buttons + symmetric frameless gallery footer entries.
   const overlayBindings: OverlayBinding[] = [];
   const overlayByEntryId = new Map<string, OverlayBinding>();
 
+  let footerIndex = 0;
   for (const entry of entries) {
     const rig = built.entries.get(entry.entryId);
     if (!rig) {
@@ -458,45 +466,67 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     button.className = cls(styles.entryOverlayButton);
     button.dataset.entryId = entry.entryId;
     button.setAttribute('aria-label', `进入游戏：${entry.name}`);
+    overlayLayer.appendChild(button);
 
-    const tagAnchor = document.createElement('span');
-    tagAnchor.className = cls(styles.entryTagAnchor);
-    tagAnchor.setAttribute('aria-hidden', 'true');
+    if (footerIndex > 0) {
+      const divider = document.createElement('span');
+      divider.className = cls(styles.bottomDivider);
+      divider.setAttribute('aria-hidden', 'true');
+      bottomList.appendChild(divider);
+    }
+    footerIndex += 1;
 
-    const tag = document.createElement('span');
-    tag.className = cls(styles.entryTag);
+    const footerButton = document.createElement('button');
+    footerButton.type = 'button';
+    footerButton.className = cls(styles.bottomEntryButton);
+    footerButton.dataset.footerEntryId = entry.entryId;
+    footerButton.setAttribute('aria-label', `进入游戏：${entry.name}`);
 
     const label = document.createElement('span');
-    label.className = cls(styles.entryLabel);
+    label.className = cls(styles.bottomEntryLabel);
     label.textContent = entry.name;
 
     const chevron = document.createElement('span');
-    chevron.className = cls(styles.entryChevron);
+    chevron.className = cls(styles.bottomEntryChevron);
+    chevron.setAttribute('aria-hidden', 'true');
     chevron.innerHTML = renderChevronRightSvg();
 
-    tag.append(label, chevron);
-    tagAnchor.appendChild(tag);
-    button.appendChild(tagAnchor);
-    overlayLayer.appendChild(button);
+    footerButton.append(label, chevron);
+    bottomList.appendChild(footerButton);
 
     const binding: OverlayBinding = {
       entry,
       rig,
       button,
-      tagAnchor,
-      hovered: false,
-      focused: false,
-      pressed: false,
+      footerButton,
+      overlayHovered: false,
+      overlayFocused: false,
+      overlayPressed: false,
+      footerHovered: false,
+      footerFocused: false,
+      footerPressed: false,
       lastLeft: Number.NaN,
       lastTop: Number.NaN,
       lastWidth: Number.NaN,
       lastHeight: Number.NaN,
-      lastTagRelX: Number.NaN,
-      lastTagRelY: Number.NaN,
     };
     overlayBindings.push(binding);
     overlayByEntryId.set(entry.entryId, binding);
   }
+
+  const syncFooterActiveAttr = (binding: OverlayBinding): void => {
+    const active =
+      !focusedEntryId &&
+      (binding.overlayHovered ||
+        binding.overlayFocused ||
+        binding.footerHovered ||
+        binding.footerFocused);
+    if (active) {
+      binding.footerButton.dataset.active = 'true';
+    } else {
+      delete binding.footerButton.dataset.active;
+    }
+  };
 
   const syncOverlayBoxes = (): void => {
     camera.updateMatrixWorld();
@@ -513,17 +543,12 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
       const moved =
         Number.isNaN(binding.lastLeft) ||
         Math.abs(box.left - binding.lastLeft) > 0.004 ||
-        Math.abs(box.top - binding.lastTop) > 0.004 ||
-        Math.abs(box.tagRelX - binding.lastTagRelX) > 0.004 ||
-        Math.abs(box.tagRelY - binding.lastTagRelY) > 0.004;
+        Math.abs(box.top - binding.lastTop) > 0.004;
 
       if (moved) {
         binding.lastLeft = box.left;
         binding.lastTop = box.top;
-        binding.lastTagRelX = box.tagRelX;
-        binding.lastTagRelY = box.tagRelY;
         binding.button.style.transform = `translate3d(${box.left.toFixed(3)}px, ${box.top.toFixed(3)}px, 0)`;
-        binding.tagAnchor.style.transform = `translate3d(${box.tagRelX.toFixed(3)}px, ${box.tagRelY.toFixed(3)}px, 0)`;
       }
       if (
         Number.isNaN(binding.lastWidth) ||
@@ -735,8 +760,14 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     // so hovering/sinking stays at full frame rate with zero shadow-map rebuilds.
     for (const binding of overlayBindings) {
       const { rig } = binding;
-      const targetHover = focusedEntryId ? 0 : binding.hovered || binding.focused ? 1 : 0;
-      const targetPress = focusedEntryId ? 0 : binding.pressed ? 1 : 0;
+      const isHoveredOrFocused =
+        binding.overlayHovered ||
+        binding.overlayFocused ||
+        binding.footerHovered ||
+        binding.footerFocused;
+      const isPressed = binding.overlayPressed || binding.footerPressed;
+      const targetHover = focusedEntryId ? 0 : isHoveredOrFocused ? 1 : 0;
+      const targetPress = focusedEntryId ? 0 : isPressed ? 1 : 0;
 
       if (snap) {
         rig.hoverAmount = targetHover;
@@ -916,98 +947,122 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     }
   };
 
-  // Wire transparent DOM overlay button interactions.
+  // Wire bidirectional interactions for both the transparent 3D hitbox and bottom gallery footer.
   const overlayCleanups: Array<() => void> = [];
   for (const binding of overlayBindings) {
-    const { button, entry } = binding;
-    let downX = 0;
-    let downY = 0;
-    let suppressNextClick = false;
+    const { button, footerButton, entry } = binding;
 
-    const onPointerEnter = (e: PointerEvent): void => {
-      if (e.pointerType === 'mouse') {
-        binding.hovered = true;
+    const bindInteractiveTarget = (
+      target: HTMLButtonElement,
+      kind: 'overlay' | 'footer',
+    ): void => {
+      let downX = 0;
+      let downY = 0;
+      let suppressNextClick = false;
+
+      const setHovered = (v: boolean): void => {
+        if (kind === 'overlay') binding.overlayHovered = v;
+        else binding.footerHovered = v;
+        syncFooterActiveAttr(binding);
+      };
+      const setFocused = (v: boolean): void => {
+        if (kind === 'overlay') binding.overlayFocused = v;
+        else binding.footerFocused = v;
+        syncFooterActiveAttr(binding);
+      };
+      const setPressed = (v: boolean): void => {
+        if (kind === 'overlay') binding.overlayPressed = v;
+        else binding.footerPressed = v;
+      };
+
+      const onPointerEnter = (e: PointerEvent): void => {
+        if (e.pointerType === 'mouse') {
+          setHovered(true);
+          scheduleFrame();
+        }
+      };
+      const onPointerLeave = (): void => {
+        setHovered(false);
+        setPressed(false);
         scheduleFrame();
-      }
-    };
-    const onPointerLeave = (): void => {
-      binding.hovered = false;
-      binding.pressed = false;
-      scheduleFrame();
-    };
-    const onPointerDown = (e: PointerEvent): void => {
-      if (e.pointerType === 'mouse' && e.button !== 0) {
-        return;
-      }
-      downX = e.clientX;
-      downY = e.clientY;
-      suppressNextClick = false;
-      binding.pressed = true;
-      scheduleFrame();
-    };
-    const onPointerUp = (e: PointerEvent): void => {
-      if (e.pointerType === 'mouse' && e.button !== 0) {
-        return;
-      }
-      const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
-      if (moved > TAP_DRAG_THRESHOLD_PX) {
-        suppressNextClick = true;
-      }
-      binding.pressed = false;
-      scheduleFrame();
-    };
-    const onPointerCancel = (): void => {
-      binding.pressed = false;
-      scheduleFrame();
-    };
-    const onFocus = (): void => {
-      let focusVisible = false;
-      try {
-        focusVisible = button.matches(':focus-visible');
-      } catch {
-        focusVisible = false;
-      }
-      binding.focused = focusVisible;
-      if (focusVisible) {
-        scheduleFrame();
-      }
-    };
-    const onBlur = (): void => {
-      binding.focused = false;
-      binding.pressed = false;
-      scheduleFrame();
-    };
-    const onClick = (e: MouseEvent): void => {
-      if (e.detail !== 0 && suppressNextClick) {
+      };
+      const onPointerDown = (e: PointerEvent): void => {
+        if (e.pointerType === 'mouse' && e.button !== 0) {
+          return;
+        }
+        downX = e.clientX;
+        downY = e.clientY;
         suppressNextClick = false;
-        e.preventDefault();
-        return;
-      }
-      suppressNextClick = false;
-      if (!focusedEntryId) {
-        onEnter(entry.id);
-      }
+        setPressed(true);
+        scheduleFrame();
+      };
+      const onPointerUp = (e: PointerEvent): void => {
+        if (e.pointerType === 'mouse' && e.button !== 0) {
+          return;
+        }
+        const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+        if (moved > TAP_DRAG_THRESHOLD_PX) {
+          suppressNextClick = true;
+        }
+        setPressed(false);
+        scheduleFrame();
+      };
+      const onPointerCancel = (): void => {
+        setPressed(false);
+        scheduleFrame();
+      };
+      const onFocus = (): void => {
+        let focusVisible = false;
+        try {
+          focusVisible = target.matches(':focus-visible');
+        } catch {
+          focusVisible = false;
+        }
+        setFocused(focusVisible);
+        if (focusVisible) {
+          scheduleFrame();
+        }
+      };
+      const onBlur = (): void => {
+        setFocused(false);
+        setPressed(false);
+        scheduleFrame();
+      };
+      const onClick = (e: MouseEvent): void => {
+        if (e.detail !== 0 && suppressNextClick) {
+          suppressNextClick = false;
+          e.preventDefault();
+          return;
+        }
+        suppressNextClick = false;
+        if (!focusedEntryId) {
+          onEnter(entry.id);
+        }
+      };
+
+      target.addEventListener('pointerenter', onPointerEnter);
+      target.addEventListener('pointerleave', onPointerLeave);
+      target.addEventListener('pointerdown', onPointerDown);
+      target.addEventListener('pointerup', onPointerUp);
+      target.addEventListener('pointercancel', onPointerCancel);
+      target.addEventListener('focus', onFocus);
+      target.addEventListener('blur', onBlur);
+      target.addEventListener('click', onClick);
+
+      overlayCleanups.push(() => {
+        target.removeEventListener('pointerenter', onPointerEnter);
+        target.removeEventListener('pointerleave', onPointerLeave);
+        target.removeEventListener('pointerdown', onPointerDown);
+        target.removeEventListener('pointerup', onPointerUp);
+        target.removeEventListener('pointercancel', onPointerCancel);
+        target.removeEventListener('focus', onFocus);
+        target.removeEventListener('blur', onBlur);
+        target.removeEventListener('click', onClick);
+      });
     };
 
-    button.addEventListener('pointerenter', onPointerEnter);
-    button.addEventListener('pointerleave', onPointerLeave);
-    button.addEventListener('pointerdown', onPointerDown);
-    button.addEventListener('pointerup', onPointerUp);
-    button.addEventListener('pointercancel', onPointerCancel);
-    button.addEventListener('focus', onFocus);
-    button.addEventListener('blur', onBlur);
-    button.addEventListener('click', onClick);
-
-    overlayCleanups.push(() => {
-      button.removeEventListener('pointerenter', onPointerEnter);
-      button.removeEventListener('pointerleave', onPointerLeave);
-      button.removeEventListener('pointerdown', onPointerDown);
-      button.removeEventListener('pointerup', onPointerUp);
-      button.removeEventListener('pointercancel', onPointerCancel);
-      button.removeEventListener('focus', onFocus);
-      button.removeEventListener('blur', onBlur);
-      button.removeEventListener('click', onClick);
-    });
+    bindInteractiveTarget(button, 'overlay');
+    bindInteractiveTarget(footerButton, 'footer');
   }
 
   // Raycast helper for canvas picking (hover cursor, prop press/release, backup entry hit).
@@ -1086,7 +1141,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
 
   const clearCanvasDownHit = (): void => {
     if (canvasDownHit?.kind === 'entry') {
-      canvasDownHit.binding.pressed = false;
+      canvasDownHit.binding.overlayPressed = false;
     } else if (canvasDownHit?.kind === 'placeholder') {
       canvasDownHit.rig.pressed = false;
     }
@@ -1101,9 +1156,13 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     hoveredPlaceholder = null;
     renderer.domElement.style.cursor = 'default';
     for (const binding of overlayBindings) {
-      binding.hovered = false;
-      binding.focused = false;
-      binding.pressed = false;
+      binding.overlayHovered = false;
+      binding.overlayFocused = false;
+      binding.overlayPressed = false;
+      binding.footerHovered = false;
+      binding.footerFocused = false;
+      binding.footerPressed = false;
+      syncFooterActiveAttr(binding);
     }
     for (const prop of built.placeholders) {
       prop.hovered = false;
@@ -1210,7 +1269,7 @@ export function mountPlayroom(options: PlayroomMountOptions): PlayroomController
     }
     canvasDownHit = pickAtClientPoint(e.clientX, e.clientY);
     if (canvasDownHit?.kind === 'entry') {
-      canvasDownHit.binding.pressed = true;
+      canvasDownHit.binding.overlayPressed = true;
       scheduleFrame();
     } else if (canvasDownHit?.kind === 'placeholder') {
       canvasDownHit.rig.pressed = true;

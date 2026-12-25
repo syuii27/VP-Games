@@ -15,7 +15,7 @@ export interface MicroTiltInput {
 
 const BASE_FOV_DEG = 29;
 const CORE_MIN_WIDTH = 4.85;
-const CORE_MIN_HEIGHT = 5.45;
+const CORE_MIN_HEIGHT = 6.3;
 const MAX_TILT_AZIMUTH_RAD = THREE.MathUtils.degToRad(1.65);
 const MAX_TILT_PITCH_RAD = THREE.MathUtils.degToRad(0.85);
 
@@ -46,10 +46,11 @@ export function computeRestingCameraPose(width: number, height: number): CameraP
   const azimuthRad = THREE.MathUtils.degToRad(THREE.MathUtils.lerp(7.5, 10.5, landscapeBlend));
   const elevationRad = THREE.MathUtils.degToRad(THREE.MathUtils.lerp(24.5, 20.5, landscapeBlend));
 
-  // Shift look target smoothly from portrait (1.42) to desktop (1.22) without threshold jumps.
+  // Shift look target smoothly from portrait (1.32) to desktop (1.02) so the shortened
+  // oak desk front edge and bottom backdrop footer frame cleanly across every aspect ratio.
   const targetY = THREE.MathUtils.lerp(
-    1.42,
-    1.22,
+    1.32,
+    1.02,
     THREE.MathUtils.smoothstep(landscapeBlend, 0, 1),
   );
   const targetZ = THREE.MathUtils.lerp(-0.42, -0.35, landscapeBlend);

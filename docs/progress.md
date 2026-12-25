@@ -13,6 +13,7 @@
 
 ## 最近完成
 
+- 优化 3D 书桌主页构图、物理光照与入口形态：将 [src/playroom/sceneBuilder.ts](../src/playroom/sceneBuilder.ts) 桌面纵深由 `9.0` 收短至 `4.1` 并采用 4 段圆角前缘与内缩胡桃木桌裙，拆出桌下无投影墙面配轻线性影带，同步微调 [src/playroom/cameraFraming.ts](../src/playroom/cameraFraming.ts) 让竖屏与横屏均完整呈现桌沿与下方留白；移除书本下悬浮文字，在 [src/playroom/index.ts](../src/playroom/index.ts) 与 [src/playroom/playroom.module.css](../src/playroom/playroom.module.css) 落地与顶栏 `VP` 对称的无框底部画册页脚并与 3D 手账本双向同步悬停/聚焦联动；在 [src/styles/tokens.ts](../src/styles/tokens.ts) 与 [src/playroom/sceneBuilder.ts](../src/playroom/sceneBuilder.ts) 校准夜间台灯 `65°` 广角平方反比聚光与灯下补光、平贴铅笔并收紧阴影 `normalBias`，同步替换 `docs/images/preview-home-day.png` 与 `docs/images/preview-home-night.png`。
 - 收紧「弗一把」L1 名录正交规则并重生成 `singapore-2026` 名录（230 -> 225 人）：在 [poolConfig.ts](../src/games/cs-guess/poolConfig.ts)、[pool.ts](../src/games/cs-guess/engine/pool.ts) 与 [sync.mjs](../tools/cs-guess-sync/sync.mjs) 中为 L1a 补齐全生涯至少 1 次选手 Major 参赛底线（移出 0 场新人 `gtw` 并自然跳过无条目青训），将 L1c 下放/外租缓冲对齐至 L1 共用的近 `K` 届（默认 4 届）实际 16 强窗口（精准移出 `HEN1`、`nawwk`、`exit`、`ztr`，保留 `nota`、`ICY`、`n1ssim`），同步更新规格文档与单元测试守卫。
 
 ## 下一步

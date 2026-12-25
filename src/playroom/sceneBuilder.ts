@@ -14,8 +14,6 @@ export interface PlayroomEntryRig {
   readonly pickTargets: readonly THREE.Object3D[];
   /** Fixed local-space resting bounding corners prevent AABB wobble during hover lift. */
   readonly localBoundsCorners: readonly THREE.Vector3[];
-  /** Fixed local-space anchor directly beneath the ribbon for subpixel label tracking. */
-  readonly labelAnchorLocal: THREE.Vector3;
   readonly focusTarget: THREE.Vector3;
   readonly focusCameraOffset: THREE.Vector3;
   readonly baseShadowScaleX: number;
@@ -198,7 +196,7 @@ function buildWallAndArchedWindow(
   wallGroup.name = 'architecture-wall';
 
   const wallWidth = 28;
-  const wallBottom = -3.8;
+  const wallBottom = 0;
   const wallTop = 12.0;
   const wallDepth = 0.56;
   const wallFrontZ = -2.2;
@@ -240,6 +238,23 @@ function buildWallAndArchedWindow(
   wallMesh.castShadow = true;
   wallMesh.receiveShadow = true;
   wallGroup.add(wallMesh);
+
+  // Separate lower wall below desk height (y <= 0) keeps the same matte lighting as the
+  // upper wall while preventing tabletop props from casting ghost shadows through the desk slab.
+  const lowerWallGeo = geos.track(new THREE.PlaneGeometry(wallWidth, 12));
+  const lowerWallMesh = new THREE.Mesh(lowerWallGeo, materials.wall);
+  lowerWallMesh.position.set(0, -6, wallFrontZ + 0.035);
+  lowerWallMesh.castShadow = false;
+  lowerWallMesh.receiveShadow = false;
+  wallGroup.add(lowerWallMesh);
+
+  // Subtle ambient shadow fade along the lower wall right where the sightline clears the
+  // cantilevered desk overhang (~y = -2.9..-4.1 on both mobile and desktop), fading cleanly
+  // back to unshaded wall above the bottom gallery footer.
+  const lowerWallAoGeo = geos.track(new THREE.PlaneGeometry(wallWidth, 1.3));
+  const lowerWallAo = new THREE.Mesh(lowerWallAoGeo, materials.aoStrip);
+  lowerWallAo.position.set(0, -3.5, wallFrontZ + 0.041);
+  wallGroup.add(lowerWallAo);
 
   // Clean recessed arched window perimeter frame with no interior crossbars,
   // leaving the sky, day clouds, and night moon completely unobstructed.
@@ -349,10 +364,14 @@ function buildDesk(
   deskGroup.name = 'architecture-desk';
 
   const deskWidth = 20;
-  const deskDepth = 9.0;
-  const deskThickness = 0.28;
+  // Compact diorama desk depth leaves a comfortable oak margin in front of the notebook
+  // while revealing the beveled front slab edge, tucked under-apron, and clean lower wall.
+  const deskDepth = 4.1;
+  const deskThickness = 0.22;
+  // Slightly fuller 4-segment bullnose bevel lets warm night grazing light wrap smoothly
+  // around the wooden front lip instead of dropping off at a harsh flat corner.
   const deskGeo = geos.track(
-    new RoundedBoxGeometry(deskWidth, deskThickness, deskDepth, 3, 0.045),
+    new RoundedBoxGeometry(deskWidth, deskThickness, deskDepth, 4, 0.055),
   );
   const deskMesh = new THREE.Mesh(deskGeo, materials.desk);
   deskMesh.position.set(0, -deskThickness / 2, -2.2 + deskDepth / 2);
@@ -360,11 +379,17 @@ function buildDesk(
   deskMesh.castShadow = false;
   deskGroup.add(deskMesh);
 
+  const apronHeight = 0.16;
+  const apronRecess = 0.12;
   const apronGeo = geos.track(
-    new RoundedBoxGeometry(deskWidth - 0.4, 0.24, deskDepth - 0.32, 2, 0.02),
+    new RoundedBoxGeometry(deskWidth, apronHeight, deskDepth - apronRecess, 2, 0.02),
   );
   const apronMesh = new THREE.Mesh(apronGeo, materials.deskBorder);
-  apronMesh.position.set(0, -deskThickness - 0.11, -2.2 + deskDepth / 2 - 0.08);
+  apronMesh.position.set(
+    0,
+    -deskThickness - apronHeight / 2 + 0.015,
+    -2.2 + (deskDepth - apronRecess) / 2,
+  );
   deskGroup.add(apronMesh);
 
   const moldingGeo = geos.track(new RoundedBoxGeometry(deskWidth, 0.09, 0.08, 2, 0.02));
@@ -612,7 +637,7 @@ function buildDeskLampPlaceholder(
   upperArm.rotation.z = 0.91;
   upperGroup.add(upperArm);
 
-  // Negative Z rotation tilts the shade's open mouth (-Y) toward -X (straight at the book!).
+  // Negative Z rotation tilts the shade's open mouth (-Y) toward -X (~42 deg, matching the night spotlight cone axis).
   const restHeadRotZ = -0.74;
   const restHeadRotX = 0;
   const headGroup = new THREE.Group();
@@ -1030,21 +1055,30 @@ function buildOpenNotebookEntry(
   liftGroup.add(indexTab);
 
   const pencilGroup = new THREE.Group();
-  pencilGroup.position.set(1.16, 0.036, 0.14);
+  // Rests on a flat hexagonal face (r * cos(30 deg) ~= 0.028) cleanly beside the notebook shadow.
+  pencilGroup.position.set(1.19, 0.028, 0.14);
   pencilGroup.rotation.y = 0.14;
+
+  const pencilShadowGeo = geos.track(new THREE.PlaneGeometry(0.11, 1.16));
+  const pencilShadow = new THREE.Mesh(pencilShadowGeo, materials.contactShadowRect);
+  pencilShadow.rotation.x = -Math.PI / 2;
+  pencilShadow.position.set(0, -0.0245, -0.015);
+  pencilGroup.add(pencilShadow);
 
   const pencilBodyGeo = geos.track(new THREE.CylinderGeometry(0.032, 0.032, 0.92, 6));
   pencilBodyGeo.rotateX(Math.PI / 2);
+  pencilBodyGeo.rotateZ(Math.PI / 6);
   const pencilBody = new THREE.Mesh(pencilBodyGeo, materials.pieceAmber);
   pencilGroup.add(pencilBody);
 
   const pencilTipGeo = geos.track(new THREE.ConeGeometry(0.032, 0.11, 6));
   pencilTipGeo.rotateX(-Math.PI / 2);
+  pencilTipGeo.rotateZ(Math.PI / 6);
   const pencilTip = new THREE.Mesh(pencilTipGeo, materials.deskBorder);
   pencilTip.position.z = -0.515;
   pencilGroup.add(pencilTip);
 
-  const eraserGeo = geos.track(new THREE.CylinderGeometry(0.033, 0.033, 0.08, 12));
+  const eraserGeo = geos.track(new THREE.CylinderGeometry(0.031, 0.031, 0.08, 12));
   eraserGeo.rotateX(Math.PI / 2);
   const eraser = new THREE.Mesh(eraserGeo, materials.pieceRed);
   eraser.position.z = 0.5;
@@ -1055,6 +1089,8 @@ function buildOpenNotebookEntry(
   enableShadows(root, true, true);
   contactShadow.castShadow = false;
   contactShadow.receiveShadow = false;
+  pencilShadow.castShadow = false;
+  pencilShadow.receiveShadow = false;
   // The lifting notebook uses its dedicated dynamic contactShadow for desk grounding
   // and hover lift cues; keeping liftGroup off the shadow depth pass avoids both
   // per-frame full-scene shadow rebuilds on hover and stale self-shadowing on entry glide.
@@ -1077,9 +1113,6 @@ function buildOpenNotebookEntry(
     }
   }
 
-  // Compensate slightly for the notebook's -0.075 rad Y rotation with calm breathing space below the ribbon tip.
-  const labelAnchorLocal = new THREE.Vector3(0.08, 0.01, halfZ + 0.38);
-
   const focusTarget = new THREE.Vector3(root.position.x, 0.1, root.position.z + 0.04);
   const focusCameraOffset = new THREE.Vector3(0.06, 2.05, 1.55);
 
@@ -1093,7 +1126,6 @@ function buildOpenNotebookEntry(
     contactShadow,
     pickTargets,
     localBoundsCorners,
-    labelAnchorLocal,
     focusTarget,
     focusCameraOffset,
     baseShadowScaleX: 1,
@@ -1138,7 +1170,7 @@ function createThemeLights(theme: ThemeMode): LightRigBundle {
     dirLight.shadow.camera.top = 3.8;
     dirLight.shadow.camera.bottom = -2.4;
     dirLight.shadow.bias = -0.0004;
-    dirLight.shadow.normalBias = 0.025;
+    dirLight.shadow.normalBias = 0.011;
     dirLight.shadow.radius = 4.0;
     return {
       objects: [hemiLight, dirLight],
@@ -1167,28 +1199,28 @@ function createThemeLights(theme: ThemeMode): LightRigBundle {
 
     const spotLight = new THREE.SpotLight(
       new THREE.Color(preset.key.color),
-      preset.key.intensity * 4.6,
-      9.2,
-      0.84,
-      0.82,
-      1.55,
+      preset.key.intensity * 5.6,
+      5.8,
+      1.14,
+      1.0,
+      2.0,
     );
     spotLight.position.set(...preset.key.position);
-    const targetCoords = preset.key.target ?? [0.06, 0.08, 0.58];
+    const targetCoords = preset.key.target ?? [0.32, 0.04, 0.38];
     spotLight.target.position.set(...targetCoords);
     spotLight.castShadow = true;
     spotLight.shadow.mapSize.set(shadowSize, shadowSize);
     spotLight.shadow.camera.near = 0.25;
-    spotLight.shadow.camera.far = 9.2;
+    spotLight.shadow.camera.far = 5.8;
     spotLight.shadow.bias = -0.0006;
-    spotLight.shadow.normalBias = 0.02;
+    spotLight.shadow.normalBias = 0.009;
     spotLight.shadow.radius = 3.5;
 
     // Gentle short-range bulb bounce right beneath the shade rim to kiss the lamp base & arm.
     const bulbFill = new THREE.PointLight(
       new THREE.Color(preset.key.color),
-      0.75,
-      2.2,
+      1.05,
+      2.5,
       2.0,
     );
     bulbFill.position.set(
