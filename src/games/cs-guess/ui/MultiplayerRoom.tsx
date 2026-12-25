@@ -310,6 +310,9 @@ export function MultiplayerRoom({
         }
       },
       onNotice: (notice) => {
+        if (notice.code === 'round-ended' || notice.code === 'match-ended') {
+          return;
+        }
         showTransientBanner(notice.message);
       },
       onError: (error) => {
@@ -480,7 +483,7 @@ export function MultiplayerRoom({
     });
   };
 
-  const renderMemberProgressCard = (
+  const renderProgressRow = (
     prog: CsGuessPlayerProgressView,
     revealedRows: readonly GuessRow[] | null,
   ) => {
@@ -490,7 +493,7 @@ export function MultiplayerRoom({
     const hasRevealed = revealedRows !== null && revealedRows.length > 0;
 
     return (
-      <div key={prog.playerId} className={styles.reviewCard}>
+      <div key={prog.playerId} className={styles.flatRowBlock}>
         <div className={styles.reviewHead}>
           <div className={styles.memberIdentity}>
             <PlayerBadge badgeIndex={member?.badgeIndex ?? null} />
@@ -498,7 +501,7 @@ export function MultiplayerRoom({
             {prog.playerId === snapshot?.selfId && <span className={styles.tag}>我</span>}
           </div>
           <div className={styles.tagRow}>
-            <span className={styles.panelMeta}>
+            <span className={styles.sectionMeta}>
               {prog.guessCount}/{currentRound?.maxGuesses ?? 8} · {roundStatusLabel(prog.status)}
               {prog.status === 'won' && prog.elapsedMs !== null
                 ? ` · ${formatElapsedSec(prog.elapsedMs)}`
@@ -507,7 +510,7 @@ export function MultiplayerRoom({
             {hasRevealed && (
               <button
                 type="button"
-                className={styles.bannerActionButton}
+                className={styles.smallActionButton}
                 onClick={() => toggleExpandReview(prog.playerId)}
               >
                 {isExpanded ? '收起' : '明细'}
@@ -535,7 +538,7 @@ export function MultiplayerRoom({
                 <span className={styles.revealedGuessName}>
                   {idx + 1}. {row.nickname.value}
                 </span>
-                <span className={styles.panelMeta}>
+                <span className={styles.sectionMeta}>
                   {row.team.shortValue} · {row.country.shortValue} · {row.age.value} 岁
                 </span>
               </div>
@@ -549,11 +552,11 @@ export function MultiplayerRoom({
   const renderStandingRows = (standings: readonly CsGuessStandingEntry[]) => {
     const showTieBreak = hasWinTie(standings);
     return (
-      <div className={styles.memberList}>
+      <div className={styles.flatCard}>
         {standings.map((entry, idx) => {
           const member = membersById.get(entry.playerId);
           return (
-            <div key={entry.playerId} className={styles.standingRow}>
+            <div key={entry.playerId} className={styles.flatRow}>
               <div className={styles.memberIdentity}>
                 <span className={styles.standingRank}>#{idx + 1}</span>
                 <PlayerBadge badgeIndex={member?.badgeIndex ?? null} small />
@@ -577,7 +580,7 @@ export function MultiplayerRoom({
   const renderSettingsPicker = (editable: boolean) => {
     if (!snapshot) return null;
     return (
-      <>
+      <div className={`${styles.flatCard} ${styles.flatCardPadded}`}>
         <div className={styles.fieldGroup}>
           <span className={styles.fieldLabel}>每局时长</span>
           <div className={styles.optionPills}>
@@ -626,15 +629,19 @@ export function MultiplayerRoom({
             ))}
           </div>
         </div>
-      </>
+      </div>
     );
   };
+
+  const showRoomSubBar =
+    snapshot !== null && (snapshot.phase === 'round_end' || snapshot.phase === 'match_end');
 
   return (
     <div className={baseStyles.backdrop}>
       <div className={baseStyles.notebook}>
-        <header className={styles.roomHeader}>
-          <div className={styles.roomHeaderLeft}>
+        {/* Unified header identical to single-player mode: back + theme | centered "弗一把" | timer or rules */}
+        <header className={baseStyles.header}>
+          <div className={baseStyles.headerLeft}>
             <button
               type="button"
               className={baseStyles.backButton}
@@ -654,18 +661,9 @@ export function MultiplayerRoom({
             </button>
           </div>
 
-          <button
-            type="button"
-            className={styles.roomCodeButton}
-            onClick={() => void handleCopyInvite('link')}
-            title="点击复制邀请链接"
-            aria-label={`房间码 ${roomCode}，点击复制邀请链接`}
-          >
-            <span>{roomCode}</span>
-            <IconCopy />
-          </button>
+          <h1 className={baseStyles.title}>弗一把</h1>
 
-          <div className={styles.roomHeaderRight}>
+          <div className={baseStyles.headerActions}>
             {snapshot?.phase === 'playing' && remainingSec !== null ? (
               <span
                 className={`${styles.timerPill} ${remainingSec <= 15 ? styles.timerPillUrgent : ''}`}
@@ -675,27 +673,35 @@ export function MultiplayerRoom({
                 {formatCountdown(remainingSec)}
               </span>
             ) : (
-              <>
-                {snapshot && (
-                  <span className={styles.roundTag}>
-                    {snapshot.game.roundNumber > 0
-                      ? `${snapshot.game.roundNumber}/${snapshot.game.roundsTotal} 局`
-                      : `${playersList.length}/${snapshot.maxPlayers}`}
-                  </span>
-                )}
-                <button
-                  type="button"
-                  className={baseStyles.iconButton}
-                  onClick={() => setShowRulesModal(true)}
-                  aria-label="玩法说明"
-                  title="玩法说明"
-                >
-                  <IconRules />
-                </button>
-              </>
+              <button
+                type="button"
+                className={baseStyles.iconButton}
+                onClick={() => setShowRulesModal(true)}
+                aria-label="玩法说明"
+                title="玩法说明"
+              >
+                <IconRules />
+              </button>
             )}
           </div>
         </header>
+
+        {showRoomSubBar && snapshot && (
+          <div className={styles.roomSubBar}>
+            <button
+              type="button"
+              className={styles.roomCodeChip}
+              onClick={() => void handleCopyInvite('link')}
+              aria-label={`房间码 ${roomCode}，点击复制邀请链接`}
+            >
+              <span>{roomCode}</span>
+              <IconCopy />
+            </button>
+            <span className={styles.roomMetaText}>
+              {snapshot.game.roundNumber}/{snapshot.game.roundsTotal} 局
+            </span>
+          </div>
+        )}
 
         {copyFeedback && (
           <div className={styles.statusBanner} role="status" aria-live="polite">
@@ -715,7 +721,7 @@ export function MultiplayerRoom({
             {connStatus === 'disconnected' && (
               <button
                 type="button"
-                className={styles.bannerActionButton}
+                className={styles.smallActionButton}
                 onClick={() => clientRef.current?.manualReconnect()}
               >
                 重连
@@ -726,105 +732,109 @@ export function MultiplayerRoom({
 
         {session && connStatus === 'closed' && closeInfo && !closeInfo.retryable && (
           <div className={styles.scrollBody}>
-            <div className={styles.panel}>
-              <h2 className={styles.panelTitle}>连接已结束</h2>
-              <p className={styles.helperNote}>{describeCloseCode(closeInfo.code)}</p>
-              <div className={styles.buttonRow}>
-                {closeInfo.code === WS_CLOSE_CODE.VERSION_MISMATCH ? (
+            <section className={styles.section}>
+              <h2 className={styles.sectionTitle}>连接已结束</h2>
+              <div className={`${styles.flatCard} ${styles.flatCardPadded}`}>
+                <p className={styles.helperNote}>{describeCloseCode(closeInfo.code)}</p>
+                <div className={styles.buttonRow}>
+                  {closeInfo.code === WS_CLOSE_CODE.VERSION_MISMATCH ? (
+                    <button
+                      type="button"
+                      className={styles.primaryAction}
+                      onClick={() => window.location.reload()}
+                    >
+                      刷新页面
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className={styles.primaryAction}
+                      onClick={() => handleLeave('solo')}
+                    >
+                      回到单人
+                    </button>
+                  )}
                   <button
                     type="button"
-                    className={styles.primaryAction}
-                    onClick={() => window.location.reload()}
+                    className={styles.secondaryAction}
+                    onClick={() => handleLeave('home')}
                   >
-                    刷新页面
+                    返回主页
                   </button>
-                ) : (
-                  <button
-                    type="button"
-                    className={styles.primaryAction}
-                    onClick={() => handleLeave('solo')}
-                  >
-                    回到单人模式
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className={styles.secondaryAction}
-                  onClick={() => handleLeave('home')}
-                >
-                  返回主页
-                </button>
+                </div>
               </div>
-            </div>
+            </section>
           </div>
         )}
 
         {/* Direct /room/<code> join card */}
         {!session && (
           <div className={styles.scrollBody}>
-            <div className={styles.panel}>
-              <div className={styles.panelHeader}>
-                <h2 className={styles.panelTitle}>加入房间</h2>
-                <span className={styles.panelMeta}>
-                  {joinSummary
-                    ? `${joinSummary.playerCount}/${joinSummary.maxPlayers} 人`
-                    : '读取中...'}
-                </span>
-              </div>
+            <section className={styles.inviteHero}>
+              <span className={styles.sectionMeta}>
+                {joinSummary
+                  ? `房间 · ${joinSummary.playerCount}/${joinSummary.maxPlayers} 人`
+                  : '加入房间'}
+              </span>
               <div className={styles.inviteCodeDisplay}>{roomCode}</div>
-              <label className={styles.fieldGroup}>
-                <span className={styles.fieldLabel}>昵称</span>
-                <input
-                  type="text"
-                  className={styles.textInput}
-                  maxLength={NICKNAME_MAX_LENGTH}
-                  value={joinNickname}
-                  onChange={(e) => setJoinNickname(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      void handleJoinRoom();
-                    }
-                  }}
-                  placeholder="friberg"
-                />
-              </label>
-              {joinError && (
-                <p className={styles.inlineError} role="alert">
-                  {joinError}
-                </p>
-              )}
-              <div className={styles.buttonRow}>
-                <button
-                  type="button"
-                  className={styles.primaryAction}
-                  disabled={joinBusy}
-                  onClick={() => void handleJoinRoom()}
-                >
-                  {joinBusy
-                    ? '正在加入...'
-                    : joinSummary?.phase === 'playing'
-                      ? '加入观战'
-                      : '加入房间'}
-                </button>
-                <button
-                  type="button"
-                  className={styles.secondaryAction}
-                  onClick={onLeaveToSolo}
-                >
-                  单人游玩
-                </button>
+            </section>
+
+            <section className={styles.section}>
+              <div className={`${styles.flatCard} ${styles.flatCardPadded}`}>
+                <label className={styles.fieldGroup}>
+                  <span className={styles.fieldLabel}>昵称</span>
+                  <input
+                    type="text"
+                    className={styles.textInput}
+                    maxLength={NICKNAME_MAX_LENGTH}
+                    value={joinNickname}
+                    onChange={(e) => setJoinNickname(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        void handleJoinRoom();
+                      }
+                    }}
+                    placeholder="friberg"
+                  />
+                </label>
+                {joinError && (
+                  <p className={styles.inlineError} role="alert">
+                    {joinError}
+                  </p>
+                )}
+                <div className={styles.buttonRow}>
+                  <button
+                    type="button"
+                    className={styles.primaryAction}
+                    disabled={joinBusy}
+                    onClick={() => void handleJoinRoom()}
+                  >
+                    {joinBusy
+                      ? '正在加入...'
+                      : joinSummary?.phase === 'playing'
+                        ? '加入观战'
+                        : '加入房间'}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.secondaryAction}
+                    onClick={onLeaveToSolo}
+                  >
+                    单人游玩
+                  </button>
+                </div>
               </div>
-            </div>
+            </section>
           </div>
         )}
 
         {session && !snapshot && connStatus !== 'closed' && (
           <div className={styles.scrollBody}>
-            <div className={styles.panel}>
-              <h2 className={styles.panelTitle}>正在连接房间</h2>
-              <p className={styles.helperNote}>{roomCode}</p>
-            </div>
+            <section className={styles.inviteHero}>
+              <span className={styles.sectionMeta}>正在连接</span>
+              <div className={styles.inviteCodeDisplay}>{roomCode}</div>
+            </section>
           </div>
         )}
 
@@ -832,15 +842,12 @@ export function MultiplayerRoom({
         {snapshot && snapshot.phase === 'lobby' && (
           <>
             <div className={styles.scrollBody}>
-              <section className={styles.panel}>
-                <div className={styles.panelHeader}>
-                  <h2 className={styles.panelTitle}>房间码</h2>
-                  <span className={styles.panelMeta}>
-                    {playersList.length}/{snapshot.maxPlayers} 人
-                  </span>
-                </div>
+              <section className={styles.inviteHero} aria-label="房间码">
+                <span className={styles.sectionMeta}>
+                  房间码 · {playersList.length}/{snapshot.maxPlayers} 人
+                </span>
                 <div className={styles.inviteCodeDisplay}>{snapshot.roomCode}</div>
-                <div className={styles.buttonRow}>
+                <div className={styles.inviteActions}>
                   <button
                     type="button"
                     className={styles.secondaryAction}
@@ -858,15 +865,13 @@ export function MultiplayerRoom({
                 </div>
               </section>
 
-              <section className={styles.panel}>
-                <div className={styles.panelHeader}>
-                  <h2 className={styles.panelTitle}>规则设置</h2>
-                </div>
+              <section className={styles.section}>
+                <h2 className={styles.sectionTitle}>规则设置</h2>
                 {renderSettingsPicker(isHost)}
               </section>
 
-              <section className={styles.panel}>
-                <h2 className={styles.panelTitle}>昵称</h2>
+              <section className={styles.section}>
+                <h2 className={styles.sectionTitle}>昵称</h2>
                 <div className={styles.nicknameEditRow}>
                   <input
                     type="text"
@@ -892,18 +897,38 @@ export function MultiplayerRoom({
                 </div>
               </section>
 
-              <section className={styles.panel}>
-                <div className={styles.panelHeader}>
-                  <h2 className={styles.panelTitle}>参赛席</h2>
-                  <span className={styles.panelMeta}>
-                    {playersList.length}/{snapshot.maxPlayers}
-                  </span>
+              <section className={styles.section}>
+                <div className={styles.sectionHeader}>
+                  <h2 className={styles.sectionTitle}>参赛席</h2>
+                  <div className={styles.sectionHeaderRight}>
+                    <span className={styles.sectionMeta}>
+                      {playersList.length}/{snapshot.maxPlayers} 人
+                    </span>
+                    {snapshot.selfRole === 'spectator' ? (
+                      <button
+                        type="button"
+                        className={styles.smallActionButton}
+                        disabled={playersList.length >= snapshot.maxPlayers}
+                        onClick={() => clientRef.current?.sendSwitchRole('player')}
+                      >
+                        {playersList.length >= snapshot.maxPlayers ? '已满' : '加入参赛'}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className={styles.smallActionButton}
+                        onClick={() => clientRef.current?.sendSwitchRole('spectator')}
+                      >
+                        切至观战
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <div className={styles.memberList}>
+                <div className={styles.flatCard}>
                   {playersList.map((member) => (
                     <div
                       key={member.playerId}
-                      className={`${styles.memberRow} ${member.connected ? '' : styles.memberRowOffline}`}
+                      className={`${styles.flatRow} ${member.connected ? '' : styles.flatRowOffline}`}
                     >
                       <div className={styles.memberIdentity}>
                         <PlayerBadge badgeIndex={member.badgeIndex} />
@@ -924,15 +949,15 @@ export function MultiplayerRoom({
 
                 {spectatorsList.length > 0 && (
                   <>
-                    <div className={styles.panelHeader}>
-                      <h3 className={styles.panelTitle}>观战席</h3>
-                      <span className={styles.panelMeta}>{spectatorsList.length} 人</span>
+                    <div className={styles.sectionHeader}>
+                      <h3 className={styles.sectionTitle}>观战席</h3>
+                      <span className={styles.sectionMeta}>{spectatorsList.length} 人</span>
                     </div>
-                    <div className={styles.memberList}>
+                    <div className={styles.flatCard}>
                       {spectatorsList.map((member) => (
                         <div
                           key={member.playerId}
-                          className={`${styles.memberRow} ${member.connected ? '' : styles.memberRowOffline}`}
+                          className={`${styles.flatRow} ${member.connected ? '' : styles.flatRowOffline}`}
                         >
                           <div className={styles.memberIdentity}>
                             <PlayerBadge badgeIndex={null} />
@@ -954,27 +979,6 @@ export function MultiplayerRoom({
                     </div>
                   </>
                 )}
-
-                <div className={styles.buttonRow}>
-                  {snapshot.selfRole === 'spectator' ? (
-                    <button
-                      type="button"
-                      className={styles.secondaryAction}
-                      disabled={playersList.length >= snapshot.maxPlayers}
-                      onClick={() => clientRef.current?.sendSwitchRole('player')}
-                    >
-                      {playersList.length >= snapshot.maxPlayers ? '参赛席已满' : '加入参赛'}
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className={styles.secondaryAction}
-                      onClick={() => clientRef.current?.sendSwitchRole('spectator')}
-                    >
-                      切至观战
-                    </button>
-                  )}
-                </div>
               </section>
             </div>
 
@@ -1039,7 +1043,7 @@ export function MultiplayerRoom({
               </div>
               <button
                 type="button"
-                className={styles.raceExpandBtn}
+                className={styles.smallActionButton}
                 onClick={() => setShowRaceDrawer(true)}
               >
                 战况
@@ -1084,7 +1088,7 @@ export function MultiplayerRoom({
                       <span>本轮已结束，等待本局结算</span>
                       <button
                         type="button"
-                        className={styles.bannerActionButton}
+                        className={styles.smallActionButton}
                         onClick={() => setShowRaceDrawer(true)}
                       >
                         战况
@@ -1095,14 +1099,16 @@ export function MultiplayerRoom({
               </>
             ) : (
               <div className={styles.scrollBody}>
-                <section className={styles.panel}>
-                  <div className={styles.panelHeader}>
-                    <h2 className={styles.panelTitle}>
+                <section className={styles.section}>
+                  <div className={styles.sectionHeader}>
+                    <h2 className={styles.sectionTitle}>
                       观战中 · 第 {currentRound.roundNumber}/{snapshot.game.roundsTotal} 局
                     </h2>
-                    <span className={styles.panelMeta}>局间可上桌</span>
+                    <span className={styles.sectionMeta}>局间可上桌</span>
                   </div>
-                  {currentRound.players.map((prog) => renderMemberProgressCard(prog, null))}
+                  <div className={styles.flatCard}>
+                    {currentRound.players.map((prog) => renderProgressRow(prog, null))}
+                  </div>
                 </section>
               </div>
             )}
@@ -1141,7 +1147,7 @@ export function MultiplayerRoom({
                           );
                           return wp
                             ? `${winnerName} 第 ${wp.guessCount} 次猜中 · ${formatElapsedSec(wp.elapsedMs)}`
-                            : `${winnerName} 抢先猜中`;
+                            : `${winnerName} 猜中`;
                         })()}
                       </span>
                     </div>
@@ -1213,23 +1219,25 @@ export function MultiplayerRoom({
                 </div>
               )}
 
-              <section className={styles.panel}>
-                <div className={styles.panelHeader}>
-                  <h3 className={styles.panelTitle}>本局复盘</h3>
-                  <span className={styles.panelMeta}>
+              <section className={styles.section}>
+                <div className={styles.sectionHeader}>
+                  <h3 className={styles.sectionTitle}>本局复盘</h3>
+                  <span className={styles.sectionMeta}>
                     第 {currentRound.roundNumber}/{snapshot.game.roundsTotal} 局
                   </span>
                 </div>
-                {currentRound.players.map((prog) =>
-                  renderMemberProgressCard(
-                    prog,
-                    currentRound.revealedRowsByPlayer?.[prog.playerId] ?? null,
-                  ),
-                )}
+                <div className={styles.flatCard}>
+                  {currentRound.players.map((prog) =>
+                    renderProgressRow(
+                      prog,
+                      currentRound.revealedRowsByPlayer?.[prog.playerId] ?? null,
+                    ),
+                  )}
+                </div>
               </section>
 
-              <section className={styles.panel}>
-                <h3 className={styles.panelTitle}>本轮比分</h3>
+              <section className={styles.section}>
+                <h3 className={styles.sectionTitle}>本轮比分</h3>
                 {renderStandingRows(snapshot.game.standings)}
               </section>
             </div>
@@ -1247,7 +1255,7 @@ export function MultiplayerRoom({
               )}
 
               {isHost ? (
-                <div className={styles.buttonRow}>
+                <div className={styles.actionStack}>
                   <button
                     type="button"
                     className={styles.primaryAction}
@@ -1261,20 +1269,22 @@ export function MultiplayerRoom({
                       ? `等待好友（${onlinePlayerCount}/2）`
                       : '下一局'}
                   </button>
-                  <button
-                    type="button"
-                    className={styles.secondaryAction}
-                    onClick={() => clientRef.current?.sendEndMatch()}
-                  >
-                    结束本轮
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.secondaryAction}
-                    onClick={() => clientRef.current?.sendReturnLobby()}
-                  >
-                    回大厅
-                  </button>
+                  <div className={styles.buttonRow}>
+                    <button
+                      type="button"
+                      className={styles.secondaryAction}
+                      onClick={() => clientRef.current?.sendEndMatch()}
+                    >
+                      结束本轮
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.secondaryAction}
+                      onClick={() => clientRef.current?.sendReturnLobby()}
+                    >
+                      回大厅
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <p className={styles.footerHint}>等待房主开启下一局</p>
@@ -1283,7 +1293,7 @@ export function MultiplayerRoom({
           </>
         )}
 
-        {/* MATCH END VIEW — matching editorial settlement craft */}
+        {/* MATCH END VIEW — cleanly stacked editorial hero + flat hairline lists */}
         {snapshot && snapshot.phase === 'match_end' && snapshot.game.matchSummary && (
           <>
             <div className={styles.scrollBody}>
@@ -1329,17 +1339,17 @@ export function MultiplayerRoom({
                 </h2>
               </section>
 
-              <section className={styles.panel}>
-                <h3 className={styles.panelTitle}>本轮比分</h3>
+              <section className={styles.section}>
+                <h3 className={styles.sectionTitle}>本轮比分</h3>
                 {renderStandingRows(snapshot.game.matchSummary.standings)}
               </section>
 
               {snapshot.game.roundHistory.length > 0 && (
-                <section className={styles.panel}>
-                  <h3 className={styles.panelTitle}>历局题目</h3>
-                  <div className={styles.memberList}>
+                <section className={styles.section}>
+                  <h3 className={styles.sectionTitle}>历局题目</h3>
+                  <div className={styles.flatCard}>
                     {snapshot.game.roundHistory.map((item) => (
-                      <div key={item.roundNumber} className={styles.standingRow}>
+                      <div key={item.roundNumber} className={styles.flatRow}>
                         <div className={styles.memberIdentity}>
                           <span className={styles.standingRank}>R{item.roundNumber}</span>
                           <span className={styles.memberName}>{item.targetSummary.nickname}</span>
@@ -1358,8 +1368,8 @@ export function MultiplayerRoom({
               )}
 
               {isHost && (
-                <section className={styles.panel}>
-                  <h3 className={styles.panelTitle}>下一轮设置</h3>
+                <section className={styles.section}>
+                  <h3 className={styles.sectionTitle}>下一轮设置</h3>
                   {renderSettingsPicker(true)}
                 </section>
               )}
@@ -1377,8 +1387,8 @@ export function MultiplayerRoom({
                 </button>
               )}
 
-              <div className={styles.buttonRow}>
-                {isHost && (
+              {isHost ? (
+                <div className={styles.actionStack}>
                   <button
                     type="button"
                     className={styles.primaryAction}
@@ -1392,16 +1402,24 @@ export function MultiplayerRoom({
                       ? `等待好友（${onlinePlayerCount}/2）`
                       : '再来一轮'}
                   </button>
-                )}
-                {isHost && (
-                  <button
-                    type="button"
-                    className={styles.secondaryAction}
-                    onClick={() => clientRef.current?.sendReturnLobby()}
-                  >
-                    返回大厅
-                  </button>
-                )}
+                  <div className={styles.buttonRow}>
+                    <button
+                      type="button"
+                      className={styles.secondaryAction}
+                      onClick={() => clientRef.current?.sendReturnLobby()}
+                    >
+                      返回大厅
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.secondaryAction}
+                      onClick={() => handleLeave('solo')}
+                    >
+                      退出房间
+                    </button>
+                  </div>
+                </div>
+              ) : (
                 <button
                   type="button"
                   className={styles.secondaryAction}
@@ -1409,7 +1427,7 @@ export function MultiplayerRoom({
                 >
                   退出房间
                 </button>
-              </div>
+              )}
             </footer>
           </>
         )}
@@ -1444,7 +1462,9 @@ export function MultiplayerRoom({
               </button>
             </div>
             <div className={styles.drawerBody}>
-              {currentRound.players.map((prog) => renderMemberProgressCard(prog, null))}
+              <div className={styles.flatCard}>
+                {currentRound.players.map((prog) => renderProgressRow(prog, null))}
+              </div>
             </div>
           </div>
         </div>
