@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { prefersReducedMotion } from '../../../styles/motion';
 import {
   REGION_LABELS,
@@ -17,6 +17,7 @@ interface GuessTableProps {
   readonly targetSummary: TargetSummaryRow | null;
   readonly maxGuesses: number;
   readonly lastSubmittedIndex: number | null;
+  readonly emptyFooter?: ReactNode;
 }
 
 function statusClass(status: CellStatus): string {
@@ -53,6 +54,7 @@ export function GuessTable({
   targetSummary,
   maxGuesses,
   lastSubmittedIndex,
+  emptyFooter,
 }: GuessTableProps) {
   const revealSentinelRef = useRef<HTMLDivElement | null>(null);
 
@@ -116,6 +118,7 @@ export function GuessTable({
             <div className={styles.emptyLegendWrap}>
               <ClueLegend variant="compact" />
             </div>
+            {emptyFooter && <div className={styles.emptyFooter}>{emptyFooter}</div>}
           </div>
         ) : (
           <div className={styles.bodyRows} role="rowgroup">

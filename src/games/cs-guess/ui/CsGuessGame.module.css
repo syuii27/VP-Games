@@ -297,6 +297,38 @@
   white-space: nowrap;
 }
 
+/* Lightweight mode entry button in 0-guess solo empty board */
+.emptyModeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--slot-border);
+  background-color: var(--board-surface);
+  color: var(--text-primary);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--env-desk-border) 16%, transparent);
+  font: inherit;
+  font-size: var(--text-body);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-press) var(--motion-easing),
+    transform var(--motion-press) var(--motion-easing),
+    box-shadow var(--motion-press) var(--motion-easing);
+}
+
+.emptyModeButton:hover {
+  background-color: var(--slot-recessed);
+}
+
+.emptyModeButton:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
 /* Elevated tabletop tray dock */
 .bottomDock {
   flex: 0 0 auto;

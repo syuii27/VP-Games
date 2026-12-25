@@ -24,10 +24,9 @@ import {
   IconMultiplayer,
   IconRestart,
   IconRules,
-  IconStats,
   IconSun,
 } from './Icons';
-import { RulesModal, SettlementModal, StatsModal } from './Modals';
+import { RulesModal, SettlementModal } from './Modals';
 import { MultiplayerEntryModal } from './MultiplayerEntryModal';
 import { MultiplayerRoom } from './MultiplayerRoom';
 import { SearchBar } from './SearchBar';
@@ -54,7 +53,7 @@ if (typeof window !== 'undefined') {
   }
 }
 
-type ActiveModal = 'none' | 'settlement' | 'stats' | 'rules' | 'multiplayer';
+type ActiveModal = 'none' | 'settlement' | 'rules' | 'multiplayer';
 
 interface ProgressTrackProps {
   readonly usedCount: number;
@@ -181,7 +180,6 @@ function CsGuessSoloGame({
   const [activeModal, setActiveModal] = useState<ActiveModal>('none');
   const [confirmingRestart, setConfirmingRestart] = useState(false);
   const [cancelRevealSignal, setCancelRevealSignal] = useState(0);
-  const [lastWinStep, setLastWinStep] = useState<number | null>(null);
   const [lastSubmittedIndex, setLastSubmittedIndex] = useState<number | null>(null);
   const [theme, setThemeState] = useState<ThemeMode>(() => getTheme());
 
@@ -275,10 +273,8 @@ function CsGuessSoloGame({
         setStats(nextStats);
         storage.saveStats(nextStats);
         if (result.round.outcome === 'won') {
-          setLastWinStep(result.round.guessIds.length);
           scheduleSettlementModal(WIN_MODAL_DELAY_MS);
         } else {
-          setLastWinStep(null);
           scheduleSettlementModal(END_MODAL_DELAY_MS);
         }
       }
@@ -304,7 +300,6 @@ function CsGuessSoloGame({
     );
     setStats(nextStats);
     storage.saveStats(nextStats);
-    setLastWinStep(null);
     scheduleSettlementModal(END_MODAL_DELAY_MS);
   }, [round, stats, activePool.players.length, preparedData, storage, scheduleSettlementModal]);
 
@@ -387,15 +382,6 @@ function CsGuessSoloGame({
             <button
               type="button"
               className={styles.iconButton}
-              onClick={() => openModalExclusive('stats')}
-              aria-label="战绩"
-              title="战绩"
-            >
-              <IconStats />
-            </button>
-            <button
-              type="button"
-              className={styles.iconButton}
               onClick={() => openModalExclusive('rules')}
               aria-label="玩法说明"
               title="玩法说明"
@@ -454,6 +440,16 @@ function CsGuessSoloGame({
           targetSummary={round.targetSummary}
           maxGuesses={DEFAULT_POOL_CONFIG.maxGuesses}
           lastSubmittedIndex={lastSubmittedIndex}
+          emptyFooter={
+            <button
+              type="button"
+              className={styles.emptyModeButton}
+              onClick={() => openModalExclusive('multiplayer')}
+            >
+              <IconMultiplayer />
+              <span>联机对战</span>
+            </button>
+          }
         />
 
         <div className={styles.bottomDock} style={dockStyle}>
@@ -492,19 +488,12 @@ function CsGuessSoloGame({
             guessCount={round.guessIds.length}
             rows={round.rows}
             targetSummary={round.targetSummary}
+            stats={stats}
             onRestart={startFreshRound}
             onExit={onExit}
             onClose={() => openModalExclusive('none')}
           />
         )}
-
-      {activeModal === 'stats' && (
-        <StatsModal
-          stats={stats}
-          lastWinStep={lastWinStep}
-          onClose={() => openModalExclusive('none')}
-        />
-      )}
 
       {activeModal === 'rules' && (
         <RulesModal

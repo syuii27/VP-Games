@@ -23,26 +23,6 @@ export function IconBack({ className }: IconProps) {
   );
 }
 
-export function IconStats({ className }: IconProps) {
-  return (
-    <svg
-      className={className}
-      width="18"
-      height="18"
-      viewBox="0 0 18 18"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M3.75 14.5V9.25M9 14.5V3.5M14.25 14.5V6.75"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
 export function IconRules({ className }: IconProps) {
   return (
     <svg

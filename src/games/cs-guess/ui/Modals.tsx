@@ -129,6 +129,7 @@ interface SettlementModalProps {
   readonly guessCount: number;
   readonly rows: readonly GuessRow[];
   readonly targetSummary: TargetSummaryRow;
+  readonly stats: GameStats;
   readonly onRestart: () => void;
   readonly onExit: () => void;
   readonly onClose: () => void;
@@ -139,6 +140,7 @@ export function SettlementModal({
   guessCount,
   rows,
   targetSummary,
+  stats,
   onRestart,
   onExit,
   onClose,
@@ -219,6 +221,13 @@ export function SettlementModal({
         </div>
       </dl>
 
+      {stats.gamesPlayed > 0 && (
+        <p className={styles.recordFootnote}>
+          累计 {stats.gamesPlayed} 局 · 胜率 {Math.round(getWinRate(stats) * 100)}% · 连胜{' '}
+          {stats.currentStreak}
+        </p>
+      )}
+
       <div className={styles.actionStack}>
         <button type="button" className={styles.primaryButton} onClick={onRestart}>
           再来一局
@@ -231,63 +240,6 @@ export function SettlementModal({
             返回主页
           </button>
         </div>
-      </div>
-    </ModalShell>
-  );
-}
-
-interface StatsModalProps {
-  readonly stats: GameStats;
-  readonly lastWinStep: number | null;
-  readonly onClose: () => void;
-}
-
-export function StatsModal({ stats, lastWinStep, onClose }: StatsModalProps) {
-  const winPercent = Math.round(getWinRate(stats) * 100);
-  const maxBucket = Math.max(1, ...stats.guessDistribution);
-
-  return (
-    <ModalShell ariaLabel="战绩统计" title="战绩" onClose={onClose}>
-      <div className={styles.kpiTray}>
-        <div className={styles.statCell}>
-          <span className={styles.statValue}>{stats.gamesPlayed}</span>
-          <span className={styles.statLabel}>总局数</span>
-        </div>
-        <div className={styles.statCell}>
-          <span className={styles.statValue}>{winPercent}%</span>
-          <span className={styles.statLabel}>胜率</span>
-        </div>
-        <div className={styles.statCell}>
-          <span className={styles.statValue}>{stats.currentStreak}</span>
-          <span className={styles.statLabel}>当前连胜</span>
-        </div>
-        <div className={styles.statCell}>
-          <span className={styles.statValue}>{stats.maxStreak}</span>
-          <span className={styles.statLabel}>最高连胜</span>
-        </div>
-      </div>
-
-      <h3 className={styles.sectionTitle}>几次猜中</h3>
-      <div className={styles.distList}>
-        {stats.guessDistribution.map((count, idx) => {
-          const step = idx + 1;
-          const widthPct = count === 0 ? 0 : Math.max(8, Math.round((count / maxBucket) * 100));
-          const isHighlight = lastWinStep === step;
-          return (
-            <div key={step} className={styles.distRow}>
-              <span className={styles.distStep}>{step}</span>
-              <div className={styles.distTrack}>
-                {count > 0 && (
-                  <div
-                    className={`${styles.distFill} ${isHighlight ? styles.distFillHighlight : ''}`}
-                    style={{ width: `${widthPct}%` }}
-                  />
-                )}
-              </div>
-              <span className={styles.distCount}>{count}</span>
-            </div>
-          );
-        })}
       </div>
     </ModalShell>
   );
