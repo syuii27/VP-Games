@@ -19,8 +19,14 @@
   "include": [
     "worker/**/*.ts",
     "worker/worker-configuration.d.ts",
+    "src/multiplayer/index.ts",
+    "src/multiplayer/nickname.ts",
+    "src/multiplayer/protocol.ts",
+    "src/multiplayer/roomCode.ts",
+    "src/multiplayer/roomCore.ts",
     "src/games/cs-guess/data/**/*.json",
     "src/games/cs-guess/engine/**/*.ts",
+    "src/games/cs-guess/multiplayer/**/*.ts",
     "src/games/cs-guess/poolConfig.ts",
     "src/games/cs-guess/schema.ts"
   ]

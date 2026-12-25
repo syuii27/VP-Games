@@ -132,4 +132,36 @@ describe('style and architecture static guards', () => {
 
     expect(violations).toEqual([]);
   });
+
+  it('keeps shared multiplayer core and game multiplayer adapters pure', () => {
+    const sharedDirs = [
+      resolve(SRC_ROOT, 'multiplayer'),
+      resolve(SRC_ROOT, 'games', 'cs-guess', 'multiplayer'),
+    ];
+    const violations: string[] = [];
+    const forbidden = [
+      { label: 'react import', pattern: /from\s+['"]react/ },
+      { label: 'cloudflare import', pattern: /from\s+['"]cloudflare:/ },
+      { label: 'window/document/localStorage/sessionStorage', pattern: /\b(?:window|document|localStorage|sessionStorage)\b/ },
+      { label: 'Math.random', pattern: /\bMath\.random\s*\(/ },
+      { label: 'Date.now', pattern: /\bDate\.now\s*\(/ },
+    ];
+
+    for (const dir of sharedDirs) {
+      for (const filePath of walkFiles(dir)) {
+        const rel = relative(SRC_ROOT, filePath).replaceAll('\\', '/');
+        if (rel === 'multiplayer/client.ts') {
+          continue;
+        }
+        const content = readFileSync(filePath, 'utf8');
+        for (const rule of forbidden) {
+          if (rule.pattern.test(content)) {
+            violations.push(`${rel}: forbidden ${rule.label}`);
+          }
+        }
+      }
+    }
+
+    expect(violations).toEqual([]);
+  });
 });
