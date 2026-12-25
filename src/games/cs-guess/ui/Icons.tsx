@@ -124,7 +124,7 @@ export function IconCheck({ className }: IconProps) {
       aria-hidden="true"
     >
       <path
-        d="M3.5 8.25L6.5 11.25L12.75 4.75"
+        d="M3.35 7.75L6.35 10.75L12.6 4.25"
         stroke="currentColor"
         strokeWidth="2"
         strokeLinecap="round"
@@ -186,7 +186,7 @@ export function IconMoon({ className }: IconProps) {
       aria-hidden="true"
     >
       <path
-        d="M14.94 9.83A4.8 4.8 0 0 1 8.17 3.06A6 6 0 1 0 14.94 9.83Z"
+        d="M15.34 9.48A4.8 4.8 0 0 1 8.57 2.71A6 6 0 1 0 15.34 9.48Z"
         stroke="currentColor"
         strokeWidth="1.6"
         strokeLinecap="round"
