@@ -5,7 +5,7 @@
 - 只写当前状态、最近完成、下一步与阻塞项；每次任务结束按提交后成立的项目事实覆盖更新，不追加流水账（经过归版本历史）。
 - 不记录提交号、日期、版本同步态或本机瞬时状态，避免推送或换机后文档立即失效。
 - 仅在存在未完成工作或残留限制时写明做到哪、还差什么与未验证项；阶段收尾后保持极简。
-- 长期结论归所属文档，范围与待定项归 `REQUIREMENTS.md`，放弃的做法与重议条件归 `DECISIONS.md`，不在此重复。
+- 长期结论归所属文档，范围与待定项归 [docs/requirements.md](requirements.md)，放弃的做法与重议条件归 [docs/decisions.md](decisions.md)，不在此重复。
 
 ## 当前状态
 
@@ -13,10 +13,10 @@
 
 ## 最近完成
 
-完成正式域名切换至 `https://play.66666657.xyz` 与部署收尾（`wrangler.jsonc`、`index.html`、`src/app/App.tsx`、`README.md`）：
+完成项目文档体系与根目录层级整理（`README.md`、`AGENTS.md`、`docs/`、`docs/images/`）：
 
-- 将 `66666657.xyz` 权威 DNS 接入 Cloudflare，线上主入口切换为 `https://play.66666657.xyz` 并实测验证 3D 主页、昼夜切换、减弱动效实时同步与交互动画正常（无控制台报错与资源加载失败）；`wrangler.jsonc` 已显式关闭 `workers_dev` 与 `preview_urls` 默认公开地址，不声明 `routes` 以保留控制台独立管理自定义域的能力。
-- 站点图标采用暖墙拱窗 SVG favicon，默认标题设为 `VP`，进入游戏路由时动态同步为游戏名（如 `弗一把`），并同步更新 `README.md` 线上入口。
+- 将 `REQUIREMENTS.md`、`DECISIONS.md`、`PROGRESS.md` 统一迁入 `docs/` 并按小写连字符命名（`docs/requirements.md`、`docs/decisions.md`、`docs/progress.md`），在 `AGENTS.md` 明确登记根目录元文件、`docs/` 命名规则与 `docs/images/` 配图目录，保留 `vitest.config.ts` 独立以隔离纯 Node 单测与生产构建配置。
+- 重写 `README.md` 聚焦项目本身（在线入口、3 张同画幅 `1280×800` 实机预览图、面向玩家的特点、精简本地运行命令、文档导航与开源/数据许可证），并将 `docs/game-cs-guess.md` 超长名录字段与 5 层规则结构化为表格、补齐 `docs/architecture.md` 部署与缓存契约、全库文档交叉引用升级为可点击相对链接。
 
 ## 下一步
 

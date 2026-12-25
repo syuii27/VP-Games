@@ -1,6 +1,6 @@
 # 前端架构
 
-本文件只写技术栈、模块边界与契约；安装与命令见 `README.md`，范围与验收见 `REQUIREMENTS.md`，视觉与动效规则见 `docs/style-guide.md`，第 1 款游戏规则与名录字段见 `docs/game-cs-guess.md`，放弃的方案见 `DECISIONS.md`。
+本文件只写技术栈、模块边界与契约；安装与命令见 [README.md](../README.md)，范围与验收见 [docs/requirements.md](requirements.md)，视觉与动效规则见 [docs/style-guide.md](style-guide.md)，第 1 款游戏规则与名录字段见 [docs/game-cs-guess.md](game-cs-guess.md)，放弃的方案见 [docs/decisions.md](decisions.md)。
 
 ## 技术栈
 
@@ -15,8 +15,8 @@
 
 ## 目录
 
-- `docs/`：专题规范文档。
-- `src/app/`：入口、原生 History 视图切换与主页和游戏之间的过渡及焦点编排。
+- `docs/`：项目规范、需求、进度、决策文档与 `docs/images/` 预览图。
+- `src/app/`：入口、原生 History 视图切换、页签标题同步、游戏加载错误边界与主页和游戏之间的过渡及焦点编排。
 - `src/styles/`：`tokens.ts`（语义 Token、动效与灯光的单一来源）、`theme.ts`（昼夜状态管理、持久化与订阅）、`motion.ts`（减少动效订阅）与全局样式。
 - `src/playroom/`：主页 Three.js 场景，包括程序化几何、灯光、拾取、入口物件与占位物件。
 - `src/games/registry.ts`：游戏登记表。
@@ -24,6 +24,7 @@
 - `tests/`：Vitest 测试；`tests/data/` 为名录校验，`validate:data` 即运行 `vitest run tests/data`，不另设校验脚本。
 - `tools/cs-guess-sync/`：离线名录同步工具与种子配置，从 Liquipedia MediaWiki API 限速拉取并生成 `src/games/cs-guess/data/`（不进入前端运行时打包，API 原始响应缓存于 `tmp/liquipedia-cache/`）。
 - `public/`：存放不经打包的静态部署文件（当前为 `_headers`，配置 `/assets/*` 长缓存）。
+- `.github/workflows/ci.yml`、`.nvmrc`、`wrangler.jsonc`：CI 检查工作流、Node 22 版本锁定与 Cloudflare Workers Static Assets 部署配置。
 - `.gitignore` 需忽略 `node_modules/`、`dist/`、`coverage/`。
 
 ## 依赖方向与契约
@@ -55,6 +56,7 @@
 ## 静态部署与路由
 
 - Vite 设置 `base: '/'`，面向独立根路径或独立子域名及支持 SPA 回退的静态托管（当前为 Cloudflare Workers Static Assets，配置见根目录 `wrangler.jsonc`）部署，确保多级路径下静态资源寻址正确。
+- `wrangler.jsonc` 显式关闭默认 `workers_dev` 与 `preview_urls` 公开地址且不声明 `routes`，自定义域由 Cloudflare 控制台独立管理；`public/_headers` 为带内容 hash 的 `/assets/*` 产物设置 `Cache-Control: public, max-age=31536000, immutable` 长缓存。
 - 视图用原生 History API 切换（不引入 `react-router`）：`/` 为主页，`/<slug>`（如 `/friberg`）为游戏，未知路径归一化回主页；刷新后停留在当前视图。后续房间码可沿用 `/room/<code>`，阶段一不实现。
 - 名录 JSON 通过静态 `import` 打包（文件名带内容 hash），不放 `public/` 运行时 fetch。
 
@@ -66,7 +68,7 @@
 
 ## 本地存储
 
-- 键名带命名空间与 schema 版本：`vp:theme:v1` 存整站昼夜偏好（`day` / `night`），`vp:cs-guess:stats:v1` 存战绩统计与防重题队列（人员 id），`vp:cs-guess:save:v1` 存残局；统计项含义见 `docs/game-cs-guess.md`。
+- 键名带命名空间与 schema 版本：`vp:theme:v1` 存整站昼夜偏好（`day` / `night`），`vp:cs-guess:stats:v1` 存战绩统计与防重题队列（人员 id），`vp:cs-guess:save:v1` 存残局；统计项含义见 [docs/game-cs-guess.md](game-cs-guess.md)。
 - 残局只存 `targetId`、`guessIds`、`startDate` 与 `dataAsOf`，读取时用当前名录重算每格结果；年龄以 `startDate` 为基准计算。
 - 读取失败、schema 版本不符、`dataAsOf` 不符或目标与已猜人员不在当前池中时，只丢弃残局，保留统计。
 - 所有读写包在 try/catch 中，存储不可用时退回内存，本次会话仍可游玩。
@@ -74,6 +76,6 @@
 
 ## 名录 schema 归属
 
-- 字段含义、口径与筛选规则只在 `docs/game-cs-guess.md`。
+- 字段含义、口径与筛选规则只在 [docs/game-cs-guess.md](game-cs-guess.md)。
 - 精确的运行时形态（Zod schema）与导出的 TS 类型只在 `src/games/cs-guess/schema.ts`；本文件不复述字段清单。
 - `tests/data/` 用该 schema 校验名录，并检查引用完整性与默认参数下的池规模；同时保留非法样例，确认缺失字段与非法枚举会被拦截。

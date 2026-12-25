@@ -1,6 +1,6 @@
 # 视觉与交互规范
 
-整站主页、共用界面组件与所有游戏模块共用本规范；产品范围与阶段验收见 `REQUIREMENTS.md`，放弃的做法与重议条件见 `DECISIONS.md`，Token 单一来源与 WebGL 渲染实现见 `docs/architecture.md`。
+整站主页、共用界面组件与所有游戏模块共用本规范；产品范围与阶段验收见 [docs/requirements.md](requirements.md)，放弃的做法与重议条件见 [docs/decisions.md](decisions.md)，Token 单一来源与 WebGL 渲染实现见 [docs/architecture.md](architecture.md)。
 
 ## 美术工艺与造型
 
@@ -62,7 +62,7 @@
 - 字号阶梯与下限：常规正文 `14–16px`（行高 `1.5`），次要标签与辅助说明 `12–13px`（行高 `1.4`）；移动端紧凑多列数据表格（如竖屏 8 列单表）允许下探至最小字号 `11px`（行高 `1.25`），禁止使用低于 `11px` 的文字。
 - 键盘焦点与无障碍：
   - 所有 2D 可交互控件（按钮、输入框、候选列表项、返回入口）在 `:focus-visible` 时显示 `2px` 实线 `focus-ring` 外轮廓并留出清晰偏移，不得静默移除焦点样式。
-  - 3D 主页中每个可进入游戏的物件须叠加对应的透明 DOM 按钮，提供完整键盘 Tab 导航、`:focus-visible` 轮廓（沿用 `focus-ring`）与屏幕阅读器名称（具体挂载边界见 `docs/architecture.md`）。
+  - 3D 主页中每个可进入游戏的物件须叠加对应的透明 DOM 按钮，提供完整键盘 Tab 导航、`:focus-visible` 轮廓（沿用 `focus-ring`）与屏幕阅读器名称（具体挂载边界见 [docs/architecture.md](architecture.md)）。
 
 ## 主页交互场景规范
 

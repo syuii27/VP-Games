@@ -2,28 +2,46 @@
 
 **Virtual Playroom**
 
-面向移动端浏览器优先（兼顾桌面）的网页游戏站。主页本身为可交互场景，整体遵循统一美术风格，通过场景物件进入多种类型的小游戏；以单人轻思考游戏起步，后续逐步扩展多款单人小游戏以及支持跨设备房间码实时互动的多人派对桌游。
+面向移动端优先（兼顾桌面）的轻量网页游乐室。打开浏览器即可进入一间可交互的 3D 书桌空间，点选桌面物件直接游玩不同风格的轻思考小游戏，后续将逐步扩展更多单人玩法与跨设备房间码多人桌游。
 
-线上访问：https://play.66666657.xyz
+在线游玩：https://play.66666657.xyz
 
-## 安装与运行
+| 日间书桌 | 夜间暖灯 |
+| :---: | :---: |
+| ![日间书桌](docs/images/preview-home-day.png) | ![夜间暖灯](docs/images/preview-home-night.png) |
 
-前置依赖：Node.js 22.12+（自带 npm，项目根目录 `.nvmrc` 默认指定 Node 22）。
+| 局内界面 |
+| :---: |
+| ![局内界面](docs/images/preview-friberg.png) |
 
-- `npm install`：按 `package-lock.json` 安装依赖。
-- `npm run dev`：启动本地开发服务器。
-- `npm run preview`：本地预览构建产物，加 `--host` 后可在同一局域网的手机上访问。
-- `npm run check`：依次执行 `typecheck`（TypeScript 类型检查）、`validate:data`（名录数据校验）、`test`（单元测试）与 `build`（生产构建），全部通过即为验证通过。
-- `npm run sync:data`（维护用，需联网）：通过 Liquipedia MediaWiki API 离线同步并重新生成 `src/games/cs-guess/data/` 名录数据（缓存落在 `tmp/`），运行与构建站点无需执行此命令。
+## 特点
+
+- 交互式书桌主页：以暖橡木书桌与窗景作为游戏入口，点击桌面物件即可进入游玩，取代传统列表菜单。
+- 昼夜双态氛围：支持日间暖阳与夜间暖灯两种光学氛围，默认跟随系统深浅外观，也可随时点击台灯或右上角开关切换。
+- 静音即玩：全站采用纯视觉反馈与柔和阻尼动效，适配手机竖屏与桌面浏览器，打开链接即玩、无音频打扰。
+- 持续扩展：已内置首款文字推理游戏「[弗一把](https://play.66666657.xyz/friberg)」，后续将陆续加入更多单人小游戏与跨设备房间码多人桌游。
+
+## 本地运行
+
+前置依赖：Node.js 22.12+（根目录 `.nvmrc` 指定 Node 22）。
+
+```bash
+npm install        # 安装依赖
+npm run dev        # 启动本地开发服务器
+npm run preview    # 预览构建产物（加 -- --host 可供局域网手机访问）
+npm run check      # 类型检查、数据校验、单元测试与生产构建
+```
+
+`npm run sync:data` 仅用于赛后离线更新内置名录数据，运行与构建站点无需执行。
 
 ## 文档
 
-- 需求范围与验收标准见 [REQUIREMENTS.md](REQUIREMENTS.md)
-- 放弃的做法与重议条件见 [DECISIONS.md](DECISIONS.md)
-- 视觉与交互规范见 [docs/style-guide.md](docs/style-guide.md)
-- 第 1 款游戏「弗一把」规则与名录规格见 [docs/game-cs-guess.md](docs/game-cs-guess.md)
-- 前端技术栈与模块边界见 [docs/architecture.md](docs/architecture.md)
+- 需求范围与验收标准：[docs/requirements.md](docs/requirements.md)
+- 视觉与交互规范：[docs/style-guide.md](docs/style-guide.md)
+- 第 1 款游戏规则与名录：[docs/game-cs-guess.md](docs/game-cs-guess.md)
+- 前端架构与部署边界：[docs/architecture.md](docs/architecture.md)
+- 放弃的做法与重议条件：[docs/decisions.md](docs/decisions.md)
 
 ## 许可证
 
-本项目代码基于 [MIT](LICENSE) 开源；第 1 款游戏名录数据（`src/games/cs-guess/data/`）源自 [Liquipedia Counter-Strike](https://liquipedia.net/counterstrike/)，遵循 [CC-BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 协议。
+本项目代码基于 [MIT](LICENSE) 开源；内置 CS 选手名录数据（`src/games/cs-guess/data/`）源自 [Liquipedia Counter-Strike](https://liquipedia.net/counterstrike/)，遵循 [CC-BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 协议。
