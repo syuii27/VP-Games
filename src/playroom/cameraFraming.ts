@@ -14,7 +14,7 @@ export interface MicroTiltInput {
 }
 
 const BASE_FOV_DEG = 29;
-const CORE_MIN_WIDTH = 4.45;
+const CORE_MIN_WIDTH = 4.85;
 const CORE_MIN_HEIGHT = 5.45;
 const MAX_TILT_AZIMUTH_RAD = THREE.MathUtils.degToRad(1.65);
 const MAX_TILT_PITCH_RAD = THREE.MathUtils.degToRad(0.85);

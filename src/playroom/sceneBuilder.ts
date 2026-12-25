@@ -203,7 +203,7 @@ function buildWallAndArchedWindow(
   const wallDepth = 0.56;
   const wallFrontZ = -2.2;
 
-  const winCenterX = -0.46;
+  const winCenterX = -0.68;
   const winWidth = 1.94;
   const winHalfW = winWidth / 2;
   const winSillY = 1.1;
@@ -389,7 +389,7 @@ function buildFloatingShelf(
 ): ShelfPropRig {
   const shelfGroup = new THREE.Group();
   shelfGroup.name = 'placeholder-shelf';
-  const shelfX = 1.44;
+  const shelfX = 1.12;
   const shelfY = 1.88;
   const shelfZ = -1.91;
   const shelfWidth = 1.38;
@@ -569,10 +569,10 @@ function buildDeskLampPlaceholder(
 ): LampPropRig {
   const lampRoot = new THREE.Group();
   lampRoot.name = 'placeholder-lamp';
-  // Positioned back-right and oriented counter-clockwise (+0.655 rad) so its local -X axis
-  // points directly forward-left toward the open notebook at (-0.06, 0.08, 0.58).
-  lampRoot.position.set(1.58, 0, -0.68);
-  lampRoot.rotation.y = 0.655;
+  // Positioned back-right and oriented counter-clockwise (+0.74 rad) so its local -X axis
+  // points directly forward-left toward the open notebook at (0.06, 0.08, 0.58).
+  lampRoot.position.set(1.44, 0, -0.68);
+  lampRoot.rotation.y = 0.74;
 
   const shadowGeo = geos.track(new THREE.PlaneGeometry(1.12, 1.12));
   const shadow = new THREE.Mesh(shadowGeo, materials.contactShadowRadial);
@@ -680,7 +680,7 @@ function buildPottedPlantPlaceholder(
 ): PlantPropRig {
   const plantRoot = new THREE.Group();
   plantRoot.name = 'placeholder-plant';
-  plantRoot.position.set(-1.56, 0, -0.76);
+  plantRoot.position.set(-1.46, 0, -0.76);
 
   const shadowGeo = geos.track(new THREE.PlaneGeometry(0.92, 0.92));
   const shadow = new THREE.Mesh(shadowGeo, materials.contactShadowRadial);
@@ -857,7 +857,7 @@ function buildOpenNotebookEntry(
 ): PlayroomEntryRig {
   const root = new THREE.Group();
   root.name = 'entry-notebook-cs-guess';
-  root.position.set(-0.06, 0, 0.58);
+  root.position.set(0.06, 0, 0.58);
   root.rotation.y = -0.075;
 
   const shadowWidth = 2.26;
@@ -1174,7 +1174,7 @@ function createThemeLights(theme: ThemeMode): LightRigBundle {
       1.55,
     );
     spotLight.position.set(...preset.key.position);
-    const targetCoords = preset.key.target ?? [-0.06, 0.08, 0.58];
+    const targetCoords = preset.key.target ?? [0.06, 0.08, 0.58];
     spotLight.target.position.set(...targetCoords);
     spotLight.castShadow = true;
     spotLight.shadow.mapSize.set(shadowSize, shadowSize);
